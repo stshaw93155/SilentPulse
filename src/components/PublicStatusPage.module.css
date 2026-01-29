@@ -1,0 +1,270 @@
+.page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-secondary);
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 var(--space-6);
+    width: 100%;
+}
+
+.header {
+    padding: var(--space-8) 0;
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border-light);
+}
+
+.title {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: var(--space-1);
+}
+
+.url {
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+    text-decoration: none;
+}
+
+.url:hover {
+    color: var(--primary-500);
+}
+
+.main {
+    flex: 1;
+    padding: var(--space-8) 0;
+}
+
+/* Status Banner */
+.statusBanner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+    margin-bottom: var(--space-8);
+}
+
+.statusBanner.up {
+    background: linear-gradient(135deg, var(--success-500), var(--success-600));
+}
+
+.statusBanner.down {
+    background: linear-gradient(135deg, var(--error-500), var(--error-600));
+}
+
+.statusIcon {
+    color: white;
+}
+
+.statusInfo {
+    display: flex;
+    flex-direction: column;
+}
+
+.statusText {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: white;
+}
+
+.lastUpdate {
+    font-size: var(--text-sm);
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* Stats Grid */
+.statsGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+}
+
+.statCard {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-xl);
+    padding: var(--space-5);
+    text-align: center;
+}
+
+.statLabel {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    margin-bottom: var(--space-2);
+}
+
+.statValue {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+}
+
+.statValue.excellent {
+    color: var(--success-500);
+}
+
+.statValue.good {
+    color: var(--success-600);
+}
+
+.statValue.fair {
+    color: var(--warning-500);
+}
+
+.statValue.poor {
+    color: var(--error-500);
+}
+
+/* Card */
+.card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    margin-bottom: var(--space-6);
+}
+
+.cardTitle {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-5);
+}
+
+/* Uptime Graph */
+.uptimeGraph {
+    display: flex;
+    gap: 2px;
+    height: 40px;
+    margin-bottom: var(--space-2);
+}
+
+.uptimeBar {
+    flex: 1;
+    border-radius: 2px;
+    transition: opacity var(--transition-fast);
+    cursor: pointer;
+}
+
+.uptimeBar:hover {
+    opacity: 0.8;
+}
+
+.uptimeFull {
+    background: var(--success-400);
+}
+
+.uptimeGood {
+    background: var(--success-500);
+}
+
+.uptimePartial {
+    background: var(--warning-400);
+}
+
+.uptimeDown {
+    background: var(--error-400);
+}
+
+.uptimeLegend {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+}
+
+/* Incidents */
+.noIncidents {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-8);
+    color: var(--success-500);
+    text-align: center;
+}
+
+.noIncidents p {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.incidentList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.incident {
+    padding: var(--space-4);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+}
+
+.incidentHeader {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+}
+
+.incidentIcon {
+    color: var(--error-500);
+}
+
+.incidentType {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.incidentDate {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+    margin-left: auto;
+}
+
+.incidentDetails {
+    display: flex;
+    gap: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.resolved {
+    color: var(--success-500);
+}
+
+/* Footer */
+.footer {
+    padding: var(--space-6) 0;
+    border-top: 1px solid var(--border-light);
+    text-align: center;
+}
+
+.footer p {
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+}
+
+.footer a {
+    color: var(--primary-500);
+    text-decoration: none;
+}
+
+.footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .statsGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

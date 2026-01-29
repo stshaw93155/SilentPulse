@@ -1,0 +1,103 @@
+import { getSession } from '@/lib/auth'
+import prisma from '@/lib/prisma'
+import DashboardOverview from '@/components/dashboard/Overview'
+
+async function getDashboardData(userId: string) {
+    // Get user's websites with recent checks
+    const websites = await prisma.website.findMany({
+        where: { userId },
+        include: {
+            uptimeChecks: {
+                orderBy: { checkedAt: 'desc' },
+                take: 100,
+            },
+            brokenLinks: {
+                where: { isResolved: false },
+            },
+            incidents: {
+                where: { resolvedAt: null },
+                orderBy: { startedAt: 'desc' },
+            },
+        },
+    })
+
+    // Get recent incidents
+    const recentIncidents = await prisma.incident.findMany({
+        where: {
+            website: { userId },
+        },
+        include: {
+            website: { select: { name: true, url: true } },
+        },
+        orderBy: { startedAt: 'desc' },
+        take: 5,
+    })
+
+    // Calculate stats
+    const totalWebsites = websites.length
+    const websitesUp = websites.filter(w => {
+        const lastCheck = w.uptimeChecks[0]
+        return lastCheck?.isUp
+    }).length
+    const websitesDown = totalWebsites - websitesUp
+    const totalBrokenLinks = websites.reduce((sum, w) => sum + w.brokenLinks.length, 0)
+    const activeIncidents = websites.reduce((sum, w) => sum + w.incidents.length, 0)
+
+    // Calculate overall uptime (last 24h)
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000)
+    let totalChecks = 0
+    let upChecks = 0
+
+    websites.forEach(w => {
+        w.uptimeChecks.forEach(c => {
+            if (new Date(c.checkedAt) >= oneDayAgo) {
+                totalChecks++
+                if (c.isUp) upChecks++
+            }
+        })
+    })
+
+    const overallUptime = totalChecks > 0 ? Math.round((upChecks / totalChecks) * 10000) / 100 : 100
+
+    return {
+        stats: {
+            totalWebsites,
+            websitesUp,
+            websitesDown,
+            totalBrokenLinks,
+            activeIncidents,
+            overallUptime,
+        },
+        websites: websites.map(w => ({
+            id: w.id,
+            name: w.name,
+            url: w.url,
+            isUp: w.uptimeChecks[0]?.isUp ?? true,
+            lastCheck: w.uptimeChecks[0]?.checkedAt ?? null,
+            responseTime: w.uptimeChecks[0]?.responseTime ?? null,
+            brokenLinksCount: w.brokenLinks.length,
+            hasActiveIncident: w.incidents.length > 0,
+        })),
+        recentIncidents: recentIncidents.map(i => ({
+            id: i.id,
+            websiteName: i.website.name,
+            websiteUrl: i.website.url,
+            type: i.incidentType,
+            startedAt: i.startedAt,
+            resolvedAt: i.resolvedAt,
+            duration: i.duration,
+        })),
+    }
+}
+
+export default async function DashboardPage() {
+    const session = await getSession()
+
+    if (!session) {
+        return null
+    }
+
+    const data = await getDashboardData(session.userId)
+
+    return <DashboardOverview data={data} />
+}

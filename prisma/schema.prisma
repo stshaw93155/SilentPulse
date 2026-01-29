@@ -1,0 +1,228 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id              String   @id @default(uuid())
+  email           String   @unique
+  passwordHash    String
+  name            String?
+  planTier        PlanTier @default(FREE)
+  stripeCustomerId String?
+  emailVerified   Boolean  @default(false)
+  isAdmin         Boolean  @default(false)
+  
+  // Security fields
+  failedLoginAttempts Int      @default(0)
+  lockedUntil         DateTime?
+  lastLoginAt         DateTime?
+  
+  // 2FA fields
+  twoFactorSecret   String?
+  twoFactorEnabled  Boolean  @default(false)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  websites        Website[]
+  alertConfigs    AlertConfig[]
+  paymentRequests PaymentRequest[]
+  otpCodes        OtpCode[]
+}
+
+// OTP Codes for email verification, password reset, login verification
+model OtpCode {
+  id        String   @id @default(uuid())
+  userId    String
+  code      String
+  type      OtpType
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}
+
+enum OtpType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+  LOGIN_VERIFICATION
+}
+
+model Website {
+  id            String   @id @default(uuid())
+  userId        String
+  url           String
+  name          String
+  checkInterval Int      @default(5) // in minutes
+  isActive      Boolean  @default(true)
+  statusPageSlug String? @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  uptimeChecks UptimeCheck[]
+  brokenLinks  BrokenLink[]
+  incidents    Incident[]
+  alertConfigs AlertConfig[]
+  crawlJobs    CrawlJob[]
+  pageViews    PageView[]
+}
+
+model PageView {
+  id        String   @id @default(uuid())
+  websiteId String
+  url       String   // The specific page visited
+  referrer  String?  // Where they came from
+  userAgent String?
+  ipHash    String?  // For unique visitor estimation (privacy friendly)
+  country   String?  // ISO country code if available
+  createdAt DateTime @default(now())
+
+  website   Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  
+  @@index([websiteId, createdAt])
+}
+
+model UptimeCheck {
+  id           String   @id @default(uuid())
+  websiteId    String
+  checkedAt    DateTime @default(now())
+  statusCode   Int?
+  responseTime Int? // in milliseconds
+  isUp         Boolean
+  errorMessage String?
+  createdAt    DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+model BrokenLink {
+  id           String    @id @default(uuid())
+  websiteId    String
+  sourceUrl    String
+  brokenUrl    String
+  linkText     String?
+  errorType    String // '404', '500', 'timeout', 'ssl_error', 'redirect_chain'
+  statusCode   Int?
+  discoveredAt DateTime  @default(now())
+  resolvedAt   DateTime?
+  isResolved   Boolean   @default(false)
+  linkType     LinkType  @default(INTERNAL)
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+model Incident {
+  id           String       @id @default(uuid())
+  websiteId    String
+  startedAt    DateTime     @default(now())
+  resolvedAt   DateTime?
+  duration     Int? // in seconds
+  incidentType IncidentType
+  details      Json?
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+model AlertConfig {
+  id          String       @id @default(uuid())
+  userId      String
+  websiteId   String?
+  channel     AlertChannel
+  destination String // email address, webhook URL, phone number
+  alertTypes  Json // ['critical', 'warning', 'info', 'recovery']
+  isEnabled   Boolean      @default(true)
+  quietStart  String? // HH:MM format
+  quietEnd    String? // HH:MM format
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  website Website? @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+model CrawlJob {
+  id           String      @id @default(uuid())
+  websiteId    String
+  startedAt    DateTime?
+  finishedAt   DateTime?
+  status       CrawlStatus @default(PENDING)
+  pagesScanned Int         @default(0)
+  linksFound   Int         @default(0)
+  brokenFound  Int         @default(0)
+  errorMessage String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+enum PlanTier {
+  FREE
+  STARTER
+  PRO
+  AGENCY
+  ENTERPRISE
+}
+
+enum LinkType {
+  INTERNAL
+  EXTERNAL
+  IMAGE
+  SCRIPT
+  STYLESHEET
+  DOCUMENT
+}
+
+enum IncidentType {
+  DOWNTIME
+  SLOW_RESPONSE
+  SSL_ERROR
+  BROKEN_LINKS
+}
+
+enum AlertChannel {
+  EMAIL
+  SLACK
+  DISCORD
+  SMS
+  WEBHOOK
+}
+
+enum CrawlStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+model PaymentRequest {
+  id              String        @id @default(uuid())
+  userId          String
+  planTier        PlanTier
+  billingPeriod   String        // 'monthly' or 'yearly'
+  amount          Int           // amount in INR
+  transactionId   String        // UTR number from user
+  status          PaymentStatus @default(PENDING)
+  userName        String
+  userEmail       String
+  adminNotes      String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  verifiedAt      DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}

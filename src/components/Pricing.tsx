@@ -1,0 +1,144 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { Check, ArrowRight } from 'lucide-react'
+import styles from './Pricing.module.css'
+import {
+    PLAN_PRICING,
+    PLAN_FEATURES,
+    CURRENCIES,
+    getCurrencyForCountry,
+    detectCountryFromTimezone,
+    type CurrencyCode,
+    type PlanId,
+    type BillingPeriod,
+} from '@/lib/pricing'
+
+// Plan display configuration (features are from centralized pricing.ts)
+const planDisplayConfig: Record<string, { cta: string; popular: boolean }> = {
+    FREE: { cta: 'Start Free', popular: false },
+    STARTER: { cta: 'Get Started', popular: false },
+    PRO: { cta: 'Go Pro', popular: true },
+    AGENCY: { cta: 'Contact Sales', popular: false },
+    ENTERPRISE: { cta: 'Contact Sales', popular: false },
+}
+
+// Show all plans on the landing page
+const displayedPlans: PlanId[] = ['FREE', 'STARTER', 'PRO', 'AGENCY', 'ENTERPRISE']
+
+export default function Pricing() {
+    const [isYearly, setIsYearly] = useState(false)
+    const [currency, setCurrency] = useState<CurrencyCode | null>(null)
+    const billingPeriod: BillingPeriod = isYearly ? 'yearly' : 'monthly'
+
+    useEffect(() => {
+        // Detect currency from timezone on client side
+        const countryCode = detectCountryFromTimezone()
+        setCurrency(getCurrencyForCountry(countryCode))
+    }, [])
+
+    // Use detected currency or fallback to INR (prevents flash)
+    const displayCurrency = currency || 'INR'
+
+    return (
+        <section id="pricing" className={styles.pricing}>
+            <div className={styles.container}>
+                <div className={styles.header}>
+                    <span className={styles.badge}>Pricing</span>
+                    <h2 className={styles.title}>
+                        Simple, transparent
+                        <span className={styles.titleGradient}> pricing</span>
+                    </h2>
+                    <p className={styles.subtitle}>
+                        70-80% cheaper than competitors. No hidden fees. Cancel anytime.
+                    </p>
+
+                    <div className={styles.toggle}>
+                        <button
+                            className={`${styles.toggleBtn} ${!isYearly ? styles.toggleActive : ''}`}
+                            onClick={() => setIsYearly(false)}
+                        >
+                            Monthly
+                        </button>
+                        <button
+                            className={`${styles.toggleBtn} ${isYearly ? styles.toggleActive : ''}`}
+                            onClick={() => setIsYearly(true)}
+                        >
+                            Yearly
+                            <span className={styles.toggleSave}>Save 17%</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div className={styles.grid}>
+                    {displayedPlans.map((planId) => {
+                        const plan = PLAN_FEATURES[planId]
+                        const config = planDisplayConfig[planId]
+                        const price = PLAN_PRICING[planId][billingPeriod][displayCurrency]
+                        const yearlyPrice = PLAN_PRICING[planId]['yearly'][displayCurrency]
+                        const monthlyEquivalent = isYearly ? Math.floor(yearlyPrice / 12) : price
+
+                        return (
+                            <div
+                                key={planId}
+                                className={`${styles.plan} ${config.popular ? styles.planPopular : ''}`}
+                            >
+                                {config.popular && (
+                                    <div className={styles.popularBadge}>Most Popular</div>
+                                )}
+
+                                <div className={styles.planHeader}>
+                                    <h3 className={styles.planName}>{plan.name}</h3>
+                                    <p className={styles.planDescription}>{plan.description}</p>
+                                </div>
+
+                                <div className={styles.priceWrapper}>
+                                    {price === 0 ? (
+                                        <span className={styles.priceAmount}>Free</span>
+                                    ) : (
+                                        <>
+                                            <span className={styles.priceCurrency}>{CURRENCIES[displayCurrency].symbol}</span>
+                                            <span className={styles.priceAmount}>
+                                                {monthlyEquivalent.toLocaleString()}
+                                            </span>
+                                            <span className={styles.pricePeriod}>/month</span>
+                                        </>
+                                    )}
+                                </div>
+
+                                {isYearly && yearlyPrice > 0 && (
+                                    <p className={styles.yearlyNote}>
+                                        Billed {CURRENCIES[displayCurrency].symbol}{yearlyPrice.toLocaleString()}/year
+                                    </p>
+                                )}
+
+                                <ul className={styles.features}>
+                                    {plan.features.map((feature: string, i: number) => (
+                                        <li key={i} className={styles.feature}>
+                                            <Check size={16} className={styles.featureIcon} />
+                                            {feature}
+                                        </li>
+                                    ))}
+                                </ul>
+
+                                <Link
+                                    href={price === 0 ? '/signup' : '/signup?plan=' + plan.name.toLowerCase()}
+                                    className={`${styles.planCta} ${config.popular ? styles.planCtaPopular : ''}`}
+                                >
+                                    {config.cta}
+                                    <ArrowRight size={16} />
+                                </Link>
+                            </div>
+                        )
+                    })}
+                </div>
+
+                <p className={styles.guarantee}>
+                    ✨ 14-day money-back guarantee • No credit card required for free tier
+                </p>
+            </div>
+        </section>
+    )
+}
+

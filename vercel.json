@@ -1,0 +1,12 @@
+{
+    "crons": [
+        {
+            "path": "/api/cron/uptime",
+            "schedule": "* * * * *"
+        },
+        {
+            "path": "/api/cron/crawl",
+            "schedule": "0 * * * *"
+        }
+    ]
+}

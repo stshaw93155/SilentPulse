@@ -1,0 +1,127 @@
+import { NextRequest, NextResponse } from 'next/server'
+import prisma from '@/lib/prisma'
+import { hashPassword, generateToken, setAuthCookie } from '@/lib/auth'
+import { sendOtpEmail, generateOtp } from '@/lib/email'
+import { PlanTier } from '@prisma/client'
+
+export async function POST(req: NextRequest) {
+    try {
+        const { name, email, password, plan } = await req.json()
+
+        // Validate input
+        if (!email || !password) {
+            return NextResponse.json(
+                { error: 'Email and password are required' },
+                { status: 400 }
+            )
+        }
+
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+        if (!emailRegex.test(email)) {
+            return NextResponse.json(
+                { error: 'Please enter a valid email address' },
+                { status: 400 }
+            )
+        }
+
+        // Strong password validation
+        if (password.length < 8) {
+            return NextResponse.json(
+                { error: 'Password must be at least 8 characters' },
+                { status: 400 }
+            )
+        }
+
+        // Check for uppercase, lowercase, and number
+        const hasUppercase = /[A-Z]/.test(password)
+        const hasLowercase = /[a-z]/.test(password)
+        const hasNumber = /[0-9]/.test(password)
+
+        if (!hasUppercase || !hasLowercase || !hasNumber) {
+            return NextResponse.json(
+                { error: 'Password must contain uppercase, lowercase, and a number' },
+                { status: 400 }
+            )
+        }
+
+        const normalizedEmail = email.toLowerCase().trim()
+
+        // Check if user already exists
+        const existingUser = await prisma.user.findUnique({
+            where: { email: normalizedEmail },
+        })
+
+        if (existingUser) {
+            return NextResponse.json(
+                { error: 'An account with this email already exists' },
+                { status: 400 }
+            )
+        }
+
+        // Validate plan tier
+        const validPlans: PlanTier[] = ['FREE', 'STARTER', 'PRO', 'AGENCY']
+        const planTier: PlanTier = validPlans.includes(plan) ? plan : 'FREE'
+
+        // Hash password and create user
+        const passwordHash = await hashPassword(password)
+
+        const user = await prisma.user.create({
+            data: {
+                email: normalizedEmail,
+                passwordHash,
+                name: name || null,
+                planTier,
+                emailVerified: false, // Start as unverified
+            },
+        })
+
+        // Generate OTP for email verification
+        const otp = generateOtp()
+        const expiresAt = new Date(Date.now() + 10 * 60 * 1000) // 10 minutes
+
+        await prisma.otpCode.create({
+            data: {
+                userId: user.id,
+                code: otp,
+                type: 'EMAIL_VERIFICATION',
+                expiresAt,
+            }
+        })
+
+        // Send verification email
+        const emailResult = await sendOtpEmail(normalizedEmail, otp, 'verification')
+
+        if (!emailResult.success) {
+            console.error('Failed to send verification email:', emailResult.error)
+            // Still create account, but log the error
+        }
+
+        // Generate JWT token (user can use app but with limited features until verified)
+        const token = generateToken({
+            userId: user.id,
+            email: user.email,
+        })
+
+        // Set auth cookie
+        await setAuthCookie(token)
+
+        return NextResponse.json({
+            message: 'Account created! Please check your email for verification code.',
+            requiresVerification: true,
+            user: {
+                id: user.id,
+                email: user.email,
+                name: user.name,
+                planTier: user.planTier,
+                emailVerified: false,
+            },
+        })
+    } catch (error) {
+        console.error('Registration error:', error)
+        return NextResponse.json(
+            { error: 'Internal server error' },
+            { status: 500 }
+        )
+    }
+}

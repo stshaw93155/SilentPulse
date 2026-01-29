@@ -1,0 +1,637 @@
+.pricing {
+    padding: 100px 0;
+    background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 var(--space-6);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: var(--space-12);
+}
+
+.badge {
+    display: inline-block;
+    padding: 6px 16px;
+    background: var(--primary-100);
+    color: var(--primary-600);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    border-radius: var(--radius-full);
+    margin-bottom: var(--space-4);
+}
+
+.title {
+    font-size: var(--text-4xl);
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: var(--space-4);
+}
+
+.subtitle {
+    font-size: var(--text-lg);
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto var(--space-8);
+}
+
+.billingToggle {
+    display: inline-flex;
+    background: var(--bg-primary);
+    border-radius: var(--radius-full);
+    padding: 4px;
+    box-shadow: var(--shadow-sm), inset 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.toggleBtn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-5);
+    background: none;
+    border: none;
+    border-radius: var(--radius-full);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.toggleBtn.active {
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    color: white;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+.saveBadge {
+    font-size: var(--text-xs);
+    padding: 2px 8px;
+    background: var(--success-500);
+    color: white;
+    border-radius: var(--radius-full);
+}
+
+/* 5-card pricing grid */
+.plansGrid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--space-4);
+    margin-bottom: var(--space-16);
+    align-items: stretch;
+}
+
+.planCard {
+    position: relative;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    transition: all var(--transition-base);
+    display: flex;
+    flex-direction: column;
+}
+
+.planCard:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.15);
+    border-color: var(--border-medium);
+}
+
+.planCard.popular {
+    border: 2px solid var(--primary-500);
+    background: linear-gradient(180deg, var(--bg-primary) 0%, rgba(79, 70, 229, 0.03) 100%);
+    transform: scale(1.02);
+    box-shadow: 0 25px 50px -12px rgba(79, 70, 229, 0.25);
+    z-index: 2;
+}
+
+.planCard.popular:hover {
+    transform: scale(1.02) translateY(-6px);
+    box-shadow: 0 30px 60px -15px rgba(79, 70, 229, 0.3);
+}
+
+.planCard.popular::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(135deg, var(--primary-400), var(--primary-600));
+    border-radius: calc(var(--radius-xl) + 2px);
+    z-index: -1;
+    opacity: 0.2;
+    filter: blur(12px);
+}
+
+.popularBadge {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 6px 16px;
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    color: white;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+}
+
+.planHeader {
+    text-align: center;
+    margin-bottom: var(--space-4);
+}
+
+.planIcon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto var(--space-3);
+    background: var(--primary-100);
+    color: var(--primary-600);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.planName {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: var(--space-1);
+}
+
+.planDescription {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+    line-height: 1.4;
+}
+
+.planPrice {
+    text-align: center;
+    padding: var(--space-4) 0;
+    margin-bottom: var(--space-4);
+    border-top: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.currency {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--text-primary);
+    vertical-align: top;
+}
+
+.priceAmount {
+    font-size: var(--text-3xl);
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+}
+
+.pricePeriod {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+}
+
+.planBtn {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    margin-bottom: var(--space-4);
+}
+
+.planBtn:hover {
+    background: var(--bg-secondary);
+    border-color: var(--border-medium);
+}
+
+.planBtn.primaryBtn {
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    color: white;
+    border: none;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+.planBtn.primaryBtn:hover {
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+}
+
+.featuresList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex: 1;
+}
+
+.featureItem {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+    padding: var(--space-2) 0;
+    line-height: 1.4;
+}
+
+.featureItem.notIncluded {
+    color: var(--text-tertiary);
+    text-decoration: line-through;
+}
+
+.checkIcon {
+    flex-shrink: 0;
+    color: var(--success-500);
+    margin-top: 1px;
+    width: 14px;
+    height: 14px;
+}
+
+.xIcon {
+    flex-shrink: 0;
+    color: var(--text-tertiary);
+    margin-top: 1px;
+    width: 14px;
+    height: 14px;
+}
+
+/* FAQ Section */
+.faqSection {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.faqTitle {
+    text-align: center;
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: var(--space-8);
+}
+
+.faqGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-5);
+}
+
+.faqItem {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    transition: all var(--transition-fast);
+}
+
+.faqItem:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.faqItem h4 {
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-2);
+}
+
+.faqItem p {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+/* Payment Modal */
+.modalOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: var(--space-4);
+}
+
+.modal {
+    background: var(--bg-primary);
+    border-radius: var(--radius-2xl);
+    padding: var(--space-8);
+    max-width: 480px;
+    width: 100%;
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.closeBtn {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    background: none;
+    border: none;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    padding: var(--space-2);
+    border-radius: var(--radius-md);
+}
+
+.closeBtn:hover {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+.modalHeader {
+    text-align: center;
+    margin-bottom: var(--space-6);
+}
+
+.modalHeader h2 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: var(--space-2);
+}
+
+.modalPrice {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    color: var(--primary-500);
+}
+
+.modalPriceNote {
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+    margin-top: var(--space-1);
+}
+
+.modalForm {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.inputGroup {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.inputGroup label {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.inputGroup input {
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-base);
+    color: var(--text-primary);
+}
+
+.inputGroup input:focus {
+    outline: none;
+    border-color: var(--primary-500);
+}
+
+.hint {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+}
+
+.submitBtn {
+    padding: var(--space-4);
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    color: white;
+    border: none;
+    border-radius: var(--radius-lg);
+    font-size: var(--text-base);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.submitBtn:hover {
+    opacity: 0.9;
+}
+
+.backBtn {
+    width: 100%;
+    padding: var(--space-3);
+    background: none;
+    border: none;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+    margin-top: var(--space-4);
+}
+
+.backBtn:hover {
+    color: var(--text-primary);
+}
+
+/* Payment Step */
+.paymentStep {
+    text-align: center;
+}
+
+.paymentInstructions {
+    margin-bottom: var(--space-6);
+}
+
+.paymentInstructions h3 {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-2);
+}
+
+.paymentInstructions p {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.qrContainer {
+    margin-bottom: var(--space-6);
+}
+
+.qrCode {
+    width: 200px;
+    height: 200px;
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--border-light);
+}
+
+.upiDetails {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+    margin-bottom: var(--space-6);
+}
+
+.upiLabel {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+    margin-bottom: var(--space-2);
+}
+
+.upiId {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+}
+
+.upiId span {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+}
+
+.copyBtn {
+    padding: 4px 12px;
+    background: var(--primary-100);
+    color: var(--primary-600);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.copyBtn:hover {
+    background: var(--primary-200);
+}
+
+.amountLabel {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.amountLabel strong {
+    color: var(--text-primary);
+}
+
+/* Success Step */
+.successStep {
+    text-align: center;
+}
+
+.successIcon {
+    width: 80px;
+    height: 80px;
+    background: var(--success-100);
+    color: var(--success-600);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto var(--space-6);
+}
+
+.successStep h3 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: var(--space-4);
+}
+
+.successStep p {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: var(--space-4);
+}
+
+.successEmail {
+    background: var(--bg-secondary);
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-6);
+}
+
+/* Responsive for 5 cards */
+@media (max-width: 1400px) {
+    .plansGrid {
+        gap: var(--space-3);
+    }
+
+    .planCard {
+        padding: var(--space-5);
+    }
+}
+
+@media (max-width: 1200px) {
+    .plansGrid {
+        grid-template-columns: repeat(3, 1fr);
+        max-width: 900px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .planCard.popular {
+        transform: scale(1);
+    }
+
+    .planCard.popular:hover {
+        transform: translateY(-6px);
+    }
+}
+
+@media (max-width: 900px) {
+    .plansGrid {
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 600px;
+    }
+}
+
+@media (max-width: 640px) {
+    .pricing {
+        padding: 60px 0;
+    }
+
+    .title {
+        font-size: var(--text-2xl);
+    }
+
+    .plansGrid {
+        grid-template-columns: 1fr;
+        max-width: 380px;
+    }
+
+    .planCard.popular {
+        transform: none;
+    }
+
+    .faqGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .featureItem {
+        font-size: var(--text-sm);
+    }
+}

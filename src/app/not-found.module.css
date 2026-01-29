@@ -1,0 +1,200 @@
+.container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0f172a;
+    /* Dark background for 'lost in space' feel */
+    color: white;
+    padding: var(--space-6);
+}
+
+.content {
+    max-width: 600px;
+    width: 100%;
+    text-align: center;
+}
+
+.header {
+    margin-bottom: var(--space-8);
+}
+
+.errorCode {
+    font-size: 8rem;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--primary-400), var(--primary-600));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: var(--space-4);
+    opacity: 0.8;
+}
+
+.title {
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    margin-bottom: var(--space-4);
+}
+
+.description {
+    font-size: var(--text-lg);
+    color: var(--text-tertiary);
+    /* Light gray in dark mode */
+    color: #94a3b8;
+    line-height: 1.6;
+}
+
+/* Game Board */
+.gameBoard {
+    background: #1e293b;
+    border-radius: var(--radius-xl);
+    padding: var(--space-8);
+    margin-bottom: var(--space-8);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    border: 1px solid #334155;
+    min-height: 300px;
+    position: relative;
+    overflow: hidden;
+}
+
+.wiresContainer {
+    display: flex;
+    justify-content: space-between;
+    height: 240px;
+    /* 4 items * 60px */
+    position: relative;
+}
+
+.wiresColumn {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    width: 60px;
+    z-index: 10;
+}
+
+.wiresMiddle {
+    flex: 1;
+    position: relative;
+    margin: 0 var(--space-4);
+}
+
+.wireEndpoint {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 4px solid #334155;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+}
+
+.wireEndpoint:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+}
+
+.wireEndpoint.selected {
+    box-shadow: 0 0 0 4px white, 0 0 20px rgba(255, 255, 255, 0.5);
+    border-color: white;
+}
+
+.startOverlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    gap: var(--space-2);
+    pointer-events: none;
+    /* Let clicks pass through to wires? No, maybe just visual hint */
+}
+
+.svgWires {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.timer {
+    margin-top: var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-xl);
+    color: #e2e8f0;
+}
+
+/* Win State */
+.winState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 240px;
+    animation: fadeIn 0.5s ease-out;
+}
+
+.winIcon {
+    color: var(--success-500);
+    margin-bottom: var(--space-4);
+}
+
+.winState h2 {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    margin-bottom: var(--space-2);
+}
+
+.winState p {
+    color: #94a3b8;
+    margin-bottom: var(--space-6);
+}
+
+.homeBtn {
+    background: var(--primary-600);
+    color: white;
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-lg);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.homeBtn:hover {
+    background: var(--primary-500);
+}
+
+/* Actions */
+.actions {
+    display: flex;
+    justify-content: center;
+}
+
+.backLink {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: #94a3b8;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.backLink:hover {
+    color: white;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
