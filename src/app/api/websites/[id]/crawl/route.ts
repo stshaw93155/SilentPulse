@@ -60,7 +60,7 @@ export async function POST(
                     // Mark old broken links as resolved
                     await prisma.brokenLink.updateMany({
                         where: { websiteId: website.id, isResolved: false },
-                        data: { isResolved: true, resolvedAt: new Date() },
+                        data: { isResolved: true },
                     })
 
                     // Save new broken links

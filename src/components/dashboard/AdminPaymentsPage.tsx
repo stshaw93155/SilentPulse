@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, X, Clock, User, Mail, CreditCard, Calendar } from 'lucide-react'
+import { Check, X, Clock, User, Mail, CreditCard, Calendar, AlertCircle, DollarSign } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import styles from './AdminPaymentsPage.module.css'
 
@@ -18,28 +18,49 @@ interface Payment {
     adminNotes: string | null
     createdAt: Date
     verifiedAt: Date | null
+    actualAmount?: number
+    rejectionReason?: string | null
 }
 
 export default function AdminPaymentsPage({ payments }: { payments: Payment[] }) {
     const router = useRouter()
     const [processing, setProcessing] = useState<string | null>(null)
+    const [verifyingPayment, setVerifyingPayment] = useState<Payment | null>(null)
+    const [actualAmount, setActualAmount] = useState('')
+    const [rejectionReason, setRejectionReason] = useState('')
 
-    const handleAction = async (paymentId: string, action: 'verify' | 'reject') => {
-        const notes = action === 'reject'
-            ? prompt('Reason for rejection (optional):')
-            : null
+    const handleVerify = async (approve: boolean) => {
+        if (!verifyingPayment) return
 
-        setProcessing(paymentId)
+        const amount = parseFloat(actualAmount)
+        if (isNaN(amount) || amount <= 0) {
+            alert('Please enter a valid amount')
+            return
+        }
+
+        if (!approve && !rejectionReason.trim()) {
+            alert('Please provide a rejection reason')
+            return
+        }
+
+        setProcessing(verifyingPayment.id)
         try {
-            const res = await fetch('/api/admin/payments', {
-                method: 'PATCH',
+            const res = await fetch(`/api/admin/payments/${verifyingPayment.id}/verify`, {
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ paymentId, action, notes }),
+                body: JSON.stringify({
+                    actualAmount: amount,
+                    status: approve ? 'APPROVED' : 'REJECTED',
+                    rejectionReason: approve ? null : rejectionReason,
+                }),
             })
 
             const data = await res.json()
             if (res.ok) {
                 alert(data.message)
+                setVerifyingPayment(null)
+                setActualAmount('')
+                setRejectionReason('')
                 router.refresh()
             } else {
                 alert(data.error || 'Failed to process payment')
@@ -51,8 +72,21 @@ export default function AdminPaymentsPage({ payments }: { payments: Payment[] })
         }
     }
 
+    const openVerifyModal = (payment: Payment) => {
+        setVerifyingPayment(payment)
+        setActualAmount(payment.amount.toString())
+        setRejectionReason('')
+    }
+
     const pendingPayments = payments.filter(p => p.status === 'PENDING')
     const processedPayments = payments.filter(p => p.status !== 'PENDING')
+
+    const getAmountStatus = (expected: number, actual: number) => {
+        const diff = actual - expected
+        if (Math.abs(diff) <= 1) return { status: 'match', message: '✓ Amount matches', color: 'success' }
+        if (diff < 0) return { status: 'underpaid', message: `⚠ Underpaid by ₹${Math.abs(diff)}`, color: 'warning' }
+        return { status: 'overpaid', message: `⚠ Overpaid by ₹${diff}`, color: 'info' }
+    }
 
     return (
         <div className={styles.container}>
@@ -106,19 +140,11 @@ export default function AdminPaymentsPage({ payments }: { payments: Payment[] })
                                 <div className={styles.paymentActions}>
                                     <button
                                         className={styles.verifyBtn}
-                                        onClick={() => handleAction(payment.id, 'verify')}
+                                        onClick={() => openVerifyModal(payment)}
                                         disabled={processing === payment.id}
                                     >
                                         <Check size={18} />
-                                        Verify & Upgrade
-                                    </button>
-                                    <button
-                                        className={styles.rejectBtn}
-                                        onClick={() => handleAction(payment.id, 'reject')}
-                                        disabled={processing === payment.id}
-                                    >
-                                        <X size={18} />
-                                        Reject
+                                        Verify Payment
                                     </button>
                                 </div>
                             </div>
@@ -147,6 +173,110 @@ export default function AdminPaymentsPage({ payments }: { payments: Payment[] })
                                 </span>
                             </div>
                         ))}
+                    </div>
+                </div>
+            )}
+
+            {/* Verification Modal */}
+            {verifyingPayment && (
+                <div className={styles.modalOverlay} onClick={() => setVerifyingPayment(null)}>
+                    <div className={styles.modal} onClick={e => e.stopPropagation()}>
+                        <button className={styles.closeBtn} onClick={() => setVerifyingPayment(null)}>
+                            <X size={20} />
+                        </button>
+
+                        <div className={styles.modalHeader}>
+                            <h2>Verify Payment</h2>
+                            <p>Check your bank/UPI app and enter the actual amount received</p>
+                        </div>
+
+                        <div className={styles.modalBody}>
+                            {/* Payment Details */}
+                            <div className={styles.paymentInfo}>
+                                <div className={styles.infoRow}>
+                                    <span className={styles.label}>User:</span>
+                                    <span className={styles.value}>{verifyingPayment.userName}</span>
+                                </div>
+                                <div className={styles.infoRow}>
+                                    <span className={styles.label}>Email:</span>
+                                    <span className={styles.value}>{verifyingPayment.userEmail}</span>
+                                </div>
+                                <div className={styles.infoRow}>
+                                    <span className={styles.label}>Plan:</span>
+                                    <span className={styles.value}>{verifyingPayment.planTier}</span>
+                                </div>
+                                <div className={styles.infoRow}>
+                                    <span className={styles.label}>Expected Amount:</span>
+                                    <span className={styles.valueHighlight}>₹{verifyingPayment.amount}</span>
+                                </div>
+                                <div className={styles.infoRow}>
+                                    <span className={styles.label}>UTR/Transaction ID:</span>
+                                    <span className={styles.valueHighlight}>{verifyingPayment.transactionId}</span>
+                                </div>
+                            </div>
+
+                            {/* Amount Input */}
+                            <div className={styles.inputGroup}>
+                                <label>
+                                    <DollarSign size={16} />
+                                    Actual Amount Received (₹)
+                                </label>
+                                <input
+                                    type="number"
+                                    value={actualAmount}
+                                    onChange={e => setActualAmount(e.target.value)}
+                                    placeholder="Enter amount received"
+                                    min="0"
+                                    step="0.01"
+                                />
+                            </div>
+
+                            {/* Amount Comparison */}
+                            {actualAmount && !isNaN(parseFloat(actualAmount)) && (
+                                <div className={styles.amountComparison}>
+                                    {(() => {
+                                        const status = getAmountStatus(verifyingPayment.amount, parseFloat(actualAmount))
+                                        return (
+                                            <div className={`${styles.comparisonAlert} ${styles[status.color]}`}>
+                                                <AlertCircle size={18} />
+                                                <span>{status.message}</span>
+                                            </div>
+                                        )
+                                    })()}
+                                </div>
+                            )}
+
+                            {/* Rejection Reason */}
+                            <div className={styles.inputGroup}>
+                                <label>Rejection Reason (if rejecting)</label>
+                                <textarea
+                                    value={rejectionReason}
+                                    onChange={e => setRejectionReason(e.target.value)}
+                                    placeholder="e.g., Amount mismatch, Invalid UTR, etc."
+                                    rows={3}
+                                />
+                            </div>
+
+                            {/* Action Buttons */}
+                            <div className={styles.modalActions}>
+                                <button
+                                    className={styles.approveBtn}
+                                    onClick={() => handleVerify(true)}
+                                    disabled={processing === verifyingPayment.id}
+                                >
+                                    <Check size={18} />
+                                    Approve & Upgrade
+                                </button>
+                                <button
+                                    className={styles.rejectBtnModal}
+                                    onClick={() => handleVerify(false)}
+                                    disabled={processing === verifyingPayment.id}
+                                >
+                                    <X size={18} />
+                                    Reject Payment
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             )}

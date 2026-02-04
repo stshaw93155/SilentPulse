@@ -18,14 +18,16 @@ import {
 // Plan display configuration (features are from centralized pricing.ts)
 const planDisplayConfig: Record<string, { cta: string; popular: boolean }> = {
     FREE: { cta: 'Start Free', popular: false },
-    STARTER: { cta: 'Get Started', popular: false },
-    PRO: { cta: 'Go Pro', popular: true },
-    AGENCY: { cta: 'Contact Sales', popular: false },
+    BETA: { cta: 'Join Beta', popular: false },
+    SOLO: { cta: 'Get Started', popular: false },
+    FREELANCER: { cta: 'Start Trial', popular: true },
+    AGENCY: { cta: 'Start Trial', popular: false },
+    PRO_AGENCY: { cta: 'Contact Sales', popular: false },
     ENTERPRISE: { cta: 'Contact Sales', popular: false },
 }
 
 // Show all plans on the landing page
-const displayedPlans: PlanId[] = ['FREE', 'STARTER', 'PRO', 'AGENCY', 'ENTERPRISE']
+const displayedPlans: PlanId[] = ['BETA', 'SOLO', 'FREELANCER', 'AGENCY', 'PRO_AGENCY', 'ENTERPRISE']
 
 export default function Pricing() {
     const [isYearly, setIsYearly] = useState(false)
@@ -75,8 +77,9 @@ export default function Pricing() {
                     {displayedPlans.map((planId) => {
                         const plan = PLAN_FEATURES[planId]
                         const config = planDisplayConfig[planId]
-                        const price = PLAN_PRICING[planId][billingPeriod][displayCurrency]
-                        const yearlyPrice = PLAN_PRICING[planId]['yearly'][displayCurrency]
+                        // Access via plan -> currency -> period
+                        const price = PLAN_PRICING[planId][displayCurrency][billingPeriod]
+                        const yearlyPrice = PLAN_PRICING[planId][displayCurrency]['yearly']
                         const monthlyEquivalent = isYearly ? Math.floor(yearlyPrice / 12) : price
 
                         return (
@@ -135,7 +138,7 @@ export default function Pricing() {
                 </div>
 
                 <p className={styles.guarantee}>
-                    ✨ 14-day money-back guarantee • No credit card required for free tier
+                    ✨ 14-day money-back guarantee • No credit card required for beta access
                 </p>
             </div>
         </section>

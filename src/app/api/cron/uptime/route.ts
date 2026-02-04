@@ -3,6 +3,8 @@ import prisma from '@/lib/prisma'
 import { checkUptime } from '@/lib/monitoring'
 import { sendAlertEmail } from '@/lib/email'
 import { calculateUptimePercentage } from '@/lib/monitoring'
+import { canSendEmail, trackEmailSent, shouldThrottleAlert, updateAlertCooldown } from '@/lib/email-quota'
+import { canSendAlertType } from '@/lib/plans'
 
 // GET /api/cron/uptime - Run scheduled uptime checks
 // This should be called by a cron job (e.g., Vercel Cron)
@@ -24,6 +26,7 @@ export async function GET() {
                     select: {
                         email: true,
                         name: true,
+                        planTier: true,
                     },
                 },
             },
@@ -66,33 +69,46 @@ export async function GET() {
                         },
                     })
 
-                    // Send downtime alert email
+                    // Send downtime alert email (with quota check)
                     if (website.user?.email) {
-                        const allChecks = await prisma.uptimeCheck.findMany({
-                            where: { websiteId: website.id },
-                            orderBy: { checkedAt: 'desc' },
-                            take: 100,
-                        })
-                        const uptime = calculateUptimePercentage(allChecks.map(c => ({ isUp: c.isUp, checkedAt: c.checkedAt })))
+                        // Check email quota, cooldown, and plan permissions
+                        const quotaCheck = await canSendEmail(website.userId, 'downtime')
+                        const isThrottled = await shouldThrottleAlert(website.id, 'downtime')
+                        const canSendType = canSendAlertType(website.user.planTier, 'downtime')
 
-                        await sendAlertEmail({
-                            type: 'downtime',
-                            websiteName: website.name,
-                            websiteUrl: website.url,
-                            userEmail: website.user.email,
-                            details: {
-                                errorMessage: result.errorMessage || undefined,
-                                statusCode: result.statusCode,
-                                uptime,
-                                timestamp: now,
-                            },
-                            dashboardLink: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/dashboard/websites/${website.id}`,
-                        })
+                        if (quotaCheck.allowed && !isThrottled && canSendType) {
+                            const allChecks = await prisma.uptimeCheck.findMany({
+                                where: { websiteId: website.id },
+                                orderBy: { checkedAt: 'desc' },
+                                take: 100,
+                            })
+                            const uptime = calculateUptimePercentage(allChecks.map(c => ({ isUp: c.isUp, checkedAt: c.checkedAt })))
+
+                            await sendAlertEmail({
+                                type: 'downtime',
+                                websiteName: website.name,
+                                websiteUrl: website.url,
+                                userEmail: website.user.email,
+                                details: {
+                                    errorMessage: result.errorMessage || undefined,
+                                    statusCode: result.statusCode,
+                                    uptime,
+                                    timestamp: now,
+                                },
+                                dashboardLink: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/dashboard/websites/${website.id}`,
+                            })
+
+                            // Track email sent and update cooldown
+                            await trackEmailSent(website.userId, 'downtime', website.user.email, website.id)
+                            await updateAlertCooldown(website.id, 'downtime')
+                        } else {
+                            console.log(`Downtime alert skipped for ${website.name}: quota=${quotaCheck.allowed}, throttled=${isThrottled}, planAllows=${canSendType}`)
+                        }
                     }
                 } else if (result.isUp && previousCheck && !previousCheck.isUp) {
                     // Site came back up - resolve incident
                     const activeIncident = await prisma.incident.findFirst({
-                        where: { websiteId: website.id, resolvedAt: null },
+                        where: { websiteId: website.id, status: 'OPEN' },
                         orderBy: { startedAt: 'desc' },
                     })
 
@@ -102,22 +118,31 @@ export async function GET() {
                         )
                         await prisma.incident.update({
                             where: { id: activeIncident.id },
-                            data: { resolvedAt: now, duration },
+                            data: { status: 'RESOLVED', duration },
                         })
 
-                        // Send recovery alert email
+                        // Send recovery alert email (with quota check)
                         if (website.user?.email) {
-                            await sendAlertEmail({
-                                type: 'recovery',
-                                websiteName: website.name,
-                                websiteUrl: website.url,
-                                userEmail: website.user.email,
-                                details: {
-                                    responseTime: result.responseTime,
-                                    timestamp: now,
-                                },
-                                dashboardLink: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/dashboard/websites/${website.id}`,
-                            })
+                            const quotaCheck = await canSendEmail(website.userId, 'recovery')
+                            const isThrottled = await shouldThrottleAlert(website.id, 'recovery')
+                            const canSendType = canSendAlertType(website.user.planTier, 'recovery')
+
+                            if (quotaCheck.allowed && !isThrottled && canSendType) {
+                                await sendAlertEmail({
+                                    type: 'recovery',
+                                    websiteName: website.name,
+                                    websiteUrl: website.url,
+                                    userEmail: website.user.email,
+                                    details: {
+                                        responseTime: result.responseTime,
+                                        timestamp: now,
+                                    },
+                                    dashboardLink: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/dashboard/websites/${website.id}`,
+                                })
+
+                                await trackEmailSent(website.userId, 'recovery', website.user.email, website.id)
+                                await updateAlertCooldown(website.id, 'recovery')
+                            }
                         }
                     }
                 }
@@ -133,20 +158,27 @@ export async function GET() {
                         },
                     })
 
-                    // Only send if this is the first slow response in the past hour
+                    // Only send if this is the first slow response in the past hour (with quota check)
                     if (recentSlowAlerts.length === 1 && website.user?.email) {
-                        await sendAlertEmail({
-                            type: 'slow_response',
-                            websiteName: website.name,
-                            websiteUrl: website.url,
-                            userEmail: website.user.email,
-                            details: {
-                                responseTime: result.responseTime,
-                                statusCode: result.statusCode,
-                                timestamp: now,
-                            },
-                            dashboardLink: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/dashboard/websites/${website.id}`,
-                        })
+                        const quotaCheck = await canSendEmail(website.userId, 'slow_response')
+                        const canSendType = canSendAlertType(website.user.planTier, 'slow_response')
+
+                        if (quotaCheck.allowed && canSendType) {
+                            await sendAlertEmail({
+                                type: 'slow_response',
+                                websiteName: website.name,
+                                websiteUrl: website.url,
+                                userEmail: website.user.email,
+                                details: {
+                                    responseTime: result.responseTime,
+                                    statusCode: result.statusCode,
+                                    timestamp: now,
+                                },
+                                dashboardLink: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/dashboard/websites/${website.id}`,
+                            })
+
+                            await trackEmailSent(website.userId, 'slow_response', website.user.email, website.id)
+                        }
                     }
                 }
 

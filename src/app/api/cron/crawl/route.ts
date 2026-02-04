@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { crawlForBrokenLinks } from '@/lib/monitoring'
 import { sendAlertEmail } from '@/lib/email'
+import { canSendEmail, trackEmailSent } from '@/lib/email-quota'
+import { canSendAlertType, PLAN_LIMITS } from '@/lib/plans'
 
 // GET /api/cron/crawl - Run scheduled broken link checks
 export async function GET() {
@@ -14,6 +16,7 @@ export async function GET() {
                     include: {
                         user: {
                             select: {
+                                id: true,
                                 planTier: true,
                                 email: true,
                             }
@@ -40,19 +43,15 @@ export async function GET() {
 
                 try {
                     // Determine max pages based on plan
-                    const maxPages = {
-                        FREE: 10,
-                        STARTER: 50,
-                        PRO: 200,
-                        AGENCY: 500,
-                    }[job.website.user.planTier] || 10
+                    // Use new PLAN_LIMITS, default to 10 if not found (e.g. invalid plan)
+                    const maxPages = PLAN_LIMITS[job.website.user.planTier as keyof typeof PLAN_LIMITS]?.maxPagesPerCrawl || 10
 
                     const brokenLinks = await crawlForBrokenLinks(job.website.url, maxPages)
 
                     // Clear old unresolved links and save new ones
                     await prisma.brokenLink.updateMany({
                         where: { websiteId: job.websiteId, isResolved: false },
-                        data: { isResolved: true, resolvedAt: new Date() },
+                        data: { isResolved: true },
                     })
 
                     if (brokenLinks.length > 0) {
@@ -68,22 +67,31 @@ export async function GET() {
                             })),
                         })
 
-                        // Send broken links alert email
+                        // Send broken links alert email (with quota check)
                         if (job.website.user.email) {
-                            await sendAlertEmail({
-                                type: 'broken_links',
-                                websiteName: job.website.name,
-                                websiteUrl: job.website.url,
-                                userEmail: job.website.user.email,
-                                details: {
-                                    brokenLinks: brokenLinks.map(link => ({
-                                        url: link.brokenUrl,
-                                        errorType: link.errorType,
-                                    })),
-                                    timestamp: new Date(),
-                                },
-                                dashboardLink: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/dashboard/websites/${job.websiteId}`,
-                            })
+                            const quotaCheck = await canSendEmail(job.website.user.id, 'broken_links')
+                            const canSendType = canSendAlertType(job.website.user.planTier as any, 'broken_links')
+
+                            if (quotaCheck.allowed && canSendType) {
+                                await sendAlertEmail({
+                                    type: 'broken_links',
+                                    websiteName: job.website.name,
+                                    websiteUrl: job.website.url,
+                                    userEmail: job.website.user.email,
+                                    details: {
+                                        brokenLinks: brokenLinks.map(link => ({
+                                            url: link.brokenUrl,
+                                            errorType: link.errorType,
+                                        })),
+                                        timestamp: new Date(),
+                                    },
+                                    dashboardLink: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/dashboard/websites/${job.websiteId}`,
+                                })
+
+                                await trackEmailSent(job.website.user.id, 'broken_links', job.website.user.email, job.websiteId)
+                            } else {
+                                console.log(`Broken links alert skipped for ${job.website.name}: quota=${quotaCheck.allowed}`)
+                            }
                         }
                     }
 

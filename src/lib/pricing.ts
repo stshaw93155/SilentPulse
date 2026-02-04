@@ -18,17 +18,41 @@ export const PLAN_PRICING = {
         monthly: { INR: 499, USD: 9, EUR: 8, GBP: 7 },
         yearly: { INR: 4990, USD: 90, EUR: 80, GBP: 70 },
     },
-    PRO: {
-        monthly: { INR: 999, USD: 19, EUR: 17, GBP: 15 },
-        yearly: { INR: 9990, USD: 190, EUR: 170, GBP: 150 },
+    BETA: {
+        INR: { monthly: 0, yearly: 0 },
+        USD: { monthly: 0, yearly: 0 },
+        EUR: { monthly: 0, yearly: 0 },
+        GBP: { monthly: 0, yearly: 0 },
+    },
+    SOLO: {
+        INR: { monthly: 399, yearly: 3990 }, // ~10 months for yearly
+        USD: { monthly: 5, yearly: 50 },
+        EUR: { monthly: 5, yearly: 50 },
+        GBP: { monthly: 4, yearly: 40 },
+    },
+    FREELANCER: {
+        INR: { monthly: 799, yearly: 7990 },
+        USD: { monthly: 10, yearly: 100 },
+        EUR: { monthly: 9, yearly: 90 },
+        GBP: { monthly: 8, yearly: 80 },
     },
     AGENCY: {
-        monthly: { INR: 2499, USD: 49, EUR: 45, GBP: 40 },
-        yearly: { INR: 24990, USD: 490, EUR: 450, GBP: 400 },
+        INR: { monthly: 1999, yearly: 19990 },
+        USD: { monthly: 25, yearly: 250 },
+        EUR: { monthly: 23, yearly: 230 },
+        GBP: { monthly: 20, yearly: 200 },
+    },
+    PRO_AGENCY: {
+        INR: { monthly: 3999, yearly: 39990 },
+        USD: { monthly: 50, yearly: 500 },
+        EUR: { monthly: 45, yearly: 450 },
+        GBP: { monthly: 40, yearly: 400 },
     },
     ENTERPRISE: {
-        monthly: { INR: 5999, USD: 99, EUR: 90, GBP: 85 },
-        yearly: { INR: 59990, USD: 990, EUR: 900, GBP: 850 },
+        INR: { monthly: 6999, yearly: 69990 },
+        USD: { monthly: 90, yearly: 900 },
+        EUR: { monthly: 80, yearly: 800 },
+        GBP: { monthly: 70, yearly: 700 },
     },
 } as const
 
@@ -59,7 +83,9 @@ export function getPrice(
     billingPeriod: BillingPeriod,
     currency: CurrencyCode = 'USD'
 ): number {
-    return PLAN_PRICING[planId][billingPeriod][currency]
+    const plan = PLAN_PRICING[planId as keyof typeof PLAN_PRICING]
+    // @ts-ignore - Indexing complexity
+    return plan[billingPeriod][currency]
 }
 
 // Format price with currency symbol
@@ -79,10 +105,24 @@ export async function detectCountry(): Promise<string> {
             cache: 'force-cache',
             next: { revalidate: 86400 } // Cache for 24 hours
         })
+
+        // Check if response is OK and is JSON
+        if (!res.ok) {
+            console.warn('IP detection API returned error:', res.status)
+            return 'US'
+        }
+
+        const contentType = res.headers.get('content-type')
+        if (!contentType || !contentType.includes('application/json')) {
+            console.warn('IP detection API returned non-JSON response')
+            return 'US'
+        }
+
         const data = await res.json()
         return data.country_code || 'US'
-    } catch {
+    } catch (error) {
         // Default to US if detection fails
+        console.warn('Country detection failed:', error)
         return 'US'
     }
 }
@@ -122,73 +162,97 @@ export function detectCountryFromTimezone(): string {
 export const PLAN_FEATURES = {
     FREE: {
         name: 'Free',
-        description: 'Perfect for getting started',
+        description: 'For hobby projects',
         features: [
             '1 website',
-            'Uptime checks every 30 min',
-            '50 pages per crawl',
-            'Email alerts',
-            '7 days data retention',
+            'Uptime checks every 5 min',
+            'Weekly broken link scans',
+            'Dashboard alerts only',
+            '24h data retention',
         ],
-        notIncluded: ['Status pages', 'Slack/Discord alerts', 'SMS alerts'],
+        notIncluded: ['Email alerts', 'PDF Reports', 'Status pages'],
     },
-    STARTER: {
-        name: 'Starter',
-        description: 'For small businesses',
-        popular: true,
+    BETA: {
+        name: 'Beta Tester',
+        description: 'Exclusive launch access',
+        popular: false,
         features: [
             '5 websites',
-            'Uptime checks every 5 min',
-            '100 pages per crawl',
-            'Email + Slack alerts',
-            'Public status pages',
+            'Uptime checks every 3 min',
+            '50 pages per crawl',
+            'Weekly broken link scans',
+            'Daily digest email',
             '30 days data retention',
         ],
-        notIncluded: ['SMS alerts', 'Multi-region'],
+        notIncluded: ['Real-time alerts', 'Priority support'],
     },
-    PRO: {
-        name: 'Pro',
-        description: 'For growing teams',
+    SOLO: {
+        name: 'Solo',
+        description: 'For personal portfolios',
         features: [
-            '20 websites',
-            'Uptime checks every 1 min',
-            '500 pages per crawl',
-            'All alert channels + SMS',
-            'SSL monitoring',
-            'Multi-region checks',
-            '90 days data retention',
+            '3 websites',
+            'Uptime checks every 3 min',
+            '25 pages per crawl',
+            'Weekly broken link scans',
+            'Daily digest email',
+            '7 days data retention',
         ],
-        notIncluded: [],
+        notIncluded: ['Real-time alerts', 'PDF Reports'],
+    },
+    FREELANCER: {
+        name: 'Freelancer',
+        description: 'For freelancers & devs',
+        popular: true,
+        features: [
+            '10 websites',
+            'Uptime checks every 1 min',
+            '50 pages per crawl',
+            'Weekly broken link scans',
+            'Real-time email alerts',
+            'PDF Reports',
+            '30 days data retention',
+        ],
+        notIncluded: ['White-label reports', 'Priority support'],
     },
     AGENCY: {
         name: 'Agency',
-        description: 'For agencies & enterprises',
+        description: 'For small agencies',
         features: [
-            '100 websites',
+            '30 websites',
             'Uptime checks every 1 min',
-            '1000 pages per crawl',
-            'All features included',
+            '100 pages per crawl',
+            'Weekly broken link scans',
+            'Advanced alerts',
             'White-label reports',
-            'API access',
-            'Team members',
-            '1 year data retention',
-            'Priority support',
+            '90 days data retention',
         ],
-        notIncluded: [],
+        notIncluded: ['SLA Guarantee', 'Dedicated manager'],
+    },
+    PRO_AGENCY: {
+        name: 'Pro Agency',
+        description: 'For growing agencies',
+        features: [
+            '75 websites',
+            'Uptime checks every 30 sec',
+            '150 pages per crawl',
+            'Bi-weekly broken link scans',
+            'Priority support',
+            'White-label reports',
+            '180 days data retention',
+        ],
+        notIncluded: ['SLA Guarantee'],
     },
     ENTERPRISE: {
         name: 'Enterprise',
-        description: 'For large scale monitoring',
+        description: 'For large organizations',
         features: [
-            '1000 websites',
+            '150 websites',
             'Uptime checks every 30 sec',
-            '5000 pages per crawl',
-            'Dedicated infrastructure',
+            '200 pages per crawl',
+            'Monthly broken link scans',
+            'All features included',
             'SLA Guarantee',
-            'Custom integrations',
-            'Account manager',
-            'Unlimited data retention',
-            '24/7 Phone support',
+            '1 year data retention',
         ],
         notIncluded: [],
     },

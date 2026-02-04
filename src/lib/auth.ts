@@ -1,56 +1,133 @@
-import jwt from 'jsonwebtoken'
-import bcrypt from 'bcryptjs'
 import { cookies } from 'next/headers'
+import { jwtVerify, SignJWT } from 'jose'
+import bcrypt from 'bcryptjs'
+import prisma from './prisma'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'brokfinder-secret-key-change-in-production'
-const JWT_EXPIRES_IN = '7d'
+const JWT_SECRET = new TextEncoder().encode(
+    process.env.JWT_SECRET || 'your-secret-key-change-in-production'
+)
 
-export interface JWTPayload {
+export interface SessionData {
     userId: string
     email: string
 }
 
+/**
+ * Hash a password using bcrypt
+ */
 export async function hashPassword(password: string): Promise<string> {
     return bcrypt.hash(password, 12)
 }
 
-export async function verifyPassword(password: string, hashedPassword: string): Promise<boolean> {
-    return bcrypt.compare(password, hashedPassword)
+/**
+ * Verify a password against a hash
+ */
+export async function verifyPassword(password: string, hash: string): Promise<boolean> {
+    return bcrypt.compare(password, hash)
 }
 
-export function generateToken(payload: JWTPayload): string {
-    return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN })
+/**
+ * Generate a JWT token
+ */
+export async function generateToken(payload: SessionData): Promise<string> {
+    const token = await new SignJWT(payload as Record<string, any>)
+        .setProtectedHeader({ alg: 'HS256' })
+        .setIssuedAt()
+        .setExpirationTime('30d') // Token expires in 30 days
+        .sign(JWT_SECRET)
+
+    return token
 }
 
-export function verifyToken(token: string): JWTPayload | null {
+/**
+ * Verify and decode a JWT token
+ */
+export async function verifyToken(token: string): Promise<SessionData | null> {
     try {
-        return jwt.verify(token, JWT_SECRET) as JWTPayload
-    } catch {
+        const { payload } = await jwtVerify(token, JWT_SECRET)
+
+        // Extract and validate required fields
+        if (typeof payload.userId === 'string' && typeof payload.email === 'string') {
+            return {
+                userId: payload.userId,
+                email: payload.email
+            }
+        }
+        return null
+    } catch (error) {
+        console.error('Token verification failed:', error)
         return null
     }
 }
 
-export async function getSession(): Promise<JWTPayload | null> {
-    const cookieStore = await cookies()
-    const token = cookieStore.get('auth-token')?.value
-
-    if (!token) return null
-
-    return verifyToken(token)
-}
-
-export async function setAuthCookie(token: string) {
+/**
+ * Set authentication cookie
+ */
+export async function setAuthCookie(token: string): Promise<void> {
     const cookieStore = await cookies()
     cookieStore.set('auth-token', token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
-        maxAge: 7 * 24 * 60 * 60, // 7 days
+        maxAge: 60 * 60 * 24 * 30, // 30 days - persistent session
         path: '/',
     })
 }
 
-export async function removeAuthCookie() {
+/**
+ * Clear authentication cookie
+ */
+export async function clearAuthCookie(): Promise<void> {
     const cookieStore = await cookies()
     cookieStore.delete('auth-token')
+}
+
+/**
+ * Get current session from cookie
+ */
+export async function getSession(): Promise<SessionData | null> {
+    try {
+        const cookieStore = await cookies()
+        const token = cookieStore.get('auth-token')?.value
+
+        if (!token) {
+            return null
+        }
+
+        const session = await verifyToken(token)
+        if (!session) {
+            return null
+        }
+
+        // Verify user still exists in database
+        const user = await prisma.user.findUnique({
+            where: { id: session.userId },
+            select: { id: true, email: true }
+        })
+
+        if (!user) {
+            return null
+        }
+
+        return {
+            userId: user.id,
+            email: user.email
+        }
+    } catch (error) {
+        console.error('Session retrieval failed:', error)
+        return null
+    }
+}
+
+/**
+ * Require authentication - throws if not authenticated
+ */
+export async function requireAuth(): Promise<SessionData> {
+    const session = await getSession()
+
+    if (!session) {
+        throw new Error('Unauthorized')
+    }
+
+    return session
 }

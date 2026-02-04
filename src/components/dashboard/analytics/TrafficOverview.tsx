@@ -1,7 +1,6 @@
 'use client'
 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts'
-import { Card } from '@/components/dashboard/Card'
 import styles from './TrafficOverview.module.css'
 import { Globe, Users, TrendingUp, Monitor } from 'lucide-react'
 

@@ -8,13 +8,14 @@ async function getAlertsData(userId: string) {
         select: { planTier: true },
     })
 
-    const alertConfigs = await prisma.alertConfig.findMany({
-        where: { userId },
-        include: {
-            website: { select: { id: true, name: true } },
-        },
-        orderBy: { createdAt: 'desc' },
-    })
+    // TODO: AlertConfig model needs to be added to schema.prisma
+    // const alertConfigs = await prisma.alertConfig.findMany({
+    //     where: { userId },
+    //     include: {
+    //         website: { select: { id: true, name: true } },
+    //     },
+    //     orderBy: { createdAt: 'desc' },
+    // })
 
     const websites = await prisma.website.findMany({
         where: { userId },
@@ -23,17 +24,18 @@ async function getAlertsData(userId: string) {
 
     return {
         planTier: user?.planTier || 'FREE',
-        alertConfigs: alertConfigs.map(c => ({
-            id: c.id,
-            channel: c.channel,
-            destination: c.destination,
-            alertTypes: c.alertTypes as string[],
-            isEnabled: c.isEnabled,
-            websiteId: c.websiteId,
-            websiteName: c.website?.name || 'All Websites',
-            quietStart: c.quietStart,
-            quietEnd: c.quietEnd,
-        })),
+        alertConfigs: [], // Empty until AlertConfig model is added
+        // alertConfigs: alertConfigs.map(c => ({
+        //     id: c.id,
+        //     channel: c.channel,
+        //     destination: c.destination,
+        //     alertTypes: c.alertTypes as string[],
+        //     isEnabled: c.isEnabled,
+        //     websiteId: c.websiteId,
+        //     websiteName: c.website?.name || 'All Websites',
+        //     quietStart: c.quietStart,
+        //     quietEnd: c.quietEnd,
+        // })),
         websites,
     }
 }

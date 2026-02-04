@@ -1,71 +1,132 @@
-// Plan limits configuration
-export const PLAN_LIMITS = {
+export type PlanTier = 'FREE' | 'BETA' | 'SOLO' | 'FREELANCER' | 'AGENCY' | 'PRO_AGENCY' | 'ENTERPRISE'
+
+export type AlertType = 'downtime' | 'recovery' | 'slow_response' | 'broken_links' | 'digest'
+export type CrawlFrequency = 'daily' | 'weekly' | 'biweekly' | 'monthly'
+
+export interface PlanFeatures {
+    maxWebsites: number
+    checkInterval: number // in minutes (fractional allowed: 0.5 = 30 seconds)
+    maxPagesPerCrawl: number
+    crawlFrequency: CrawlFrequency
+    dataRetention: number // in days
+    emailLimit: number // max emails per day per user
+    alertTypes: AlertType[] // which alert types are allowed
+    features: string[]
+    price?: number // in INR (0 for free)
+    duration?: number // in days (for BETA plan)
+}
+
+export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
     FREE: {
         maxWebsites: 1,
-        checkInterval: 30, // minutes
-        maxPagesPerCrawl: 50,
-        crawlFrequency: 'weekly', // once per week
-        dataRetention: 7, // days
-        features: ['email_alerts'],
-    },
-    STARTER: {
-        maxWebsites: 5,
         checkInterval: 5, // minutes
-        maxPagesPerCrawl: 100,
-        crawlFrequency: 'daily', // once per day
-        dataRetention: 30, // days
-        features: ['email_alerts', 'slack_alerts', 'status_page'],
+        maxPagesPerCrawl: 0, // no broken link scanning
+        crawlFrequency: 'weekly',
+        dataRetention: 1, // 24 hours
+        emailLimit: 0, // no email alerts
+        alertTypes: [], // dashboard only
+        features: ['dashboard_only'],
+        price: 0,
     },
-    PRO: {
-        maxWebsites: 20,
-        checkInterval: 1, // minutes
-        maxPagesPerCrawl: 500,
-        crawlFrequency: 'continuous', // every 12 hours
-        dataRetention: 90, // days
-        features: ['email_alerts', 'slack_alerts', 'sms_alerts', 'status_page', 'ssl_monitoring', 'multi_region', 'reports'],
+    BETA: {
+        maxWebsites: 5,
+        checkInterval: 3, // 3 minutes
+        maxPagesPerCrawl: 50,
+        crawlFrequency: 'weekly',
+        dataRetention: 30, // days
+        emailLimit: 1, // digest only to save quota
+        alertTypes: ['digest'], // daily summary email
+        features: ['email_alerts', 'broken_links', 'pdf_reports'],
+        price: 0,
+        duration: 30, // 30-day trial
+    },
+    SOLO: {
+        maxWebsites: 3,
+        checkInterval: 3, // 3 minutes
+        maxPagesPerCrawl: 25,
+        crawlFrequency: 'weekly',
+        dataRetention: 7, // days
+        emailLimit: 1, // digest only
+        alertTypes: ['digest'],
+        features: ['email_alerts', 'broken_links'],
+        price: 399,
+    },
+    FREELANCER: {
+        maxWebsites: 10,
+        checkInterval: 1, // 1 minute
+        maxPagesPerCrawl: 50,
+        crawlFrequency: 'weekly',
+        dataRetention: 30, // days
+        emailLimit: 2, // limited real-time
+        alertTypes: ['downtime', 'recovery'], // critical only
+        features: ['email_alerts', 'broken_links', 'pdf_reports'],
+        price: 799,
     },
     AGENCY: {
-        maxWebsites: 100,
-        checkInterval: 1, // minutes
-        maxPagesPerCrawl: 1000,
-        crawlFrequency: 'continuous', // every 6 hours
-        dataRetention: 365, // days
-        features: ['email_alerts', 'slack_alerts', 'sms_alerts', 'status_page', 'ssl_monitoring', 'multi_region', 'reports', 'white_label', 'api_access', 'team_users'],
+        maxWebsites: 30,
+        checkInterval: 1, // 1 minute
+        maxPagesPerCrawl: 100,
+        crawlFrequency: 'weekly',
+        dataRetention: 90, // days
+        emailLimit: 4,
+        alertTypes: ['downtime', 'recovery', 'slow_response'],
+        features: ['email_alerts', 'broken_links', 'pdf_reports', 'scan_all', 'white_label'],
+        price: 1999,
+    },
+    PRO_AGENCY: {
+        maxWebsites: 75,
+        checkInterval: 0.5, // 30 seconds
+        maxPagesPerCrawl: 150,
+        crawlFrequency: 'biweekly', // twice per month
+        dataRetention: 180, // days
+        emailLimit: 6,
+        alertTypes: ['downtime', 'recovery', 'slow_response', 'broken_links'],
+        features: ['email_alerts', 'broken_links', 'pdf_reports', 'scan_all', 'white_label', 'priority_support'],
+        price: 3999,
     },
     ENTERPRISE: {
-        maxWebsites: 1000,
-        checkInterval: 1, // minutes (technically 30s but cron is 1m)
-        maxPagesPerCrawl: 5000,
-        crawlFrequency: 'continuous', // every 6 hours
-        dataRetention: 9999, // unlimited
-        features: ['all_features', 'dedicated_infrastructure'],
+        maxWebsites: 150,
+        checkInterval: 0.5, // 30 seconds
+        maxPagesPerCrawl: 200,
+        crawlFrequency: 'monthly',
+        dataRetention: 365, // 1 year
+        emailLimit: 10,
+        alertTypes: ['downtime', 'recovery', 'slow_response', 'broken_links', 'digest'],
+        features: ['email_alerts', 'broken_links', 'pdf_reports', 'scan_all', 'white_label', 'priority_support', 'sla'],
+        price: 6999,
     },
-} as const
-
-export type PlanTier = keyof typeof PLAN_LIMITS
-
-// Pricing configuration
-export const PRICING = {
-    FREE: { monthly: 0, yearly: 0 },
-    STARTER: { monthly: 9, yearly: 90 },
-    PRO: { monthly: 19, yearly: 190 },
-    AGENCY: { monthly: 49, yearly: 490 },
-    ENTERPRISE: { monthly: 99, yearly: 990 }, // Legacy object, using lib/pricing.ts for display
-} as const
+}
 
 // Crawl frequency in hours
-export const CRAWL_FREQUENCY_HOURS = {
-    weekly: 168, // 7 days
+export const CRAWL_FREQUENCY_HOURS: Record<CrawlFrequency, number> = {
     daily: 24,
-    continuous: 12, // for PRO
-    continuous_agency: 6, // for AGENCY/ENTERPRISE
-} as const
+    weekly: 168, // 7 days
+    biweekly: 336, // 14 days (twice per month)
+    monthly: 720, // 30 days
+}
 
-// Get crawl hours based on plan
+// Get crawl frequency hours for a plan
 export function getCrawlFrequencyHours(plan: PlanTier): number {
     const frequency = PLAN_LIMITS[plan].crawlFrequency
-    if (frequency === 'continuous' && (plan === 'AGENCY' || plan === 'ENTERPRISE')) {
-        return CRAWL_FREQUENCY_HOURS.continuous_agency
+    return CRAWL_FREQUENCY_HOURS[frequency] || CRAWL_FREQUENCY_HOURS.weekly
+}
+
+// Check if user can send email based on plan limits
+export function canSendAlertType(planTier: PlanTier, alertType: AlertType): boolean {
+    const allowedTypes = PLAN_LIMITS[planTier].alertTypes
+    return allowedTypes.includes(alertType)
+}
+
+// Get plan display name
+export function getPlanDisplayName(plan: PlanTier): string {
+    const names: Record<PlanTier, string> = {
+        FREE: 'Free',
+        BETA: 'Beta Tester',
+        SOLO: 'Solo',
+        FREELANCER: 'Freelancer',
+        AGENCY: 'Agency',
+        PRO_AGENCY: 'Pro Agency',
+        ENTERPRISE: 'Enterprise',
     }
-    return CRAWL_FREQUENCY_HOURS[frequency as keyof typeof CRAWL_FREQUENCY_HOURS] || CRAWL_FREQUENCY_HOURS.weekly
+    return names[plan] || plan
 }

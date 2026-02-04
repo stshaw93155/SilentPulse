@@ -257,3 +257,211 @@
         gap: var(--space-2);
     }
 }
+/* Verification Modal Styles */
+.modalOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.modal {
+    position: relative;
+    background: var(--bg-primary);
+    border-radius: var(--radius-2xl);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+    max-width: 600px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease-out;
+}
+
+.closeBtn {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    z-index: 10;
+}
+
+.modalHeader {
+    padding: var(--space-6);
+    border-bottom: 1px solid var(--border-light);
+}
+
+.modalHeader h2 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 var(--space-2) 0;
+}
+
+.modalHeader p {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.modalBody {
+    padding: var(--space-6);
+}
+
+.paymentInfo {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+    margin-bottom: var(--space-6);
+}
+
+.infoRow {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.infoRow:last-child {
+    border-bottom: none;
+}
+
+.label {
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+    font-weight: 500;
+}
+
+.value {
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+}
+
+.valueHighlight {
+    font-size: var(--text-sm);
+    color: var(--primary-600);
+    font-weight: 600;
+}
+
+.inputGroup {
+    margin-bottom: var(--space-5);
+}
+
+.inputGroup label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-2);
+}
+
+.inputGroup input,
+.inputGroup textarea {
+    width: 100%;
+    padding: var(--space-3);
+    background: var(--bg-primary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-base);
+    color: var(--text-primary);
+    transition: all var(--transition-fast);
+}
+
+.inputGroup input:focus,
+.inputGroup textarea:focus {
+    outline: none;
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.amountComparison {
+    margin-bottom: var(--space-5);
+}
+
+.comparisonAlert {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-sm);
+    font-weight: 500;
+}
+
+.comparisonAlert.success {
+    background: var(--success-100);
+    color: var(--success-700);
+}
+
+.comparisonAlert.warning {
+    background: var(--warning-100);
+    color: var(--warning-700);
+}
+
+.comparisonAlert.info {
+    background: var(--primary-100);
+    color: var(--primary-700);
+}
+
+.modalActions {
+    display: flex;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+}
+
+.approveBtn,
+.rejectBtnModal {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: none;
+    border-radius: var(--radius-lg);
+    font-size: var(--text-base);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.approveBtn {
+    background: linear-gradient(135deg, var(--success-500), var(--success-600));
+    color: white;
+}
+
+.approveBtn:hover:not(:disabled) {
+    box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+    transform: translateY(-1px);
+}
+
+.rejectBtnModal {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-medium);
+}
+
+.rejectBtnModal:hover:not(:disabled) {
+    background: var(--bg-tertiary);
+}
+
+.approveBtn:disabled,
+.rejectBtnModal:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

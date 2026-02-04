@@ -4,6 +4,7 @@ import { getSession } from '@/lib/auth'
 import { PLAN_LIMITS } from '@/lib/plans'
 import { PlanTier } from '@prisma/client'
 import { checkUptime } from '@/lib/monitoring'
+import { sendMarketingEmail } from '@/lib/marketing'
 
 // GET /api/websites - List user's websites
 export async function GET() {
@@ -89,6 +90,11 @@ export async function POST(req: NextRequest) {
             },
         })
 
+        // Trigger State 3: First Site Added
+        if (user.websites.length === 0) {
+            sendMarketingEmail(session.userId, 'marketing_first_site', { websiteName: name }).catch(console.error)
+        }
+
         // Create initial crawl job
         await prisma.crawlJob.create({
             data: {
@@ -121,4 +127,3 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
     }
 }
-

@@ -9,7 +9,7 @@ import styles from '../login/auth.module.css'
 function SignupForm() {
     const router = useRouter()
     const searchParams = useSearchParams()
-    const plan = searchParams.get('plan') || 'free'
+    const plan = searchParams.get('plan') || 'beta'
 
     const [showPassword, setShowPassword] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
@@ -33,6 +33,12 @@ function SignupForm() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ ...formData, plan: plan.toUpperCase() }),
             })
+
+            // Check if response is JSON before parsing
+            const contentType = response.headers.get('content-type')
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new Error('Server error - please try again')
+            }
 
             const data = await response.json()
 
@@ -68,6 +74,12 @@ function SignupForm() {
                 }),
             })
 
+            // Check if response is JSON before parsing
+            const contentType = response.headers.get('content-type')
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new Error('Server error - please try again')
+            }
+
             const data = await response.json()
 
             if (!response.ok) {
@@ -88,7 +100,7 @@ function SignupForm() {
             case 'pro': return 'Pro Plan'
             case 'agency': return 'Agency Plan'
             case 'enterprise': return 'Enterprise Plan'
-            default: return 'Free Forever'
+            default: return 'Beta Access'
         }
     }
 
@@ -291,40 +303,21 @@ function SignupForm() {
                             </p>
                         </form>
                     ) : (
-                        <form onSubmit={handleVerify} className={styles.form}>
-                            <div className={styles.inputGroup}>
-                                <label className={styles.label}>Verification Code</label>
-                                <div className={styles.inputWrapper}>
-                                    <Check size={18} className={styles.inputIcon} />
-                                    <input
-                                        type="text"
-                                        className={styles.input}
-                                        placeholder="123456"
-                                        value={verificationCode}
-                                        onChange={(e) => setVerificationCode(e.target.value)}
-                                        required
-                                        maxLength={6}
-                                        pattern="[0-9]{6}"
-                                        autoFocus
-                                    />
-                                </div>
-                                <p className={styles.helperText}>Enter the code sent to your email to verify your account.</p>
+                        <div className={styles.form}>
+                            <div className={styles.successMessage}>
+                                <Mail size={48} style={{ color: '#6366f1', marginBottom: '16px' }} />
+                                <h2 style={{ margin: '0 0 12px', color: '#1f2937' }}>Check your email!</h2>
+                                <p style={{ color: '#6b7280', marginBottom: '24px', lineHeight: '1.6' }}>
+                                    We've sent a verification link to <strong>{formData.email}</strong>
+                                </p>
+                                <p style={{ color: '#6b7280', fontSize: '14px', lineHeight: '1.6' }}>
+                                    Click the link in the email to verify your account and start monitoring your websites.
+                                </p>
+                                <p style={{ color: '#9ca3af', fontSize: '13px', marginTop: '24px' }}>
+                                    Didn't receive the email? Check your spam folder or contact support.
+                                </p>
                             </div>
-
-                            <button type="submit" className={styles.submitBtn} disabled={isLoading}>
-                                {isLoading ? (
-                                    <>
-                                        <Loader2 size={18} className={styles.spinner} />
-                                        Verifying...
-                                    </>
-                                ) : (
-                                    <>
-                                        Verify Email
-                                        <ArrowRight size={18} />
-                                    </>
-                                )}
-                            </button>
-                        </form>
+                        </div>
                     )}
 
                     <p className={styles.altAction}>

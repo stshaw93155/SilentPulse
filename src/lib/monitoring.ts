@@ -345,3 +345,108 @@ export async function crawlForBrokenLinks(
     return brokenLinks
 }
 
+// OPTIMIZED VERSION: Crawl with shared URL cache across multiple websites
+// This prevents re-checking the same URLs (common CDNs, social media, etc.) multiple times
+export async function crawlForBrokenLinksWithCache(
+    startUrl: string,
+    maxPages: number = 10,
+    urlCache: Map<string, { isValid: boolean, statusCode: number | null, errorType: string | null }> = new Map()
+): Promise<BrokenLinkResult[]> {
+    const brokenLinks: BrokenLinkResult[] = []
+    const visited = new Set<string>()
+    const toVisit: string[] = [startUrl]
+    const baseDomain = new URL(startUrl).hostname
+
+    let pagesScanned = 0
+
+    // Helper to check link with cache
+    const checkLinkCached = async (link: LinkInfo): Promise<LinkCheckResult> => {
+        // Check cache first
+        const cached = urlCache.get(link.url)
+        if (cached) {
+            return {
+                ...link,
+                isValid: cached.isValid,
+                statusCode: cached.statusCode,
+                errorType: cached.errorType,
+                errorMessage: cached.errorType ? `Cached: ${cached.errorType}` : null,
+            }
+        }
+
+        // Not in cache, perform actual check
+        const result = await checkLink(link)
+
+        // Store in cache
+        urlCache.set(link.url, {
+            isValid: result.isValid,
+            statusCode: result.statusCode,
+            errorType: result.errorType,
+        })
+
+        return result
+    }
+
+    // Process multiple pages concurrently for speed
+    const CONCURRENT_PAGES = 3
+    const CONCURRENT_LINKS = 20
+
+    while (toVisit.length > 0 && pagesScanned < maxPages) {
+        const pageBatch = toVisit.splice(0, CONCURRENT_PAGES)
+
+        await Promise.all(pageBatch.map(async (currentUrl) => {
+            if (visited.has(currentUrl) || pagesScanned >= maxPages) return
+            visited.add(currentUrl)
+
+            try {
+                const links = await discoverLinks(currentUrl, startUrl)
+                pagesScanned++
+
+                // Check links in parallel batches with cache
+                for (let i = 0; i < links.length; i += CONCURRENT_LINKS) {
+                    const linkBatch = links.slice(i, i + CONCURRENT_LINKS)
+
+                    const results = await Promise.all(
+                        linkBatch.map(link => checkLinkCached(link))
+                    )
+
+                    results.forEach((result, index) => {
+                        const link = linkBatch[index]
+
+                        if (!result.isValid) {
+                            const linkType = link.type === 'internal' ? 'INTERNAL' :
+                                link.type === 'external' ? 'EXTERNAL' :
+                                    link.type.toUpperCase() as BrokenLinkResult['linkType']
+
+                            brokenLinks.push({
+                                sourceUrl: link.sourceUrl,
+                                brokenUrl: link.url,
+                                linkText: link.text || null,
+                                errorType: result.errorType || 'unknown',
+                                statusCode: result.statusCode,
+                                linkType,
+                            })
+                        }
+
+                        // Add internal links to crawl queue
+                        if (link.type === 'internal' && result.isValid) {
+                            try {
+                                const linkDomain = new URL(link.url).hostname
+                                if (linkDomain === baseDomain && !visited.has(link.url)) {
+                                    toVisit.push(link.url)
+                                }
+                            } catch (e) {
+                                // Invalid URL, skip
+                            }
+                        }
+                    })
+                }
+            } catch (error) {
+                console.error(`Error crawling ${currentUrl}:`, error)
+            }
+        }))
+    }
+
+    return brokenLinks
+}
+
+

@@ -56,7 +56,7 @@ export async function POST(
         } else if (result.isUp && previousCheck && !previousCheck.isUp) {
             // Resolve any active incident
             const activeIncident = await prisma.incident.findFirst({
-                where: { websiteId: website.id, resolvedAt: null },
+                where: { websiteId: website.id, status: 'OPEN' },
                 orderBy: { startedAt: 'desc' },
             })
 
@@ -66,7 +66,7 @@ export async function POST(
                 )
                 await prisma.incident.update({
                     where: { id: activeIncident.id },
-                    data: { resolvedAt: new Date(), duration },
+                    data: { status: 'RESOLVED', duration },
                 })
             }
         }

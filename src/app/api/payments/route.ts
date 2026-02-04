@@ -1,45 +1,71 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import { getSession } from '@/lib/auth'
 
 // POST /api/payments - Submit a payment request
 export async function POST(req: NextRequest) {
     try {
-        const { name, email, transactionId, planId, billingPeriod, amount } = await req.json()
+        const session = await getSession()
 
-        if (!name || !email || !transactionId || !planId || !billingPeriod || !amount) {
+        if (!session) {
+            return NextResponse.json(
+                { error: 'Not authenticated' },
+                { status: 401 }
+            )
+        }
+
+        const { transactionId, planId, billingPeriod, amount } = await req.json()
+
+        if (!transactionId || !planId || !billingPeriod || !amount) {
             return NextResponse.json(
                 { error: 'All fields are required' },
                 { status: 400 }
             )
         }
 
-        // Find or create user
-        let user = await prisma.user.findUnique({
-            where: { email },
+        // Get user details
+        const user = await prisma.user.findUnique({
+            where: { id: session.userId },
+            select: { id: true, email: true, name: true }
         })
 
-        // If user doesn't exist, we'll create a placeholder payment request
-        // They'll need to sign up to claim the plan
-        const userId = user?.id || null
+        if (!user) {
+            return NextResponse.json(
+                { error: 'User not found' },
+                { status: 404 }
+            )
+        }
 
-        // Create payment request
+        // Check for duplicate transaction ID
+        const existingPayment = await prisma.paymentRequest.findFirst({
+            where: { transactionId }
+        })
+
+        if (existingPayment) {
+            return NextResponse.json(
+                { error: 'This transaction ID has already been submitted' },
+                { status: 400 }
+            )
+        }
+
+        // Create payment request for tracking
         const paymentRequest = await prisma.paymentRequest.create({
             data: {
-                userId: userId || 'pending-' + email, // Temporary ID for non-registered users
+                userId: user.id,
                 planTier: planId,
                 billingPeriod,
                 amount,
                 transactionId,
-                userName: name,
-                userEmail: email,
+                userName: user.name || '',
+                userEmail: user.email,
                 status: 'PENDING',
             },
         })
 
         return NextResponse.json({
             success: true,
-            message: 'Payment submitted for verification',
-            requestId: paymentRequest.id,
+            message: 'Payment verification submitted. Please wait for admin approval.',
+            requestId: paymentRequest.id
         })
     } catch (error) {
         console.error('Payment submission error:', error)

@@ -24,37 +24,86 @@ interface Website {
 }
 
 export default function WebsitesList({ websites }: { websites: Website[] }) {
-    const [scanningAll, setScanningAll] = useState(false)
-    const [scanMessage, setScanMessage] = useState('')
+    // Simplified state without scan all
+    const [menuOpen, setMenuOpen] = useState<string | null>(null)
+    const [editingWebsite, setEditingWebsite] = useState<Website | null>(null)
+    const [deletingWebsite, setDeletingWebsite] = useState<Website | null>(null)
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState('')
+    const [editForm, setEditForm] = useState({
+        name: '',
+        url: '',
+    })
 
-    const handleScanAll = async () => {
-        if (websites.length < 2) {
-            setScanMessage('You need at least 2 websites to use this feature')
-            return
+    const handleCheckNow = async (websiteId: string) => {
+        setMenuOpen(null)
+        // Trigger immediate check
+        try {
+            await fetch(`/api/websites/${websiteId}/check-now`, { method: 'POST' })
+            window.location.reload()
+        } catch (err) {
+            console.error('Failed to check website:', err)
         }
+    }
 
-        setScanningAll(true)
-        setScanMessage('')
+    const handleEditClick = (website: Website) => {
+        setMenuOpen(null)
+        setEditingWebsite(website)
+        setEditForm({ name: website.name, url: website.url })
+        setError('')
+    }
+
+    const handleDeleteClick = (website: Website) => {
+        setMenuOpen(null)
+        setDeletingWebsite(website)
+    }
+
+    const handleEditSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!editingWebsite) return
+
+        setLoading(true)
+        setError('')
 
         try {
-            const response = await fetch('/api/websites/scan-all', {
-                method: 'POST',
+            const response = await fetch(`/api/websites/${editingWebsite.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(editForm),
             })
 
-            const data = await response.json()
-
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to scan websites')
+                const data = await response.json()
+                throw new Error(data.error || 'Failed to update website')
             }
 
-            setScanMessage('✅ All websites scanned! Check your email for the detailed report.')
-            setTimeout(() => {
-                window.location.reload()
-            }, 2000)
+            window.location.reload()
         } catch (err: any) {
-            setScanMessage(err.message || 'Failed to scan websites. Please try again.')
+            setError(err.message)
         } finally {
-            setScanningAll(false)
+            setLoading(false)
+        }
+    }
+
+    const handleDeleteConfirm = async () => {
+        if (!deletingWebsite) return
+
+        setLoading(true)
+
+        try {
+            const response = await fetch(`/api/websites/${deletingWebsite.id}`, {
+                method: 'DELETE',
+            })
+
+            if (!response.ok) {
+                throw new Error('Failed to delete website')
+            }
+
+            window.location.reload()
+        } catch (err) {
+            console.error('Failed to delete website:', err)
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -66,28 +115,12 @@ export default function WebsitesList({ websites }: { websites: Website[] }) {
                     <p className={styles.subtitle}>Manage your monitored websites</p>
                 </div>
                 <div className={styles.headerActions}>
-                    {websites.length >= 2 && (
-                        <button
-                            onClick={handleScanAll}
-                            disabled={scanningAll}
-                            className={styles.scanAllBtn}
-                        >
-                            <Play size={18} />
-                            {scanningAll ? 'Scanning...' : 'Scan All'}
-                        </button>
-                    )}
                     <Link href="/dashboard/websites/new" className={styles.addBtn}>
                         <Plus size={18} />
                         Add Website
                     </Link>
                 </div>
             </div>
-
-            {scanMessage && (
-                <div className={scanMessage.startsWith('✅') ? styles.successMessage : styles.errorMessage}>
-                    {scanMessage}
-                </div>
-            )}
 
             {websites.length === 0 ? (
                 <div className={styles.emptyState}>

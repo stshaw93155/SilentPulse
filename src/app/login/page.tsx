@@ -1,13 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Zap, Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, CheckCircle2, AlertCircle, TrendingUp, KeyRound } from 'lucide-react'
 import styles from './auth.module.css'
 
 export default function LoginPage() {
     const router = useRouter()
+    const searchParams = useSearchParams()
     const [showPassword, setShowPassword] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState('')
@@ -18,6 +19,22 @@ export default function LoginPage() {
         password: '',
         loginOtp: '',
     })
+
+    // Check for verification status from URL params
+    useEffect(() => {
+        const verified = searchParams.get('verified')
+        const errorParam = searchParams.get('error')
+
+        if (verified === 'true') {
+            setSuccess('Email verified successfully! You can now log in.')
+        } else if (errorParam === 'invalid_token') {
+            setError('Invalid or already used verification link.')
+        } else if (errorParam === 'expired_token') {
+            setError('Verification link has expired. Please contact support.')
+        } else if (errorParam === 'verification_failed') {
+            setError('Email verification failed. Please try again.')
+        }
+    }, [searchParams])
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -31,6 +48,12 @@ export default function LoginPage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),
             })
+
+            // Check if response is JSON before parsing
+            const contentType = response.headers.get('content-type')
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new Error('Server error - please try again')
+            }
 
             const data = await response.json()
 

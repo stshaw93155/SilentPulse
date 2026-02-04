@@ -17,7 +17,8 @@ interface SettingsData {
     } | null
 }
 
-import { PLAN_LIMITS, PRICING } from '@/lib/plans'
+import { PLAN_LIMITS } from '@/lib/plans'
+import { PLAN_PRICING, formatPrice } from '@/lib/pricing'
 
 export default function SettingsPage({ data }: { data: SettingsData }) {
     const [isLoading, setIsLoading] = useState(false)
@@ -38,6 +39,11 @@ export default function SettingsPage({ data }: { data: SettingsData }) {
     const [qrCode, setQrCode] = useState('')
     const [secret, setSecret] = useState('')
     const [verificationCode, setVerificationCode] = useState('')
+
+    // Coupon State
+    const [couponCode, setCouponCode] = useState('')
+    const [couponLoading, setCouponLoading] = useState(false)
+    const [couponMessage, setCouponMessage] = useState('')
 
     const handleProfileUpdate = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -181,8 +187,42 @@ export default function SettingsPage({ data }: { data: SettingsData }) {
         }
     }
 
+    const handleCouponRedeem = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!couponCode.trim()) {
+            setCouponMessage('Please enter a coupon code')
+            return
+        }
+
+        setCouponLoading(true)
+        setCouponMessage('')
+
+        try {
+            const res = await fetch('/api/coupons/redeem', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: couponCode }),
+            })
+
+            const data = await res.json()
+
+            if (res.ok) {
+                setCouponMessage(data.message || 'Coupon redeemed successfully!')
+                setCouponCode('')
+                // Reload page to show updated plan
+                setTimeout(() => window.location.reload(), 2000)
+            } else {
+                setCouponMessage(data.error || 'Failed to redeem coupon')
+            }
+        } catch (error) {
+            setCouponMessage('Something went wrong. Please try again.')
+        } finally {
+            setCouponLoading(false)
+        }
+    }
+
     const planLimits = PLAN_LIMITS[data.user?.planTier as keyof typeof PLAN_LIMITS] || PLAN_LIMITS.FREE
-    const pricing = PRICING[data.user?.planTier as keyof typeof PRICING] || PRICING.FREE
+    const planPrice = PLAN_PRICING[data.user?.planTier as keyof typeof PLAN_PRICING]?.monthly?.INR || 0
 
     return (
         <div className={styles.container}>
@@ -328,6 +368,49 @@ export default function SettingsPage({ data }: { data: SettingsData }) {
                 </form>
             </div>
 
+            {/* Coupon Code Section */}
+            <div className={styles.section}>
+                <div className={styles.sectionHeader}>
+                    <CreditCard size={20} />
+                    <h2>Redeem Coupon</h2>
+                </div>
+                <p className={styles.subDesc}>
+                    Have a promotional code? Redeem it here to unlock premium features!
+                </p>
+
+                {couponMessage && (
+                    <div className={`${styles.message} ${couponMessage.includes('success') || couponMessage.includes('redeemed') ? styles.success : styles.error}`}>
+                        {couponMessage}
+                    </div>
+                )}
+
+                <form onSubmit={handleCouponRedeem} className={styles.form}>
+                    <div className={styles.inputGroup}>
+                        <label>Coupon Code</label>
+                        <input
+                            type="text"
+                            value={couponCode}
+                            onChange={e => setCouponCode(e.target.value.toUpperCase())}
+                            placeholder="ENTER-YOUR-CODE"
+                            className={styles.couponInput}
+                            disabled={couponLoading}
+                        />
+                    </div>
+                    <button
+                        type="submit"
+                        className={styles.saveBtn}
+                        disabled={couponLoading || !couponCode.trim()}
+                    >
+                        {couponLoading ? <Loader2 size={16} className={styles.spinner} /> : <Check size={16} />}
+                        Redeem Code
+                    </button>
+                </form>
+
+                <div className={styles.couponHint}>
+                    <p>Try: PROTRIAL7, WELCOME2026, or BROKFINDER7</p>
+                </div>
+            </div>
+
             {/* Plan Section */}
             <div className={styles.section}>
                 <div className={styles.sectionHeader}>
@@ -338,7 +421,7 @@ export default function SettingsPage({ data }: { data: SettingsData }) {
                     <div className={styles.planInfo}>
                         <span className={styles.planName}>{data.user?.planTier}</span>
                         <span className={styles.planPrice}>
-                            ${pricing.monthly}/month
+                            {formatPrice(planPrice, 'INR')}/month
                         </span>
                     </div>
                     <div className={styles.planDetails}>

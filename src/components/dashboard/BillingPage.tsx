@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Check, Zap, Crown, Building2, CreditCard } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { Check, Zap, Crown, Building2, Loader2 } from 'lucide-react'
+import { loadStripe } from '@stripe/stripe-js'
 import styles from './BillingPage.module.css'
 import {
     PLAN_FEATURES,
@@ -9,6 +11,7 @@ import {
     CURRENCIES,
     getCurrencyForCountry,
     detectCountryFromTimezone,
+    formatPrice,
     type CurrencyCode,
     type PlanId,
     type BillingPeriod,
@@ -28,16 +31,23 @@ interface UserData {
 
 const planIcons = {
     FREE: Zap,
-    STARTER: Zap,
-    PRO: Crown,
+    BETA: Zap,
+    SOLO: Zap,
+    FREELANCER: Zap,
     AGENCY: Building2,
+    PRO_AGENCY: Crown,
     ENTERPRISE: Building2,
 }
 
+// Initialize Stripe
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
+
 export default function BillingPage({ user }: { user: UserData | null }) {
+    const router = useRouter()
     const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('monthly')
     const [currency, setCurrency] = useState<CurrencyCode>('INR')
     const [isUpgrading, setIsUpgrading] = useState(false)
+    const [upgradeError, setUpgradeError] = useState<string | null>(null)
 
     useEffect(() => {
         const countryCode = detectCountryFromTimezone()
@@ -56,8 +66,38 @@ export default function BillingPage({ user }: { user: UserData | null }) {
 
     const handleUpgrade = async (planId: PlanId) => {
         if (planId === currentPlanId) return
-        // Redirect to pricing page for payment
-        window.location.href = '/pricing'
+
+        setIsUpgrading(true)
+        setUpgradeError(null)
+
+        try {
+            // Create Stripe checkout session
+            const res = await fetch('/api/stripe/create-checkout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ planId, billingPeriod }),
+            })
+
+            if (!res.ok) {
+                throw new Error('Failed to create checkout session')
+            }
+
+            const { sessionId } = await res.json()
+
+            // Redirect to Stripe checkout
+            const stripe = await stripePromise
+            if (!stripe) throw new Error('Stripe failed to load')
+
+            const result = await stripe.redirectToCheckout({ sessionId })
+
+            if (result.error) {
+                throw new Error(result.error.message)
+            }
+        } catch (error) {
+            console.error('Upgrade error:', error)
+            setUpgradeError(error instanceof Error ? error.message : 'Failed to start checkout')
+            setIsUpgrading(false)
+        }
     }
 
     return (
@@ -90,20 +130,7 @@ export default function BillingPage({ user }: { user: UserData | null }) {
                         <span className={styles.statLabel}>Member Since</span>
                         <span className={styles.statValue}>{memberSince}</span>
                     </div>
-                    <div className={styles.statItem}>
-                        <span className={styles.statLabel}>Billing Cycle</span>
-                        <span className={styles.statValue}>
-                            {user.planTier === 'FREE' ? 'Free Forever' : 'Monthly'}
-                        </span>
-                    </div>
                 </div>
-
-                {user.planTier !== 'FREE' && (
-                    <div className={styles.paymentMethod}>
-                        <CreditCard size={20} />
-                        <span>UPI Payment</span>
-                    </div>
-                )}
             </div>
 
             {/* Plan Selection */}
@@ -122,68 +149,92 @@ export default function BillingPage({ user }: { user: UserData | null }) {
                             onClick={() => setBillingPeriod('yearly')}
                         >
                             Yearly
-                            <span className={styles.saveBadge}>Save 17%</span>
+                            <span className={styles.saveBadge}>Save 15%</span>
                         </button>
                     </div>
                 </div>
 
+                {/* Currency Switcher */}
+                <div className={styles.currencySwitcher}>
+                    {Object.entries(CURRENCIES).map(([code, { symbol, name }]) => (
+                        <button
+                            key={code}
+                            className={`${styles.currencyBtn} ${currency === code ? styles.active : ''}`}
+                            onClick={() => setCurrency(code as CurrencyCode)}
+                        >
+                            {symbol} {code}
+                        </button>
+                    ))}
+                </div>
+
                 <div className={styles.plansGrid}>
-                    {(Object.keys(PLAN_FEATURES) as PlanId[]).map(planId => {
-                        const isCurrent = planId === currentPlanId
-                        const plan = PLAN_FEATURES[planId]
-                        const price = PLAN_PRICING[planId][billingPeriod][currency]
-                        const Icon = planIcons[planId]
-                        const isPopular = 'popular' in plan && plan.popular
+                    {(Object.keys(PLAN_FEATURES) as PlanId[])
+                        .filter(id => id !== 'FREE')
+                        .map((planId) => {
+                            const plan = PLAN_FEATURES[planId]
+                            const price = PLAN_PRICING[planId][currency][billingPeriod]
+                            const Icon = planIcons[planId]
+                            const isCurrent = planId === currentPlanId
+                            const isPopular = 'popular' in plan && plan.popular
 
-                        return (
-                            <div
-                                key={planId}
-                                className={`${styles.planCard} ${isCurrent ? styles.current : ''} ${isPopular ? styles.popular : ''}`}
-                            >
-                                {isPopular && <div className={styles.popularBadge}>Most Popular</div>}
-
-                                <div className={styles.planHeader}>
-                                    <div className={styles.planIconSmall}>
-                                        <Icon size={20} />
-                                    </div>
-                                    <h3 className={styles.planName}>{plan.name}</h3>
-                                    <p className={styles.planDescription}>{plan.description}</p>
-                                </div>
-
-                                <div className={styles.planPrice}>
-                                    {price === 0 ? (
-                                        <span className={styles.priceAmount}>Free</span>
-                                    ) : (
-                                        <>
-                                            <span className={styles.priceAmount}>
-                                                {CURRENCIES[currency].symbol}{price.toLocaleString()}
-                                            </span>
-                                            <span className={styles.pricePeriod}>
-                                                /{billingPeriod === 'yearly' ? 'year' : 'month'}
-                                            </span>
-                                        </>
-                                    )}
-                                </div>
-
-                                <ul className={styles.featuresList}>
-                                    {plan.features.map((feature, i) => (
-                                        <li key={i} className={styles.featureItem}>
-                                            <Check size={16} className={styles.checkIcon} />
-                                            {feature}
-                                        </li>
-                                    ))}
-                                </ul>
-
-                                <button
-                                    className={`${styles.planBtn} ${isCurrent ? styles.currentBtn : ''}`}
-                                    disabled={isCurrent || isUpgrading}
-                                    onClick={() => handleUpgrade(planId)}
+                            return (
+                                <div
+                                    key={planId}
+                                    className={`${styles.planCard} ${isCurrent ? styles.current : ''} ${isPopular ? styles.popular : ''}`}
                                 >
-                                    {isCurrent ? 'Current Plan' : planId === 'FREE' ? 'Downgrade' : 'Upgrade'}
-                                </button>
-                            </div>
-                        )
-                    })}
+                                    {isPopular && <div className={styles.popularBadge}>Most Popular</div>}
+
+                                    <div className={styles.planHeader}>
+                                        <div className={styles.planIconSmall}>
+                                            <Icon size={20} />
+                                        </div>
+                                        <h3 className={styles.planName}>{plan.name}</h3>
+                                        <p className={styles.planDescription}>{plan.description}</p>
+                                    </div>
+
+                                    <div className={styles.planPrice}>
+                                        {price === 0 ? (
+                                            <span className={styles.priceAmount}>Free</span>
+                                        ) : (
+                                            <>
+                                                <span className={styles.priceAmount}>
+                                                    {CURRENCIES[currency].symbol}{price.toLocaleString()}
+                                                </span>
+                                                <span className={styles.pricePeriod}>
+                                                    /{billingPeriod === 'yearly' ? 'year' : 'month'}
+                                                </span>
+                                            </>
+                                        )}
+                                    </div>
+
+                                    <ul className={styles.featuresList}>
+                                        {plan.features.map((feature: string, i: number) => (
+                                            <li key={i} className={styles.featureItem}>
+                                                <Check size={16} className={styles.checkIcon} />
+                                                {feature}
+                                            </li>
+                                        ))}
+                                    </ul>
+
+                                    <button
+                                        onClick={() => handleUpgrade(planId)}
+                                        disabled={isCurrent || isUpgrading}
+                                        className={`${styles.planBtn} ${isCurrent ? styles.currentBtn : ''}`}
+                                    >
+                                        {isUpgrading ? (
+                                            <>
+                                                <Loader2 size={16} className={styles.spinner} />
+                                                Processing...
+                                            </>
+                                        ) : isCurrent ? (
+                                            'Current Plan'
+                                        ) : (
+                                            'Switch Plan'
+                                        )}
+                                    </button>
+                                </div>
+                            )
+                        })}
                 </div>
             </div>
 
@@ -197,7 +248,7 @@ export default function BillingPage({ user }: { user: UserData | null }) {
                     </div>
                     <div className={styles.faqItem}>
                         <h4>What payment methods do you accept?</h4>
-                        <p>We accept UPI and bank transfers for Indian customers, and international payments via card.</p>
+                        <p>We accept all major credit and debit cards via Stripe's secure payment gateway.</p>
                     </div>
                     <div className={styles.faqItem}>
                         <h4>Is there a refund policy?</h4>
@@ -209,6 +260,13 @@ export default function BillingPage({ user }: { user: UserData | null }) {
                     </div>
                 </div>
             </div>
+
+            {/* Error Display */}
+            {upgradeError && (
+                <div className={styles.error} style={{ marginTop: '20px', padding: '16px', background: '#fee2e2', color: '#991b1b', borderRadius: '8px' }}>
+                    {upgradeError}
+                </div>
+            )}
         </div>
     )
 }

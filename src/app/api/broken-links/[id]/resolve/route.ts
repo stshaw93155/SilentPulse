@@ -27,7 +27,7 @@ export async function POST(
 
         await prisma.brokenLink.update({
             where: { id },
-            data: { isResolved: true, resolvedAt: new Date() },
+            data: { isResolved: true },
         })
 
         return NextResponse.json({ message: 'Link marked as resolved' })

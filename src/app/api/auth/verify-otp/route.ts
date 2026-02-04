@@ -1,6 +1,8 @@
+
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { getSession } from '@/lib/auth'
+import { sendMarketingEmail } from '@/lib/marketing'
 
 export async function POST(req: NextRequest) {
     try {
@@ -53,6 +55,10 @@ export async function POST(req: NextRequest) {
                 where: { id: session.userId },
                 data: { emailVerified: true }
             })
+
+            // Trigger State 1: Beta Welcome
+            // Fire and forget (don't await) to speed up response
+            sendMarketingEmail(session.userId, 'marketing_beta_welcome', {}).catch(console.error)
 
             return NextResponse.json({
                 message: 'Email verified successfully!',

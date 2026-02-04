@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Check, Zap, Crown, Building2, X } from 'lucide-react'
 import styles from './PricingPage.module.css'
 import {
@@ -17,17 +18,21 @@ import {
 
 const planIcons = {
     FREE: Zap,
-    STARTER: Zap,
-    PRO: Crown,
+    BETA: Zap,
+    SOLO: Zap,
+    FREELANCER: Zap,
     AGENCY: Building2,
+    PRO_AGENCY: Crown,
     ENTERPRISE: Building2,
 }
 
 export default function PricingSection() {
+    const router = useRouter()
     const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('monthly')
     const [showPaymentModal, setShowPaymentModal] = useState(false)
     const [selectedPlan, setSelectedPlan] = useState<PlanId | null>(null)
     const [currency, setCurrency] = useState<CurrencyCode>('INR')
+    const [isCheckingAuth, setIsCheckingAuth] = useState(false)
 
     useEffect(() => {
         // Detect currency from timezone on client side
@@ -35,13 +40,31 @@ export default function PricingSection() {
         setCurrency(getCurrencyForCountry(countryCode))
     }, [])
 
-    const handleSelectPlan = (planId: PlanId) => {
-        if (planId === 'FREE') {
-            window.location.href = '/signup'
+    const handleSelectPlan = async (planId: PlanId) => {
+        if (planId === 'FREE' || planId === 'BETA') {
+            router.push('/signup?plan=' + planId)
             return
         }
-        setSelectedPlan(planId)
-        setShowPaymentModal(true)
+
+        // Check if user is authenticated before showing payment modal
+        setIsCheckingAuth(true)
+        try {
+            const res = await fetch('/api/user/me')
+            if (res.ok) {
+                // User is logged in, show payment modal
+                setSelectedPlan(planId)
+                setShowPaymentModal(true)
+            } else {
+                // User not logged in, redirect to login with return URL
+                const returnUrl = encodeURIComponent(`/pricing?plan=${planId}`)
+                router.push(`/login?returnUrl=${returnUrl}`)
+            }
+        } catch (error) {
+            // On error, redirect to login to be safe
+            router.push('/login')
+        } finally {
+            setIsCheckingAuth(false)
+        }
     }
 
     return (
@@ -72,65 +95,68 @@ export default function PricingSection() {
                 </div>
 
                 <div className={styles.plansGrid}>
-                    {(Object.keys(PLAN_FEATURES) as PlanId[]).map(planId => {
-                        const plan = PLAN_FEATURES[planId]
-                        const price = PLAN_PRICING[planId][billingPeriod][currency]
-                        const Icon = planIcons[planId]
-                        const isPopular = 'popular' in plan && plan.popular
+                    {(Object.keys(PLAN_FEATURES) as PlanId[])
+                        .filter(id => id !== 'FREE')
+                        .map(planId => {
+                            const plan = PLAN_FEATURES[planId]
+                            // Access via plan -> currency -> period (corrected)
+                            const price = PLAN_PRICING[planId][currency][billingPeriod]
+                            const Icon = planIcons[planId]
+                            const isPopular = 'popular' in plan && plan.popular
 
-                        return (
-                            <div
-                                key={planId}
-                                className={`${styles.planCard} ${isPopular ? styles.popular : ''}`}
-                            >
-                                {isPopular && <div className={styles.popularBadge}>Most Popular</div>}
-
-                                <div className={styles.planHeader}>
-                                    <div className={styles.planIcon}>
-                                        <Icon size={24} />
-                                    </div>
-                                    <h3 className={styles.planName}>{plan.name}</h3>
-                                    <p className={styles.planDescription}>{plan.description}</p>
-                                </div>
-
-                                <div className={styles.planPrice}>
-                                    {price === 0 ? (
-                                        <span className={styles.priceAmount}>Free</span>
-                                    ) : (
-                                        <>
-                                            <span className={styles.currency}>{CURRENCIES[currency].symbol}</span>
-                                            <span className={styles.priceAmount}>{price.toLocaleString()}</span>
-                                            <span className={styles.pricePeriod}>
-                                                /{billingPeriod === 'yearly' ? 'year' : 'month'}
-                                            </span>
-                                        </>
-                                    )}
-                                </div>
-
-                                <button
-                                    className={`${styles.planBtn} ${isPopular ? styles.primaryBtn : ''}`}
-                                    onClick={() => handleSelectPlan(planId)}
+                            return (
+                                <div
+                                    key={planId}
+                                    className={`${styles.planCard} ${isPopular ? styles.popular : ''}`}
                                 >
-                                    {planId === 'FREE' ? 'Get Started Free' : 'Subscribe Now'}
-                                </button>
+                                    {isPopular && <div className={styles.popularBadge}>Most Popular</div>}
 
-                                <ul className={styles.featuresList}>
-                                    {plan.features.map((feature, i) => (
-                                        <li key={i} className={styles.featureItem}>
-                                            <Check size={16} className={styles.checkIcon} />
-                                            {feature}
-                                        </li>
-                                    ))}
-                                    {plan.notIncluded?.map((feature, i) => (
-                                        <li key={`not-${i}`} className={`${styles.featureItem} ${styles.notIncluded}`}>
-                                            <X size={16} className={styles.xIcon} />
-                                            {feature}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )
-                    })}
+                                    <div className={styles.planHeader}>
+                                        <div className={styles.planIcon}>
+                                            <Icon size={24} />
+                                        </div>
+                                        <h3 className={styles.planName}>{plan.name}</h3>
+                                        <p className={styles.planDescription}>{plan.description}</p>
+                                    </div>
+
+                                    <div className={styles.planPrice}>
+                                        {price === 0 ? (
+                                            <span className={styles.priceAmount}>Free</span>
+                                        ) : (
+                                            <>
+                                                <span className={styles.currency}>{CURRENCIES[currency].symbol}</span>
+                                                <span className={styles.priceAmount}>{price.toLocaleString()}</span>
+                                                <span className={styles.pricePeriod}>
+                                                    /{billingPeriod === 'yearly' ? 'year' : 'month'}
+                                                </span>
+                                            </>
+                                        )}
+                                    </div>
+
+                                    <button
+                                        className={`${styles.planBtn} ${isPopular ? styles.primaryBtn : ''}`}
+                                        onClick={() => handleSelectPlan(planId)}
+                                    >
+                                        {(planId === 'BETA') ? 'Get Started' : 'Subscribe Now'}
+                                    </button>
+
+                                    <ul className={styles.featuresList}>
+                                        {plan.features.map((feature, i) => (
+                                            <li key={i} className={styles.featureItem}>
+                                                <Check size={16} className={styles.checkIcon} />
+                                                {feature}
+                                            </li>
+                                        ))}
+                                        {plan.notIncluded?.map((feature, i) => (
+                                            <li key={`not-${i}`} className={`${styles.featureItem} ${styles.notIncluded}`}>
+                                                <X size={16} className={styles.xIcon} />
+                                                {feature}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )
+                        })}
                 </div>
 
                 {/* FAQ Section */}
@@ -189,8 +215,9 @@ function PaymentModal({
         transactionId: '',
     })
 
-    const price = PLAN_PRICING[planId][billingPeriod][currency]
-    const priceINR = PLAN_PRICING[planId][billingPeriod]['INR'] // Always use INR for UPI
+    // Access via plan -> currency -> period (corrected)
+    const price = PLAN_PRICING[planId][currency][billingPeriod]
+    const priceINR = PLAN_PRICING[planId]['INR'][billingPeriod] // Always use INR for UPI
     const upiId = '9315580036@jupiteraxis'
     const planName = PLAN_FEATURES[planId].name
 
@@ -215,8 +242,17 @@ function PaymentModal({
             if (res.ok) {
                 setStep('success')
             } else {
-                const data = await res.json()
-                alert(data.error || 'Failed to submit payment')
+                try {
+                    const contentType = res.headers.get('content-type')
+                    if (contentType?.includes('application/json')) {
+                        const data = await res.json()
+                        alert(data.error || 'Failed to submit payment')
+                    } else {
+                        alert('Failed to submit payment')
+                    }
+                } catch {
+                    alert('Failed to submit payment')
+                }
             }
         } catch (error) {
             alert('Error submitting payment')

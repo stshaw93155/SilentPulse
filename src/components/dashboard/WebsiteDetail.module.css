@@ -717,4 +717,21 @@
         opacity: 1;
         transform: translateY(0);
     }
+}.loadMoreBtn {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--primary-600);
+    background: var(--primary-50);
+    border: 1px solid var(--primary-200);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.loadMoreBtn:hover {
+    background: var(--primary-100);
+    border-color: var(--primary-300);
 }

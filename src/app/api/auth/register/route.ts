@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { hashPassword, generateToken, setAuthCookie } from '@/lib/auth'
-import { sendOtpEmail, generateOtp } from '@/lib/email'
-import { PlanTier } from '@prisma/client'
+import { sendOtpEmail, generateOtp, sendVerificationLinkEmail, generateVerificationToken } from '@/lib/email'
 
 export async function POST(req: NextRequest) {
     try {
@@ -60,8 +59,9 @@ export async function POST(req: NextRequest) {
         }
 
         // Validate plan tier
-        const validPlans: PlanTier[] = ['FREE', 'STARTER', 'PRO', 'AGENCY']
-        const planTier: PlanTier = validPlans.includes(plan) ? plan : 'FREE'
+        const validPlans: any[] = ['FREE', 'BETA', 'SOLO', 'FREELANCER', 'AGENCY', 'PRO_AGENCY', 'ENTERPRISE']
+        // Default to BETA for the launch period
+        const planTier: string = validPlans.includes(plan) ? plan : 'BETA'
 
         // Hash password and create user
         const passwordHash = await hashPassword(password)
@@ -76,21 +76,21 @@ export async function POST(req: NextRequest) {
             },
         })
 
-        // Generate OTP for email verification
-        const otp = generateOtp()
-        const expiresAt = new Date(Date.now() + 10 * 60 * 1000) // 10 minutes
+        // Generate verification token (valid for 24 hours)
+        const verificationToken = generateVerificationToken()
+        const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 hours
 
         await prisma.otpCode.create({
             data: {
                 userId: user.id,
-                code: otp,
-                type: 'EMAIL_VERIFICATION',
+                code: verificationToken,
+                type: 'email_verification',
                 expiresAt,
             }
         })
 
-        // Send verification email
-        const emailResult = await sendOtpEmail(normalizedEmail, otp, 'verification')
+        // Send verification email with link
+        const emailResult = await sendVerificationLinkEmail(normalizedEmail, verificationToken)
 
         if (!emailResult.success) {
             console.error('Failed to send verification email:', emailResult.error)
@@ -98,16 +98,18 @@ export async function POST(req: NextRequest) {
         }
 
         // Generate JWT token (user can use app but with limited features until verified)
-        const token = generateToken({
+        // This token will be for immediate login, but the account will be unverified
+        const authToken = await generateToken({
             userId: user.id,
             email: user.email,
         })
 
         // Set auth cookie
-        await setAuthCookie(token)
+        await setAuthCookie(authToken)
 
         return NextResponse.json({
-            message: 'Account created! Please check your email for verification code.',
+            message: 'Account created! Please check your email to verify your account.',
+            email: normalizedEmail,
             requiresVerification: true,
             user: {
                 id: user.id,
