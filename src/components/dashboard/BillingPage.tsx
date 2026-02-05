@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, Zap, Crown, Building2, Loader2 } from 'lucide-react'
+import { Check, Zap, Crown, Building2, Loader2, ChevronDown } from 'lucide-react'
 import { loadStripe } from '@stripe/stripe-js'
 import styles from './BillingPage.module.css'
 import {
@@ -17,6 +17,32 @@ import {
     type BillingPeriod,
 } from '@/lib/pricing'
 import { PLAN_LIMITS } from '@/lib/plans'
+
+// FAQ Item Component
+function FAQItem({ question, answer }: { question: string; answer: string }) {
+    const [isOpen, setIsOpen] = useState(false)
+
+    return (
+        <div className={`${styles.faqItem} ${isOpen ? styles.faqItemOpen : ''}`}>
+            <button
+                className={styles.faqQuestion}
+                onClick={() => setIsOpen(!isOpen)}
+                aria-expanded={isOpen}
+            >
+                <h4>{question}</h4>
+                <ChevronDown
+                    size={20}
+                    className={`${styles.faqIcon} ${isOpen ? styles.faqIconRotate : ''}`}
+                />
+            </button>
+            {isOpen && (
+                <div className={styles.faqAnswer}>
+                    <p>{answer}</p>
+                </div>
+            )}
+        </div>
+    )
+}
 
 interface UserData {
     id: string
@@ -242,22 +268,26 @@ export default function BillingPage({ user }: { user: UserData | null }) {
             <div className={styles.faqSection}>
                 <h2 className={styles.sectionTitle}>Frequently Asked Questions</h2>
                 <div className={styles.faqGrid}>
-                    <div className={styles.faqItem}>
-                        <h4>Can I change plans anytime?</h4>
-                        <p>Yes! You can upgrade or downgrade your plan at any time. Changes take effect immediately.</p>
-                    </div>
-                    <div className={styles.faqItem}>
-                        <h4>What payment methods do you accept?</h4>
-                        <p>We accept all major credit and debit cards via Stripe's secure payment gateway.</p>
-                    </div>
-                    <div className={styles.faqItem}>
-                        <h4>Is there a refund policy?</h4>
-                        <p>Yes, we offer a 14-day money-back guarantee on all paid plans. No questions asked.</p>
-                    </div>
-                    <div className={styles.faqItem}>
-                        <h4>What happens if I exceed my limits?</h4>
-                        <p>We'll notify you when you're approaching your limits. You can upgrade anytime to add more capacity.</p>
-                    </div>
+                    {[
+                        {
+                            q: 'Can I change plans anytime?',
+                            a: 'Yes! You can upgrade or downgrade your plan at any time. Changes take effect immediately.'
+                        },
+                        {
+                            q: 'What payment methods do you accept?',
+                            a: "We accept all major credit and debit cards via Stripe's secure payment gateway."
+                        },
+                        {
+                            q: 'Is there a refund policy?',
+                            a: 'Yes, we offer a 14-day money-back guarantee on all paid plans. No questions asked.'
+                        },
+                        {
+                            q: 'What happens if I exceed my limits?',
+                            a: "We'll notify you when you're approaching your limits. You can upgrade anytime to add more capacity."
+                        }
+                    ].map((faq, idx) => (
+                        <FAQItem key={idx} question={faq.q} answer={faq.a} />
+                    ))}
                 </div>
             </div>
 

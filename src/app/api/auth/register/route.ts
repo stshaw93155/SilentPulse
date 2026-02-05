@@ -76,25 +76,29 @@ export async function POST(req: NextRequest) {
             },
         })
 
-        // Generate verification token (valid for 24 hours)
-        const verificationToken = generateVerificationToken()
-        const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 hours
+        // Generate OTP (6-digit code, valid for 10 minutes)
+        const otp = generateOtp()
+        const expiresAt = new Date(Date.now() + 10 * 60 * 1000) // 10 minutes
 
         await prisma.otpCode.create({
             data: {
                 userId: user.id,
-                code: verificationToken,
+                code: otp,
                 type: 'email_verification',
                 expiresAt,
             }
         })
 
-        // Send verification email with link
-        const emailResult = await sendVerificationLinkEmail(normalizedEmail, verificationToken)
+        // Send OTP email
+        const emailResult = await sendOtpEmail(normalizedEmail, otp, 'verification')
 
         if (!emailResult.success) {
             console.error('Failed to send verification email:', emailResult.error)
-            // Still create account, but log the error
+            // FOR DEVELOPMENT: Log OTP to console when email fails
+            console.log('⚡ VERIFICATION OTP for', normalizedEmail, ':', otp)
+            console.log('Use this code to verify your account')
+        } else {
+            console.log('✅ Verification email sent to:', normalizedEmail)
         }
 
         // Generate JWT token (user can use app but with limited features until verified)

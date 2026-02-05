@@ -13,11 +13,12 @@ export default function LoginPage() {
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState('')
     const [success, setSuccess] = useState('')
-    const [requiresOtp, setRequiresOtp] = useState(false)
+    const [loginMethod, setLoginMethod] = useState<'otp' | 'password'>('otp')
+    const [otpSent, setOtpSent] = useState(false)
     const [formData, setFormData] = useState({
         email: '',
         password: '',
-        loginOtp: '',
+        otp: '',
     })
 
     // Check for verification status from URL params
@@ -36,6 +37,74 @@ export default function LoginPage() {
         }
     }, [searchParams])
 
+    const handleRequestOtp = async (e: React.FormEvent) => {
+        e.preventDefault()
+        setError('')
+        setSuccess('')
+        setIsLoading(true)
+
+        try {
+            const response = await fetch('/api/auth/request-login-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: formData.email }),
+            })
+
+            const contentType = response.headers.get('content-type')
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new Error('Server error - please try again')
+            }
+
+            const data = await response.json()
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to send code')
+            }
+
+            setOtpSent(true)
+            setSuccess('Verification code sent to your email! Check your terminal for the code.')
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Something went wrong')
+        } finally {
+            setIsLoading(false)
+        }
+    }
+
+    const handleVerifyOtp = async (e: React.FormEvent) => {
+        e.preventDefault()
+        setError('')
+        setIsLoading(true)
+
+        try {
+            const response = await fetch('/api/auth/verify-login-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: formData.email,
+                    code: formData.otp
+                }),
+            })
+
+            const contentType = response.headers.get('content-type')
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new Error('Server error - please try again')
+            }
+
+            const data = await response.json()
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Verification failed')
+            }
+
+            router.push('/dashboard')
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Something went wrong')
+        } finally {
+            setIsLoading(false)
+        }
+    }
+
+    // Password-based login (legacy)
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         setError('')
@@ -46,23 +115,18 @@ export default function LoginPage() {
             const response = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(formData),
+                body: JSON.stringify({
+                    email: formData.email,
+                    password: formData.password
+                }),
             })
 
-            // Check if response is JSON before parsing
             const contentType = response.headers.get('content-type')
             if (!contentType || !contentType.includes('application/json')) {
                 throw new Error('Server error - please try again')
             }
 
             const data = await response.json()
-
-            if (data.requiresOtp) {
-                setRequiresOtp(true)
-                setSuccess('Verification code sent to your email!')
-                setIsLoading(false)
-                return
-            }
 
             if (!response.ok) {
                 throw new Error(data.error || 'Login failed')
@@ -198,52 +262,81 @@ export default function LoginPage() {
                         </div>
                     )}
 
-                    <form onSubmit={handleSubmit} className={styles.form}>
-                        <div className={styles.inputGroup}>
-                            <label className={styles.label}>Email</label>
-                            <div className={styles.inputWrapper}>
-                                <Mail size={18} className={styles.inputIcon} />
-                                <input
-                                    type="email"
-                                    className={styles.input}
-                                    placeholder="you@example.com"
-                                    value={formData.email}
-                                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                    required
-                                />
-                            </div>
-                        </div>
+                    {/* Login Method Toggle */}
+                    <div className={styles.methodToggle}>
+                        <button
+                            type="button"
+                            className={loginMethod === 'otp' ? styles.methodActive : styles.methodInactive}
+                            onClick={() => {
+                                setLoginMethod('otp')
+                                setOtpSent(false)
+                                setError('')
+                                setSuccess('')
+                            }}
+                        >
+                            <KeyRound size={16} />
+                            Login with OTP
+                        </button>
+                        <button
+                            type="button"
+                            className={loginMethod === 'password' ? styles.methodActive : styles.methodInactive}
+                            onClick={() => {
+                                setLoginMethod('password')
+                                setOtpSent(false)
+                                setError('')
+                                setSuccess('')
+                            }}
+                        >
+                            <Lock size={16} />
+                            Login with Password
+                        </button>
+                    </div>
 
-                        <div className={styles.inputGroup}>
-                            <div className={styles.labelRow}>
-                                <label className={styles.label}>Password</label>
-                                <Link href="/forgot-password" className={styles.forgotLink}>
-                                    Forgot password?
-                                </Link>
+                    {/* OTP Login Flow */}
+                    {loginMethod === 'otp' && !otpSent && (
+                        <form onSubmit={handleRequestOtp} className={styles.form}>
+                            <div className={styles.inputGroup}>
+                                <label className={styles.label}>Email</label>
+                                <div className={styles.inputWrapper}>
+                                    <Mail size={18} className={styles.inputIcon} />
+                                    <input
+                                        type="email"
+                                        className={styles.input}
+                                        placeholder="you@example.com"
+                                        value={formData.email}
+                                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                        required
+                                    />
+                                </div>
                             </div>
-                            <div className={styles.inputWrapper}>
-                                <Lock size={18} className={styles.inputIcon} />
-                                <input
-                                    type={showPassword ? 'text' : 'password'}
-                                    className={styles.input}
-                                    placeholder="••••••••"
-                                    value={formData.password}
-                                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                    required
-                                    minLength={8}
-                                />
-                                <button
-                                    type="button"
-                                    className={styles.passwordToggle}
-                                    onClick={() => setShowPassword(!showPassword)}
-                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                                >
-                                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                                </button>
-                            </div>
-                        </div>
 
-                        {requiresOtp && (
+                            <button
+                                type="submit"
+                                className={styles.submitButton}
+                                disabled={isLoading}
+                            >
+                                {isLoading ? (
+                                    <>
+                                        <Loader2 className={styles.spinner} size={18} />
+                                        Sending code...
+                                    </>
+                                ) : (
+                                    <>
+                                        Send Login Code
+                                        <ArrowRight size={18} />
+                                    </>
+                                )}
+                            </button>
+
+                            <p className={styles.helperText}>
+                                We'll send a 6-digit code to your email
+                            </p>
+                        </form>
+                    )}
+
+                    {/* OTP Verification */}
+                    {loginMethod === 'otp' && otpSent && (
+                        <form onSubmit={handleVerifyOtp} className={styles.form}>
                             <div className={styles.inputGroup}>
                                 <label className={styles.label}>Verification Code</label>
                                 <div className={styles.inputWrapper}>
@@ -252,37 +345,125 @@ export default function LoginPage() {
                                         type="text"
                                         className={styles.input}
                                         placeholder="Enter 6-digit code"
-                                        value={formData.loginOtp}
-                                        onChange={(e) => setFormData({ ...formData, loginOtp: e.target.value })}
+                                        value={formData.otp}
+                                        onChange={(e) => setFormData({ ...formData, otp: e.target.value })}
                                         required
                                         maxLength={6}
                                         pattern="[0-9]{6}"
                                         autoFocus
                                     />
                                 </div>
-                                <p className={styles.helperText}>Enter the code sent to your email</p>
+                                <p className={styles.helperText}>
+                                    Check your terminal for the OTP code sent to {formData.email}
+                                </p>
                             </div>
-                        )}
 
-                        <button type="submit" className={styles.submitBtn} disabled={isLoading}>
-                            {isLoading ? (
-                                <>
-                                    <Loader2 size={18} className={styles.spinner} />
-                                    {requiresOtp ? 'Verifying...' : 'Signing in...'}
-                                </>
-                            ) : (
-                                <>
-                                    {requiresOtp ? 'Verify & Sign in' : 'Sign in'}
-                                    <ArrowRight size={18} />
-                                </>
-                            )}
-                        </button>
-                    </form>
+                            <button
+                                type="submit"
+                                className={styles.submitButton}
+                                disabled={isLoading}
+                            >
+                                {isLoading ? (
+                                    <>
+                                        <Loader2 className={styles.spinner} size={18} />
+                                        Verifying...
+                                    </>
+                                ) : (
+                                    <>
+                                        Verify & Login
+                                        <ArrowRight size={18} />
+                                    </>
+                                )}
+                            </button>
 
-                    <p className={styles.altAction}>
-                        Don&apos;t have an account?{' '}
-                        <Link href="/signup" className={styles.altLink}>Sign up free</Link>
-                    </p>
+                            <button
+                                type="button"
+                                className={styles.linkButton}
+                                onClick={() => {
+                                    setOtpSent(false)
+                                    setError('')
+                                    setSuccess('')
+                                }}
+                            >
+                                ← Use different email
+                            </button>
+                        </form>
+                    )}
+
+                    {/* Password Login Flow (Legacy) */}
+                    {loginMethod === 'password' && (
+                        <form onSubmit={handleSubmit} className={styles.form}>
+                            <div className={styles.inputGroup}>
+                                <label className={styles.label}>Email</label>
+                                <div className={styles.inputWrapper}>
+                                    <Mail size={18} className={styles.inputIcon} />
+                                    <input
+                                        type="email"
+                                        className={styles.input}
+                                        placeholder="you@example.com"
+                                        value={formData.email}
+                                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                        required
+                                    />
+                                </div>
+                            </div>
+
+                            <div className={styles.inputGroup}>
+                                <div className={styles.labelRow}>
+                                    <label className={styles.label}>Password</label>
+                                    <Link href="/forgot-password" className={styles.forgotLink}>
+                                        Forgot password?
+                                    </Link>
+                                </div>
+                                <div className={styles.inputWrapper}>
+                                    <Lock size={18} className={styles.inputIcon} />
+                                    <input
+                                        type={showPassword ? 'text' : 'password'}
+                                        className={styles.input}
+                                        placeholder="••••••••"
+                                        value={formData.password}
+                                        onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                                        required
+                                        minLength={8}
+                                    />
+                                    <button
+                                        type="button"
+                                        className={styles.passwordToggle}
+                                        onClick={() => setShowPassword(!showPassword)}
+                                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                    >
+                                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button
+                                type="submit"
+                                className={styles.submitButton}
+                                disabled={isLoading}
+                            >
+                                {isLoading ? (
+                                    <>
+                                        <Loader2 className={styles.spinner} size={18} />
+                                        Signing in...
+                                    </>
+                                ) : (
+                                    <>
+                                        Sign In
+                                        <ArrowRight size={18} />
+                                    </>
+                                )}
+                            </button>
+                        </form>
+                    )}
+
+                    <div className={styles.divider}>
+                        <span>New to BrokFinder?</span>
+                    </div>
+
+                    <Link href="/signup" className={styles.secondaryButton}>
+                        Create an account
+                    </Link>
                 </div>
             </div>
         </div>

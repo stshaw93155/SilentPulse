@@ -222,6 +222,166 @@
     background: var(--error-50);
 }
 
+/* Notification System */
+.notificationWrapper {
+    position: relative;
+}
+
+.notificationMenu {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    width: 360px;
+    max-height: 480px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+    animation: fadeIn var(--transition-fast) ease-out;
+    z-index: 100;
+}
+
+.notificationHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--border-light);
+}
+
+.notificationHeader h3 {
+    margin: 0;
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.unreadBadge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--primary-600);
+    background: var(--primary-100);
+    border-radius: var(--radius-full);
+}
+
+.notificationList {
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.notificationItem {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--border-light);
+    transition: all var(--transition-fast);
+    cursor: pointer;
+}
+
+.notificationItem:hover {
+    background: var(--bg-secondary);
+}
+
+.notificationItem:last-child {
+    border-bottom: none;
+}
+
+.notificationUnread {
+    background: rgba(99, 102, 241, 0.03);
+}
+
+.notifIcon {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+}
+
+.notifIconError {
+    color: var(--error-500);
+    background: var(--error-100);
+    padding: 8px;
+    border-radius: var(--radius-md);
+}
+
+.notifIconSuccess {
+    color: var(--success-500);
+    background: var(--success-100);
+    padding: 8px;
+    border-radius: var(--radius-md);
+}
+
+.notifIconWarning {
+    color: var(--warning-600);
+    background: var(--warning-100);
+    padding: 8px;
+    border-radius: var(--radius-md);
+}
+
+.notifContent {
+    flex: 1;
+    min-width: 0;
+}
+
+.notifContent h4 {
+    margin: 0 0 2px 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.notifContent p {
+    margin: 0 0 4px 0;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.notifTime {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+}
+
+.notificationEmpty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-10);
+    text-align: center;
+    color: var(--text-tertiary);
+}
+
+.notificationEmpty p {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+}
+
+.notificationFooter {
+    padding: var(--space-3);
+    border-top: 1px solid var(--border-light);
+    text-align: center;
+}
+
+.notificationFooter a {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--primary-500);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+.notificationFooter a:hover {
+    color: var(--primary-600);
+}
+
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -241,5 +401,10 @@
 
     .addBtn span {
         display: none;
+    }
+
+    .notificationMenu {
+        width: 320px;
+        right: -80px;
     }
 }

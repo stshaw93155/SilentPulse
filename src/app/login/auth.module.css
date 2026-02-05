@@ -546,3 +546,149 @@
     color: var(--text-tertiary);
     margin-top: var(--space-2);
 }
+
+/* Login Method Toggle */
+.methodToggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+    padding: var(--space-1);
+    background: #f1f5f9;
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-6);
+}
+
+.methodActive {
+    padding: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--primary-600);
+    background: white;
+    border: 1.5px solid var(--primary-200);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    box-shadow: 0 2px 4px rgba(79, 70, 229, 0.1);
+}
+
+.methodInactive {
+    padding: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: #64748b;
+    background: transparent;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+}
+
+.methodInactive:hover {
+    color: #475569;
+    background: #e2e8f0;
+}
+
+/* Submit Button (renamed from submitBtn) */
+.submitButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-4);
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: white;
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    border: none;
+    border-radius: var(--radius-xl);
+    cursor: pointer;
+    transition: all var(--transition-base);
+    margin-top: var(--space-2);
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25);
+}
+
+.submitButton:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35);
+    transform: translateY(-2px);
+}
+
+.submitButton:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* Link Button */
+.linkButton {
+    display: block;
+    width: 100%;
+    padding: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--primary-600);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    transition: color var(--transition-fast);
+    margin-top: var(--space-2);
+}
+
+.linkButton:hover {
+    color: var(--primary-700);
+    text-decoration: underline;
+}
+
+/* Secondary Button */
+.secondaryButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-4);
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--primary-600);
+    background: transparent;
+    border: 1.5px solid #e2e8f0;
+    border-radius: var(--radius-xl);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    text-decoration: none;
+}
+
+.secondaryButton:hover {
+    background: #f8fafc;
+    border-color: var(--primary-200);
+}
+
+/* Divider */
+.divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: var(--space-6) 0;
+    color: #94a3b8;
+    font-size: var(--text-sm);
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.divider span {
+    padding: 0 var(--space-3);
+}
