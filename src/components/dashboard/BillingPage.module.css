@@ -53,8 +53,7 @@
 
 .currentPlanDesc {
     font-size: var(--text-sm);
-    opacity: 1;
-    color: rgba(255, 255, 255, 0.95);
+    opacity: 0.8;
 }
 
 .currentPlanStats {
@@ -73,8 +72,7 @@
 .statLabel {
     display: block;
     font-size: var(--text-xs);
-    opacity: 1;
-    color: rgba(255, 255, 255, 0.9);
+    opacity: 0.7;
     margin-bottom: var(--space-2);
 }
 
@@ -805,96 +803,5 @@
 }
 
 .successEmail strong {
-    color: var(--text-primary);
-}
-
-/* FAQ Section */
-.faqSection {
-    margin-top: var(--space-8);
-}
-
-.faqGrid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-4);
-}
-
-.faqItem {
-    background: var(--bg-primary);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-xl);
-    overflow: hidden;
-    transition: all var(--transition-base);
-}
-
-.faqItem:hover {
-    border-color: var(--border-medium);
-}
-
-.faqItemOpen {
-    box-shadow: var(--shadow-sm);
-    border-color: var(--primary-500);
-}
-
-.faqQuestion {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    padding: var(--space-4);
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    text-align: left;
-    transition: all var(--transition-fast);
-}
-
-.faqQuestion:hover {
-    background: var(--bg-secondary);
-}
-
-.faqQuestion h4 {
-    margin: 0;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-.faqIcon {
-    flex-shrink: 0;
-    color: var(--text-tertiary);
-    transition: transform var(--transition-base);
-}
-
-.faqIconRotate {
-    transform: rotate(180deg);
-    color: var(--primary-500);
-}
-
-.faqAnswer {
-    padding: 0 var(--space-4) var(--space-4);
-    animation: fadeInFaq 0.2s ease-out;
-}
-
-.faqAnswer p {
-    margin: 0;
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
-    line-height: 1.6;
-}
-
-@keyframes fadeInFaq {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-@media (max-width: 768px) {
-    .faqGrid {
-        grid-template-columns: 1fr;
-    }
+    color: var(--primary-600);
 }
