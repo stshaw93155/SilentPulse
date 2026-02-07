@@ -162,14 +162,42 @@ export default function WebsiteDetail({ website, initialTab = 'overview' }: { we
         try {
             const res = await fetch(`/api/websites/${website.id}/crawl`, { method: 'POST' })
             const data = await res.json()
+
             if (res.ok) {
-                setScanMessage({ type: 'success', message: 'Link scan started! This may take a few minutes.' })
+                setScanMessage({
+                    type: 'success',
+                    message: 'Link scan started! This may take a few minutes. Results will appear below.'
+                })
+                // Refresh page after 5 seconds to show results
+                setTimeout(() => router.refresh(), 5000)
+            } else if (res.status === 403) {
+                // Plan doesn't allow scanning
+                setScanMessage({
+                    type: 'error',
+                    message: data.message || 'Upgrade your plan to unlock broken link scanning'
+                })
+            } else if (res.status === 429) {
+                // Frequency limit reached
+                const nextScanDate = data.nextScanAvailable ? new Date(data.nextScanAvailable) : null
+                const message = data.message || 'Scan frequency limit reached. Please try again later.'
+                setScanMessage({
+                    type: 'error',
+                    message: nextScanDate
+                        ? `${message} Next scan available: ${format(nextScanDate, 'MMM d, yyyy HH:mm')}`
+                        : message
+                })
             } else {
-                setScanMessage({ type: 'error', message: data.error || 'Failed to start scan' })
+                setScanMessage({
+                    type: 'error',
+                    message: data.error || 'Failed to start scan'
+                })
             }
         } catch (error) {
             console.error('Scan failed:', error)
-            setScanMessage({ type: 'error', message: 'Failed to start scan. Please try again.' })
+            setScanMessage({
+                type: 'error',
+                message: 'Failed to start scan. Please try again.'
+            })
         } finally {
             setIsScanning(false)
         }

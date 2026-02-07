@@ -3,6 +3,7 @@ import { getSession } from '@/lib/auth'
 import prisma from '@/lib/prisma'
 import DashboardSidebar from '@/components/dashboard/Sidebar'
 import DashboardHeader from '@/components/dashboard/Header'
+import DashboardMain from '@/components/dashboard/DashboardMain'
 import styles from './dashboard.module.css'
 
 export default async function DashboardLayout({
@@ -25,12 +26,12 @@ export default async function DashboardLayout({
     return (
         <div className={styles.dashboardLayout}>
             <DashboardSidebar />
-            <div className={styles.main}>
+            <DashboardMain>
                 <DashboardHeader user={user} />
                 <main className={styles.content}>
                     {children}
                 </main>
-            </div>
+            </DashboardMain>
         </div>
     )
 }

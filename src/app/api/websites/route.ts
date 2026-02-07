@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { getSession } from '@/lib/auth'
 import { PLAN_LIMITS } from '@/lib/plans'
-import { PlanTier } from '@prisma/client'
 import { checkUptime } from '@/lib/monitoring'
 import { sendMarketingEmail } from '@/lib/marketing'
 
@@ -87,21 +86,20 @@ export async function POST(req: NextRequest) {
                 name,
                 url,
                 checkInterval: interval,
+                // nextCheckAt: new Date(Date.now() + interval * 60 * 1000),  // Temporarily disabled
+                // lastStatus: 'unknown',  // Temporarily disabled
             },
         })
 
-        // Trigger State 3: First Site Added
+        // Trigger "First Website" email campaign (for first-time users)
         if (user.websites.length === 0) {
-            sendMarketingEmail(session.userId, 'marketing_first_site', { websiteName: name }).catch(console.error)
+            // Import and trigger async - don't await to avoid blocking response
+            import('@/lib/email-marketing').then(({ sendFirstWebsiteEmail }) => {
+                sendFirstWebsiteEmail(user.email, user.name, name).catch(err => {
+                    console.error('Failed to send first website email:', err)
+                })
+            })
         }
-
-        // Create initial crawl job
-        await prisma.crawlJob.create({
-            data: {
-                websiteId: website.id,
-                status: 'PENDING',
-            },
-        })
 
         // Trigger immediate uptime check (don't await - run in background)
         checkUptime(url).then(async (result) => {

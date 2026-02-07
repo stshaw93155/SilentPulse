@@ -29,7 +29,7 @@ export async function GET() {
                         },
                         brokenLinks: {
                             where: {
-                                createdAt: { gte: oneDayAgo },
+                                discoveredAt: { gte: oneDayAgo },
                                 isResolved: false,
                             },
                         },
@@ -76,7 +76,7 @@ export async function GET() {
                     alerts.push({
                         type: 'broken_links',
                         websiteName: site.name,
-                        time: site.brokenLinks[0].createdAt,
+                        time: site.brokenLinks[0].discoveredAt,
                         details: `${site.brokenLinks.length} broken links found`,
                     })
                 }

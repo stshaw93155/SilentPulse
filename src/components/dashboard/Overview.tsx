@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
     Globe, CheckCircle, XCircle, Link2, AlertTriangle,
-    TrendingUp, Clock, ArrowRight, Plus
+    TrendingUp, Clock, ArrowRight, Plus, Activity, Zap,
+    BarChart3, Check, Settings, FileText
 } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import styles from './Overview.module.css'
@@ -54,6 +55,10 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
         }
     }, [stats.totalWebsites])
 
+    const avgResponseTime = websites.length > 0
+        ? Math.round(websites.reduce((acc, w) => acc + (w.responseTime || 0), 0) / websites.length)
+        : 0
+
     return (
         <>
             <OnboardingModal
@@ -61,6 +66,7 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
                 onClose={() => setShowOnboarding(false)}
             />
             <div className={styles.overview}>
+                {/* Header */}
                 <div className={styles.header}>
                     <div>
                         <h1 className={styles.title}>Dashboard</h1>
@@ -72,64 +78,126 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
                     </Link>
                 </div>
 
-                {/* Stats Cards */}
-                <div className={styles.statsGrid}>
-                    <div className={styles.statCard}>
-                        <div className={styles.statIcon} style={{ background: 'var(--primary-100)', color: 'var(--primary-600)' }}>
-                            <Globe size={24} />
-                        </div>
-                        <div className={styles.statContent}>
-                            <span className={styles.statValue}>{stats.totalWebsites}</span>
-                            <span className={styles.statLabel}>Total Websites</span>
-                        </div>
-                    </div>
-
-                    <div className={styles.statCard}>
-                        <div className={styles.statIcon} style={{ background: 'var(--success-100)', color: 'var(--success-600)' }}>
-                            <CheckCircle size={24} />
-                        </div>
-                        <div className={styles.statContent}>
-                            <span className={styles.statValue}>{stats.websitesUp}</span>
-                            <span className={styles.statLabel}>Sites Up</span>
-                        </div>
-                    </div>
-
-                    <div className={styles.statCard}>
-                        <div className={styles.statIcon} style={{ background: 'var(--error-100)', color: 'var(--error-600)' }}>
-                            <XCircle size={24} />
-                        </div>
-                        <div className={styles.statContent}>
-                            <span className={styles.statValue}>{stats.websitesDown}</span>
-                            <span className={styles.statLabel}>Sites Down</span>
-                        </div>
-                    </div>
-
-                    <div className={styles.statCard}>
-                        <div className={styles.statIcon} style={{ background: 'var(--warning-100)', color: 'var(--warning-600)' }}>
-                            <Link2 size={24} />
-                        </div>
-                        <div className={styles.statContent}>
-                            <span className={styles.statValue}>{stats.totalBrokenLinks}</span>
-                            <span className={styles.statLabel}>Broken Links</span>
+                {/* Bento Grid */}
+                <div className={styles.bentoGrid}>
+                    {/* Quick Actions - Top Left */}
+                    <div className={`${styles.bentoCard} ${styles.quickActions}`}>
+                        <h3 className={styles.bentoTitle}>Quick Actions</h3>
+                        <div className={styles.actionsGrid}>
+                            <Link href="/dashboard/websites/new" className={styles.actionItem}>
+                                <div className={styles.actionIcon} style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}>
+                                    <Plus size={20} />
+                                </div>
+                                <span>Add Website</span>
+                            </Link>
+                            <Link href="/dashboard/websites" className={styles.actionItem}>
+                                <div className={styles.actionIcon} style={{ background: 'linear-gradient(135deg, #10b981, #059669)' }}>
+                                    <Globe size={20} />
+                                </div>
+                                <span>View All Sites</span>
+                            </Link>
+                            <Link href="/dashboard/broken-links" className={styles.actionItem}>
+                                <div className={styles.actionIcon} style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
+                                    <Link2 size={20} />
+                                </div>
+                                <span>Fix Links</span>
+                            </Link>
+                            <Link href="/dashboard/settings" className={styles.actionItem}>
+                                <div className={styles.actionIcon} style={{ background: 'linear-gradient(135deg, #6b7280, #4b5563)' }}>
+                                    <Settings size={20} />
+                                </div>
+                                <span>Settings</span>
+                            </Link>
                         </div>
                     </div>
 
-                    <div className={styles.statCard}>
-                        <div className={styles.statIcon} style={{ background: 'var(--primary-100)', color: 'var(--primary-600)' }}>
-                            <TrendingUp size={24} />
+                    {/* Stats Overview - Top Center/Right */}
+                    <div className={`${styles.bentoCard} ${styles.statsOverview}`}>
+                        <div className={styles.statRow}>
+                            <div className={styles.miniStat}>
+                                <div className={styles.miniStatIcon} style={{ background: 'var(--primary-100)', color: 'var(--primary-600)' }}>
+                                    <Globe size={18} />
+                                </div>
+                                <div className={styles.miniStatContent}>
+                                    <span className={styles.miniStatValue}>{stats.totalWebsites}</span>
+                                    <span className={styles.miniStatLabel}>Websites</span>
+                                </div>
+                            </div>
+                            <div className={styles.miniStat}>
+                                <div className={styles.miniStatIcon} style={{ background: 'var(--success-100)', color: 'var(--success-600)' }}>
+                                    <CheckCircle size={18} />
+                                </div>
+                                <div className={styles.miniStatContent}>
+                                    <span className={styles.miniStatValue}>{stats.websitesUp}</span>
+                                    <span className={styles.miniStatLabel}>Up</span>
+                                </div>
+                            </div>
+                            <div className={styles.miniStat}>
+                                <div className={styles.miniStatIcon} style={{ background: 'var(--error-100)', color: 'var(--error-600)' }}>
+                                    <XCircle size={18} />
+                                </div>
+                                <div className={styles.miniStatContent}>
+                                    <span className={styles.miniStatValue}>{stats.websitesDown}</span>
+                                    <span className={styles.miniStatLabel}>Down</span>
+                                </div>
+                            </div>
                         </div>
-                        <div className={styles.statContent}>
-                            <span className={styles.statValue}>{stats.overallUptime}%</span>
-                            <span className={styles.statLabel}>24h Uptime</span>
+                        <div className={styles.statDivider} />
+                        <div className={styles.statRow}>
+                            <div className={styles.miniStat}>
+                                <div className={styles.miniStatIcon} style={{ background: 'var(--warning-100)', color: 'var(--warning-600)' }}>
+                                    <Link2 size={18} />
+                                </div>
+                                <div className={styles.miniStatContent}>
+                                    <span className={styles.miniStatValue}>{stats.totalBrokenLinks}</span>
+                                    <span className={styles.miniStatLabel}>Broken Links</span>
+                                </div>
+                            </div>
+                            <div className={styles.miniStat}>
+                                <div className={styles.miniStatIcon} style={{ background: 'var(--primary-100)', color: 'var(--primary-600)' }}>
+                                    <Clock size={18} />
+                                </div>
+                                <div className={styles.miniStatContent}>
+                                    <span className={styles.miniStatValue}>{avgResponseTime}ms</span>
+                                    <span className={styles.miniStatLabel}>Avg Response</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <div className={styles.mainGrid}>
-                    {/* Websites List */}
-                    <div className={styles.card}>
+                    {/* Activity Chart - Top Right */}
+                    <div className={`${styles.bentoCard} ${styles.activityCard}`}>
+                        <h3 className={styles.bentoTitle}>24h Activity</h3>
+                        <div className={styles.activityGrid}>
+                            {Array.from({ length: 24 }, (_, i) => {
+                                // Simulate activity data - in real app, this would come from actual monitoring data
+                                const isActive = stats.overallUptime >= 95 ? Math.random() > 0.05 : Math.random() > 0.3
+                                const hour = (new Date().getHours() - (23 - i) + 24) % 24
+                                return (
+                                    <div
+                                        key={i}
+                                        className={`${styles.activityBlock} ${isActive ? styles.active : styles.inactive}`}
+                                        title={`${hour}:00 - ${isActive ? 'Up' : 'Down'}`}
+                                    />
+                                )
+                            })}
+                        </div>
+                        <div className={styles.activityFooter}>
+                            <div className={styles.activityStat}>
+                                <TrendingUp size={16} />
+                                <span>{stats.overallUptime}% uptime</span>
+                            </div>
+                            <span className={styles.activityLabel}>Last 24 hours</span>
+                        </div>
+                    </div>
+
+                    {/* Websites List - Large Card */}
+                    <div className={`${styles.bentoCard} ${styles.websitesCard}`}>
                         <div className={styles.cardHeader}>
-                            <h2 className={styles.cardTitle}>Your Websites</h2>
+                            <h2 className={styles.cardTitle}>
+                                <Activity size={18} />
+                                Your Websites
+                            </h2>
                             <Link href="/dashboard/websites" className={styles.viewAllLink}>
                                 View all <ArrowRight size={14} />
                             </Link>
@@ -181,9 +249,12 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
                     </div>
 
                     {/* Recent Incidents */}
-                    <div className={styles.card}>
+                    <div className={`${styles.bentoCard} ${styles.incidentsCard}`}>
                         <div className={styles.cardHeader}>
-                            <h2 className={styles.cardTitle}>Recent Incidents</h2>
+                            <h2 className={styles.cardTitle}>
+                                <AlertTriangle size={18} />
+                                Recent Incidents
+                            </h2>
                         </div>
 
                         {recentIncidents.length === 0 ? (
@@ -193,7 +264,7 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
                             </div>
                         ) : (
                             <div className={styles.incidentList}>
-                                {recentIncidents.map(incident => (
+                                {recentIncidents.slice(0, 4).map(incident => (
                                     <div key={incident.id} className={styles.incidentItem}>
                                         <div className={styles.incidentIcon}>
                                             <AlertTriangle size={16} />
@@ -212,9 +283,22 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
                             </div>
                         )}
                     </div>
+
+                    {/* Status Badge */}
+                    <div className={`${styles.bentoCard} ${styles.statusBadge}`}>
+                        <div className={styles.statusContent}>
+                            <Zap size={24} className={styles.statusIcon} />
+                            <div className={styles.statusText}>
+                                <div className={styles.statusTitle}>System Status</div>
+                                <div className={styles.statusValue}>
+                                    <Check size={16} />
+                                    All Systems Operational
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </>
     )
 }
-

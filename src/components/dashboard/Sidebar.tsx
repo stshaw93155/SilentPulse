@@ -26,6 +26,15 @@ export default function DashboardSidebar() {
         window.location.href = '/login'
     }
 
+    const toggleSidebar = () => {
+        const newState = !isCollapsed
+        setIsCollapsed(newState)
+        // Dispatch event for main content to listen
+        window.dispatchEvent(new CustomEvent('sidebar-toggle', {
+            detail: { collapsed: newState }
+        }))
+    }
+
     return (
         <aside className={`${styles.sidebar} ${isCollapsed ? styles.collapsed : ''}`}>
             <div className={styles.header}>
@@ -37,7 +46,7 @@ export default function DashboardSidebar() {
                 </Link>
                 <button
                     className={styles.collapseBtn}
-                    onClick={() => setIsCollapsed(!isCollapsed)}
+                    onClick={toggleSidebar}
                     aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                 >
                     {isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
@@ -78,6 +87,6 @@ export default function DashboardSidebar() {
                     {!isCollapsed && <span>Logout</span>}
                 </button>
             </div>
-        </aside>
+        </aside >
     )
 }

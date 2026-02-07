@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Bell, Search, Plus, User, ChevronDown, AlertCircle, CheckCircle, Clock } from 'lucide-react'
 import Link from 'next/link'
 import styles from './Header.module.css'
@@ -11,45 +11,51 @@ interface UserData {
     planTier: string
 }
 
-// Mock notifications - replace with real data later
-const mockNotifications = [
-    {
-        id: '1',
-        type: 'down',
-        title: 'Website Down',
-        message: 'example.com is currently unreachable',
-        time: '5 min ago',
-        read: false
-    },
-    {
-        id: '2',
-        type: 'success',
-        title: 'Website Recovered',
-        message: 'mysite.com is back online',
-        time: '1 hour ago',
-        read: false
-    },
-    {
-        id: '3',
-        type: 'warning',
-        title: 'Broken Links Found',
-        message: '3 broken links detected on portfolio.com',
-        time: '2 hours ago',
-        read: true
-    }
-]
+interface Notification {
+    id: string
+    type: string
+    title: string
+    message: string
+    time: string
+    read: boolean
+}
 
 export default function DashboardHeader({ user }: { user: UserData | null }) {
     const [isProfileOpen, setIsProfileOpen] = useState(false)
     const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
-    const [notifications] = useState(mockNotifications)
+    const [notifications, setNotifications] = useState<Notification[]>([])
+    const [unreadCount, setUnreadCount] = useState(0)
+    const [isLoading, setIsLoading] = useState(true)
     const notifTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
     const displayName = user?.name || user?.email?.split('@')[0] || 'User'
     const displayEmail = user?.email || ''
     const planLabel = user?.planTier ? `${user.planTier.charAt(0)}${user.planTier.slice(1).toLowerCase()} Plan` : 'Free Plan'
 
-    const unreadCount = notifications.filter(n => !n.read).length
+    // Fetch real notifications
+    useEffect(() => {
+        const fetchNotifications = async () => {
+            try {
+                const response = await fetch('/api/notifications')
+                if (response.ok) {
+                    const data = await response.json()
+                    setNotifications(data.notifications || [])
+                    setUnreadCount(data.unreadCount || 0)
+                }
+            } catch (error) {
+                console.error('Error fetching notifications:', error)
+            } finally {
+                setIsLoading(false)
+            }
+        }
+
+        fetchNotifications()
+
+        // Refresh notifications every 60 seconds
+        const interval = setInterval(fetchNotifications, 60000)
+
+        return () => clearInterval(interval)
+    }, [])
 
     const handleNotificationMouseEnter = () => {
         if (notifTimeoutRef.current) {

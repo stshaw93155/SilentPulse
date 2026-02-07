@@ -10,16 +10,29 @@
     flex-direction: column;
     margin-left: 260px;
     min-height: 100vh;
+    transition: margin-left 300ms ease;
+}
+
+.mainCollapsed {
+    margin-left: 72px;
 }
 
 .content {
     flex: 1;
-    padding: var(--space-6);
+    padding: var(--space-3) var(--space-4);
     overflow-y: auto;
 }
 
 @media (max-width: 1024px) {
-    .main {
+
+    .main,
+    .mainCollapsed {
         margin-left: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .content {
+        padding: var(--space-3);
     }
 }

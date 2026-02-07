@@ -1,6 +1,29 @@
 import prisma from './prisma'
 import { PLAN_LIMITS } from './plans'
 
+// Maximum number of total users allowed during beta launch
+export const BETA_LAUNCH_USER_LIMIT = 25
+
+/**
+ * Check if new signups are allowed (beta launch limit)
+ */
+export async function isSignupAllowed(): Promise<boolean> {
+    const totalUserCount = await prisma.user.count()
+    return totalUserCount < BETA_LAUNCH_USER_LIMIT
+}
+
+/**
+ * Get current user count and remaining signup slots
+ */
+export async function getSignupSlotInfo(): Promise<{ current: number; limit: number; available: number }> {
+    const current = await prisma.user.count()
+    return {
+        current,
+        limit: BETA_LAUNCH_USER_LIMIT,
+        available: Math.max(0, BETA_LAUNCH_USER_LIMIT - current)
+    }
+}
+
 /**
  * Assign the BETA plan to a user
  */

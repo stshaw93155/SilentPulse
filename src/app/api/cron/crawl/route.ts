@@ -58,6 +58,7 @@ export async function GET() {
                         await prisma.brokenLink.createMany({
                             data: brokenLinks.map(link => ({
                                 websiteId: job.websiteId,
+                                url: link.brokenUrl,
                                 sourceUrl: link.sourceUrl,
                                 brokenUrl: link.brokenUrl,
                                 linkText: link.linkText || null,

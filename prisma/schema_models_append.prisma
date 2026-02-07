@@ -1,0 +1,27 @@
+model EmailEvent {
+  id         String   @id @default(cuid())
+  email      String
+  eventType  String
+  campaignId String?
+  metadata   String?
+  createdAt  DateTime @default(now())
+
+  @@index([email])
+  @@index([campaignId])
+  @@index([createdAt])
+}
+
+model PageView {
+  id         String   @id @default(cuid())
+  websiteId  String
+  url        String
+  referrer   String?
+  userAgent  String?
+  ipHash     String
+  createdAt  DateTime @default(now())
+
+  website    Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId, createdAt])
+  @@index([ipHash])
+}

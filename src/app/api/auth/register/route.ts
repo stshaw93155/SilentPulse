@@ -58,9 +58,22 @@ export async function POST(req: NextRequest) {
             )
         }
 
-        // Validate plan tier
+        // Check if signups are allowed (beta launch - 25 user limit)
+        const { isSignupAllowed } = await import('@/lib/beta-manager')
+        const signupAllowed = await isSignupAllowed()
+
+        if (!signupAllowed) {
+            return NextResponse.json(
+                {
+                    error: 'Beta launch is full',
+                    message: 'We have reached our beta user limit. Join the waitlist to be notified when we open up!'
+                },
+                { status: 403 }
+            )
+        }
+
+        // Validate plan tier - all new users get BETA during launch
         const validPlans: any[] = ['FREE', 'BETA', 'SOLO', 'FREELANCER', 'AGENCY', 'PRO_AGENCY', 'ENTERPRISE']
-        // Default to BETA for the launch period
         const planTier: string = validPlans.includes(plan) ? plan : 'BETA'
 
         // Hash password and create user

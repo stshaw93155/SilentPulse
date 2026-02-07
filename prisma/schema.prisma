@@ -7,18 +7,28 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum PlanTier {
+  FREE
+  BETA
+  BASIC
+  PRO
+  PREMIUM
+  ENTERPRISE
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String?
   email         String    @unique
   password      String?   // Optional because of passwordHash or if using only passwordHash
   passwordHash  String?   // Used by setup-admin
-  planTier      String    @default("FREE")
+  planTier      PlanTier  @default(FREE)
   emailVerified Boolean   @default(false)
   role          String    @default("USER")
   isAdmin       Boolean   @default(false)
   twoFactorEnabled Boolean @default(false)
   betaExpiresAt DateTime?
+  marketingEmailsEnabled Boolean @default(true)  // GDPR: Allow users to unsubscribe
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -26,6 +36,7 @@ model User {
   paymentRequests PaymentRequest[]
   emailLogs       EmailLog[]
   otpCodes        OtpCode[]
+  emailCampaigns  EmailCampaign[]
 }
 
 model Website {
@@ -50,6 +61,8 @@ model Website {
   uptimeChecks  UptimeCheck[]
   brokenLinks   BrokenLink[]
   incidents     Incident[]
+  emailCampaigns EmailCampaign[]
+  pageViews     PageView[]
 }
 
 model UptimeCheck {
@@ -58,6 +71,7 @@ model UptimeCheck {
   isUp         Boolean
   responseTime Int
   statusCode   Int?
+  errorMessage String?
   checkedAt    DateTime @default(now())
 
   website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
@@ -78,12 +92,13 @@ model BrokenLink {
 }
 
 model Incident {
-  id         String    @id @default(cuid())
-  websiteId  String
-  status     String    // OPEN, RESOLVED
-  startedAt  DateTime  @default(now())
-  resolvedAt DateTime?
-  duration   Int?      // in seconds
+  id           String    @id @default(cuid())
+  websiteId    String
+  status       String    // OPEN, RESOLVED
+  incidentType String?   // DOWN, SLOW, ERROR
+  startedAt    DateTime  @default(now())
+  resolvedAt   DateTime?
+  duration     Int?      // in seconds
 
   website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
 }
@@ -100,10 +115,37 @@ model OtpCode {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
+model EmailCampaign {
+  id            String   @id @default(cuid())
+  name          String   // "first_website", "perfect_week", "reengagement", etc.
+  userId        String?
+  websiteId     String?
+  scheduledFor  DateTime?
+  sentAt        DateTime?
+  status        String   @default("PENDING") // PENDING, SENT, FAILED, CANCELLED
+  metadata      String?  // JSON data for campaign-specific details
+  createdAt     DateTime @default(now())
+
+  user    User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  website Website? @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  events  EmailEvent[]
+}
+
+model EmailEvent {
+  id         String   @id @default(cuid())
+  email      String
+  eventType  String   // SENT, DELIVERED, OPENED, CLICKED, BOUNCED, COMPLAINED, UNSUBSCRIBED
+  campaignId String?
+  metadata   String?  // JSON for additional data
+  occurredAt DateTime @default(now())
+
+  campaign EmailCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+}
+
 model PaymentRequest {
   id            String   @id @default(cuid())
   userId        String
-  planTier      String
+  planTier      PlanTier
   billingPeriod String
   amount        Float
   transactionId String
@@ -123,7 +165,9 @@ model CrawlJob {
   startedAt        DateTime?
   finishedAt       DateTime?
   pagesScanned     Int       @default(0)
+  linksFound       Int       @default(0)
   brokenLinksFound Int       @default(0)
+  errorMessage     String?
   createdAt        DateTime  @default(now())
 
   website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
@@ -151,4 +195,20 @@ model AlertCooldown {
   website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
 
   @@unique([websiteId, alertType])
+}
+
+
+model PageView {
+  id         String   @id @default(cuid())
+  websiteId  String
+  url        String
+  referrer   String?
+  userAgent  String?
+  ipHash     String
+  createdAt  DateTime @default(now())
+
+  website    Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId, createdAt])
+  @@index([ipHash])
 }

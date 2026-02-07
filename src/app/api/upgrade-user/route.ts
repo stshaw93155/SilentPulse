@@ -15,7 +15,7 @@ export async function GET() {
             user = await prisma.user.update({
                 where: { email },
                 data: {
-                    planTier: 'ENTERPRISE',
+                    planTier: 'ENTERPRISE' as any,
                     isAdmin: true,
                     emailVerified: true
                 }
@@ -27,7 +27,7 @@ export async function GET() {
                     email,
                     name: 'Admin User',
                     passwordHash,
-                    planTier: 'ENTERPRISE',
+                    planTier: 'ENTERPRISE' as any,
                     isAdmin: true,
                     emailVerified: true,
                 }

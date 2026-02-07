@@ -1,4 +1,4 @@
-export type PlanTier = 'FREE' | 'BETA' | 'SOLO' | 'FREELANCER' | 'AGENCY' | 'PRO_AGENCY' | 'ENTERPRISE'
+export type PlanTier = 'FREE' | 'BETA' | 'BASIC' | 'PRO' | 'PREMIUM' | 'ENTERPRISE'
 
 export type AlertType = 'downtime' | 'recovery' | 'slow_response' | 'broken_links' | 'digest'
 export type CrawlFrequency = 'daily' | 'weekly' | 'biweekly' | 'monthly'
@@ -19,7 +19,7 @@ export interface PlanFeatures {
 export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
     FREE: {
         maxWebsites: 1,
-        checkInterval: 5, // minutes
+        checkInterval: 5, // 5 minutes - safe for infrastructure
         maxPagesPerCrawl: 0, // no broken link scanning
         crawlFrequency: 'weekly',
         dataRetention: 1, // 24 hours
@@ -30,19 +30,19 @@ export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
     },
     BETA: {
         maxWebsites: 5,
-        checkInterval: 3, // 3 minutes
+        checkInterval: 5, // 5 minutes - safe beta tier (was 3)
         maxPagesPerCrawl: 50,
         crawlFrequency: 'weekly',
         dataRetention: 30, // days
         emailLimit: 1, // digest only to save quota
-        alertTypes: ['digest'], // daily summary email
+        alertTypes: ['digest'], // daily summary email  
         features: ['email_alerts', 'broken_links', 'pdf_reports'],
         price: 0,
         duration: 30, // 30-day trial
     },
-    SOLO: {
+    BASIC: {
         maxWebsites: 3,
-        checkInterval: 3, // 3 minutes
+        checkInterval: 5, // 5 minutes - ₹399 tier, safe infra (was 3)
         maxPagesPerCrawl: 25,
         crawlFrequency: 'weekly',
         dataRetention: 7, // days
@@ -51,42 +51,31 @@ export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
         features: ['email_alerts', 'broken_links'],
         price: 399,
     },
-    FREELANCER: {
+    PRO: {
         maxWebsites: 10,
-        checkInterval: 1, // 1 minute
-        maxPagesPerCrawl: 50,
-        crawlFrequency: 'weekly',
-        dataRetention: 30, // days
-        emailLimit: 2, // limited real-time
-        alertTypes: ['downtime', 'recovery'], // critical only
-        features: ['email_alerts', 'broken_links', 'pdf_reports'],
-        price: 799,
-    },
-    AGENCY: {
-        maxWebsites: 30,
-        checkInterval: 1, // 1 minute
+        checkInterval: 1, // 1 minute - first tier with real-time alerts (₹799)
         maxPagesPerCrawl: 100,
         crawlFrequency: 'weekly',
-        dataRetention: 90, // days
+        dataRetention: 30, // days (was 90)
         emailLimit: 4,
         alertTypes: ['downtime', 'recovery', 'slow_response'],
-        features: ['email_alerts', 'broken_links', 'pdf_reports', 'scan_all', 'white_label'],
-        price: 1999,
+        features: ['email_alerts', 'broken_links', 'pdf_reports', 'scan_all'],
+        price: 799, // Updated price
     },
-    PRO_AGENCY: {
-        maxWebsites: 75,
-        checkInterval: 0.5, // 30 seconds
-        maxPagesPerCrawl: 150,
-        crawlFrequency: 'biweekly', // twice per month
-        dataRetention: 180, // days
+    PREMIUM: {
+        maxWebsites: 30,
+        checkInterval: 1, // 1 minute default - safer than 30 sec for most sites (₹1,999)
+        maxPagesPerCrawl: 100,
+        crawlFrequency: 'weekly', // weekly scans
+        dataRetention: 90, // days (was 180)
         emailLimit: 6,
         alertTypes: ['downtime', 'recovery', 'slow_response', 'broken_links'],
         features: ['email_alerts', 'broken_links', 'pdf_reports', 'scan_all', 'white_label', 'priority_support'],
-        price: 3999,
+        price: 1999, // Updated to match Agency tier
     },
     ENTERPRISE: {
         maxWebsites: 150,
-        checkInterval: 0.5, // 30 seconds
+        checkInterval: 0.5, // 30 seconds - only for Enterprise (₹6,999)
         maxPagesPerCrawl: 200,
         crawlFrequency: 'monthly',
         dataRetention: 365, // 1 year
@@ -122,10 +111,9 @@ export function getPlanDisplayName(plan: PlanTier): string {
     const names: Record<PlanTier, string> = {
         FREE: 'Free',
         BETA: 'Beta Tester',
-        SOLO: 'Solo',
-        FREELANCER: 'Freelancer',
-        AGENCY: 'Agency',
-        PRO_AGENCY: 'Pro Agency',
+        BASIC: 'Basic',
+        PRO: 'Pro',
+        PREMIUM: 'Premium',
         ENTERPRISE: 'Enterprise',
     }
     return names[plan] || plan

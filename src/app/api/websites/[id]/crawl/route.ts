@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { getSession } from '@/lib/auth'
 import { crawlForBrokenLinks } from '@/lib/monitoring'
-import { PLAN_LIMITS } from '@/lib/plans'
+import { PLAN_LIMITS, CRAWL_FREQUENCY_HOURS } from '@/lib/plans'
 import { sendAlertEmail } from '@/lib/email'
 
 // POST /api/websites/[id]/crawl - Manually trigger broken link crawl
@@ -28,6 +28,57 @@ export async function POST(
             return NextResponse.json({ error: 'Website not found' }, { status: 404 })
         }
 
+        // Get plan limits
+        const planLimits = PLAN_LIMITS[website.user.planTier as keyof typeof PLAN_LIMITS]
+
+        // Check if plan allows broken link scanning
+        if (planLimits.maxPagesPerCrawl === 0) {
+            return NextResponse.json(
+                {
+                    error: 'Broken link scanning not available on your plan',
+                    upgrade: true,
+                    message: 'Upgrade to unlock broken link detection and crawling features'
+                },
+                { status: 403 }
+            )
+        }
+
+        // Check frequency limit - get last successful crawl
+        const lastCrawl = await prisma.crawlJob.findFirst({
+            where: {
+                websiteId: website.id,
+                status: 'COMPLETED',
+            },
+            orderBy: { finishedAt: 'desc' },
+        })
+
+        if (lastCrawl && lastCrawl.finishedAt) {
+            const crawlFrequencyHours = CRAWL_FREQUENCY_HOURS[planLimits.crawlFrequency]
+            const hoursSinceLastCrawl = (Date.now() - lastCrawl.finishedAt.getTime()) / (1000 * 60 * 60)
+
+            if (hoursSinceLastCrawl < crawlFrequencyHours) {
+                const hoursRemaining = Math.ceil(crawlFrequencyHours - hoursSinceLastCrawl)
+                const daysRemaining = Math.floor(hoursRemaining / 24)
+
+                let timeRemaining = ''
+                if (daysRemaining > 0) {
+                    timeRemaining = `${daysRemaining} day${daysRemaining > 1 ? 's' : ''}`
+                } else {
+                    timeRemaining = `${hoursRemaining} hour${hoursRemaining > 1 ? 's' : ''}`
+                }
+
+                return NextResponse.json(
+                    {
+                        error: 'Scan frequency limit reached',
+                        message: `Your ${website.user.planTier} plan allows ${planLimits.crawlFrequency} scans. Next scan available in ${timeRemaining}.`,
+                        nextScanAvailable: new Date(lastCrawl.finishedAt.getTime() + crawlFrequencyHours * 60 * 60 * 1000),
+                        planFrequency: planLimits.crawlFrequency,
+                    },
+                    { status: 429 }
+                )
+            }
+        }
+
         // Check if there's already a running crawl
         const existingCrawl = await prisma.crawlJob.findFirst({
             where: { websiteId: website.id, status: 'RUNNING' },
@@ -49,8 +100,7 @@ export async function POST(
             },
         })
 
-        // Determine max pages based on plan
-        const planLimits = PLAN_LIMITS[website.user.planTier as keyof typeof PLAN_LIMITS]
+        // Determine max pages based on plan (already retrieved above)
         const maxPages = planLimits.maxPagesPerCrawl || 10
 
         // Start crawl in background (don't await)
@@ -68,6 +118,7 @@ export async function POST(
                         await prisma.brokenLink.createMany({
                             data: brokenLinks.map(link => ({
                                 websiteId: website.id,
+                                url: link.brokenUrl, // URL field required by schema
                                 sourceUrl: link.sourceUrl,
                                 brokenUrl: link.brokenUrl,
                                 linkText: link.linkText,
@@ -76,9 +127,17 @@ export async function POST(
                                 linkType: link.linkType,
                             })),
                         })
+                    }
 
-                        // Send broken links alert email
-                        if (website.user.email) {
+                    // ✅ ALWAYS send scan completion email (moved outside if block)
+                    if (website.user.email) {
+                        // Import email quota functions
+                        const { canSendEmail } = await import('@/lib/email-quota')
+
+                        // Check if user can receive emails and hasn't opted out
+                        const canSend = await canSendEmail(website.userId, 'broken_links')
+
+                        if (canSend) {
                             await sendAlertEmail({
                                 type: 'broken_links',
                                 websiteName: website.name,
@@ -93,6 +152,10 @@ export async function POST(
                                 },
                                 dashboardLink: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/dashboard/websites/${website.id}`,
                             }).catch(err => console.error('Failed to send broken links email:', err))
+
+                            console.log(`✅ Scan completion email sent to ${website.user.email}: ${brokenLinks.length} broken links found`)
+                        } else {
+                            console.log(`❌ Email quota exceeded or user opted out - skipping notification`)
                         }
                     }
 
@@ -104,7 +167,6 @@ export async function POST(
                             finishedAt: new Date(),
                             pagesScanned: maxPages,
                             linksFound: brokenLinks.length,
-                            brokenFound: brokenLinks.length,
                         },
                     })
 

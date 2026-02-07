@@ -2,8 +2,14 @@
 import { Resend } from 'resend'
 import prisma from '@/lib/prisma'
 import { sendMarketingEmail } from '@/lib/marketing'
+import { isEmailEnabled } from '@/lib/feature-flags'
 
 export async function sendOtpEmail(email: string, otp: string, type: 'verification' | 'reset' | 'login') {
+    // 🔥 KILL SWITCH: Check if email sending is enabled
+    if (!isEmailEnabled()) {
+        console.log('⚠️ Email sending disabled via kill switch - OTP not sent')
+        return { success: false, error: 'Email sending is currently disabled' }
+    }
     // Initialize inside function to avoid module-level crashes if env var is missing
     const resend = new Resend(process.env.RESEND_API_KEY)
 
@@ -38,6 +44,15 @@ export async function sendOtpEmail(email: string, otp: string, type: 'verificati
                         <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #1f2937;">
                             ${otp}
                         </span>
+                    </div>
+                    
+                    <div style="background: #dbeafe; border-left: 4px solid #6366f1; padding: 16px; border-radius: 8px; margin: 24px 0;">
+                        <p style="color: #1e40af; font-size: 14px; margin: 0; font-weight: 600;">
+                            📝 How to use this code:
+                        </p>
+                        <p style="color: #1e40af; font-size: 14px; margin: 8px 0 0 0;">
+                            Return to the BrokFinder website and enter this code in the verification field.
+                        </p>
                     </div>
                     
                     <p style="color: #6b7280; font-size: 14px;">
@@ -304,7 +319,8 @@ export async function sendAlertEmail(data: AlertEmailData): Promise<boolean> {
     const resend = new Resend(process.env.RESEND_API_KEY)
 
     try {
-        const subject = getEmailSubject(data.type, data.websiteName)
+        const brokenLinksCount = data.type === 'broken_links' ? (data.details.brokenLinks?.length || 0) : undefined
+        const subject = getEmailSubject(data.type, data.websiteName, brokenLinksCount)
         const html = getEmailTemplate(data)
 
         const { error } = await resend.emails.send({
@@ -331,7 +347,7 @@ export async function sendAlertEmail(data: AlertEmailData): Promise<boolean> {
                         // If marketing_first_alert already sent, sendMarketingEmail will handle skipping
                         // We just assume if we are HERE, we just sent an alert.
                         // So let's try to send the reassurance email.
-                        sendMarketingEmail(user.id, 'marketing_first_alert', { websiteName: data.websiteName })
+                        await sendMarketingEmail(user.id, 'marketing_first_alert', { websiteName: data.websiteName })
                     }
                 } catch (err) {
                     console.error('Error triggering first alert marketing email:', err)
@@ -345,7 +361,7 @@ export async function sendAlertEmail(data: AlertEmailData): Promise<boolean> {
     }
 }
 
-function getEmailSubject(type: AlertEmailData['type'], websiteName: string): string {
+function getEmailSubject(type: AlertEmailData['type'], websiteName: string, brokenLinksCount?: number): string {
     switch (type) {
         case 'downtime':
             return `🚨 Website Down: ${websiteName}`
@@ -354,7 +370,10 @@ function getEmailSubject(type: AlertEmailData['type'], websiteName: string): str
         case 'slow_response':
             return `⚠️ Slow Response: ${websiteName}`
         case 'broken_links':
-            return `🔗 Broken Links Detected: ${websiteName}`
+            if (brokenLinksCount === 0) {
+                return `✅ Scan Complete - All Links Working: ${websiteName}`
+            }
+            return `🔗 ${brokenLinksCount || 0} Broken Link${(brokenLinksCount || 0) > 1 ? 's' : ''} Found: ${websiteName}`
     }
 }
 
@@ -514,17 +533,8 @@ function getEmailTemplate(data: AlertEmailData): string {
             `
 
         case 'broken_links':
-            const brokenLinksHtml = data.details.brokenLinks
-                ?.slice(0, 10)
-                .map((link, i) => `
-                    <div class="broken-link">
-                        <strong>${i + 1}.</strong> ${link.url}<br>
-                        <small style="color: #EF4444;">Error: ${link.errorType}</small>
-                    </div>
-                `)
-                .join('') || ''
-
-            const totalBrokenLinks = data.details.brokenLinks?.length || 0
+            const brokenLinks = data.details.brokenLinks || []
+            const hasBrokenLinks = brokenLinks.length > 0
 
             return `
                 <!DOCTYPE html>
@@ -533,27 +543,59 @@ function getEmailTemplate(data: AlertEmailData): string {
                 <body>
                     <div class="container">
                         <div class="header">
-                            <h1>🔗 Broken Links Detected</h1>
-                            <p style="margin: 10px 0 0;">Found ${totalBrokenLinks} broken link${totalBrokenLinks !== 1 ? 's' : ''}</p>
+                            <h1>${hasBrokenLinks ? '🔗 Broken Links Detected' : '✅ Scan Complete - All Clear!'}</h1>
+                            <p style="margin: 10px 0 0;">${hasBrokenLinks ? 'Found issues on your website' : 'No broken links found'}</p>
                         </div>
                         <div class="content">
+                            ${hasBrokenLinks ? `
                             <div class="warning-box">
                                 <h2>${data.websiteName}</h2>
-                                <p>We detected broken links on <strong>${data.websiteUrl}</strong>.</p>
+                                <p>We found <strong>${brokenLinks.length}</strong> broken link${brokenLinks.length > 1 ? 's' : ''} on <strong>${data.websiteUrl}</strong>.</p>
                                 
                                 <div class="metric">
-                                    <span class="metric-label">Broken Links Found</span>
-                                    <span class="metric-value" style="color: #EF4444;">${totalBrokenLinks}</span>
+                                    <span class="metric-label">Scan Completed</span>
+                                    <span class="metric-value">${data.details.timestamp.toLocaleString()}</span>
                                 </div>
                                 <div class="metric">
-                                    <span class="metric-label">Scanned At</span>
-                                    <span class="metric-value">${data.details.timestamp.toLocaleString()}</span>
+                                    <span class="metric-label">Broken Links Found</span>
+                                    <span class="metric-value" style="color: #F59E0B;">${brokenLinks.length}</span>
                                 </div>
                             </div>
                             
-                            <h3 style="color: #1f2937;">Top Broken Links:</h3>
-                            ${brokenLinksHtml}
-                            ${totalBrokenLinks > 10 ? `<p><em>...and ${totalBrokenLinks - 10} more</em></p>` : ''}
+                            <h3 style="margin-top: 24px;">Broken Links:</h3>
+                            ${brokenLinks.slice(0, 10).map(link => `
+                                <div class="broken-link">
+                                    <strong>${link.errorType.toUpperCase()}</strong>: ${link.url}
+                                </div>
+                            `).join('')}
+                            ${brokenLinks.length > 10 ? `
+                                <p style="color: #6B7280; font-size: 14px; margin-top: 12px;">
+                                    ...and ${brokenLinks.length - 10} more. View all in your dashboard.
+                                </p>
+                            ` : ''}
+                            ` : `
+                            <div class="success-box">
+                                <h2>${data.websiteName}</h2>
+                                <p>🎉 <strong>Excellent news!</strong> We scanned your website and found <strong>zero broken links</strong>.</p>
+                                
+                                <div class="metric">
+                                    <span class="metric-label">Scan Completed</span>
+                                    <span class="metric-value">${data.details.timestamp.toLocaleString()}</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Status</span>
+                                    <span class="metric-value" style="color: #10B981;">✓ All Links Working</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Website URL</span>
+                                    <span class="metric-value">${data.websiteUrl}</span>
+                                </div>
+                            </div>
+                            
+                            <p style="color: #059669; padding: 16px; background: #D1FAE5; border-radius: 6px; margin-top: 20px;">
+                                <strong>Keep it up!</strong> Your website's links are in perfect condition. We'll continue monitoring and let you know if anything changes.
+                            </p>
+                            `}
                             
                             <a href="${data.dashboardLink}" class="button">View Full Report</a>
                         </div>
