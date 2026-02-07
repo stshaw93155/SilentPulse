@@ -1,7 +1,12 @@
 'use client'
 
+<<<<<<< HEAD
 import { useState, useRef, useEffect } from 'react'
 import { Bell, Search, Plus, User, ChevronDown, AlertCircle, CheckCircle, Clock } from 'lucide-react'
+=======
+import { useState } from 'react'
+import { Bell, Search, Plus, User, ChevronDown } from 'lucide-react'
+>>>>>>> c9add4b5a5fc304dec51aaac8c699c6acbab11fa
 import Link from 'next/link'
 import styles from './Header.module.css'
 
@@ -11,6 +16,7 @@ interface UserData {
     planTier: string
 }
 
+<<<<<<< HEAD
 interface Notification {
     id: string
     type: string
@@ -27,11 +33,16 @@ export default function DashboardHeader({ user }: { user: UserData | null }) {
     const [unreadCount, setUnreadCount] = useState(0)
     const [isLoading, setIsLoading] = useState(true)
     const notifTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+=======
+export default function DashboardHeader({ user }: { user: UserData | null }) {
+    const [isProfileOpen, setIsProfileOpen] = useState(false)
+>>>>>>> c9add4b5a5fc304dec51aaac8c699c6acbab11fa
 
     const displayName = user?.name || user?.email?.split('@')[0] || 'User'
     const displayEmail = user?.email || ''
     const planLabel = user?.planTier ? `${user.planTier.charAt(0)}${user.planTier.slice(1).toLowerCase()} Plan` : 'Free Plan'
 
+<<<<<<< HEAD
     // Fetch real notifications
     useEffect(() => {
         const fetchNotifications = async () => {
@@ -84,6 +95,8 @@ export default function DashboardHeader({ user }: { user: UserData | null }) {
         }
     }
 
+=======
+>>>>>>> c9add4b5a5fc304dec51aaac8c699c6acbab11fa
     return (
         <header className={styles.header}>
             <div className={styles.left}>
@@ -103,60 +116,9 @@ export default function DashboardHeader({ user }: { user: UserData | null }) {
                     <span>Add Website</span>
                 </Link>
 
-                {/* Notifications */}
-                <div
-                    className={styles.notificationWrapper}
-                    onMouseEnter={handleNotificationMouseEnter}
-                    onMouseLeave={handleNotificationMouseLeave}
-                >
-                    <button
-                        className={styles.iconBtn}
-                        aria-label="Notifications"
-                    >
-                        <Bell size={20} />
-                        {unreadCount > 0 && (
-                            <span className={styles.badge}>{unreadCount}</span>
-                        )}
-                    </button>
-
-                    {isNotificationsOpen && (
-                        <div className={styles.notificationMenu}>
-                            <div className={styles.notificationHeader}>
-                                <h3>Notifications</h3>
-                                {unreadCount > 0 && (
-                                    <span className={styles.unreadBadge}>{unreadCount} new</span>
-                                )}
-                            </div>
-                            <div className={styles.notificationList}>
-                                {notifications.length > 0 ? (
-                                    notifications.map(notif => (
-                                        <div
-                                            key={notif.id}
-                                            className={`${styles.notificationItem} ${!notif.read ? styles.notificationUnread : ''}`}
-                                        >
-                                            <div className={styles.notifIcon}>
-                                                {getNotificationIcon(notif.type)}
-                                            </div>
-                                            <div className={styles.notifContent}>
-                                                <h4>{notif.title}</h4>
-                                                <p>{notif.message}</p>
-                                                <span className={styles.notifTime}>{notif.time}</span>
-                                            </div>
-                                        </div>
-                                    ))
-                                ) : (
-                                    <div className={styles.notificationEmpty}>
-                                        <Bell size={32} />
-                                        <p>No notifications</p>
-                                    </div>
-                                )}
-                            </div>
-                            <div className={styles.notificationFooter}>
-                                <Link href="/dashboard/alerts">View all alerts</Link>
-                            </div>
-                        </div>
-                    )}
-                </div>
+                <button className={styles.iconBtn} aria-label="Notifications">
+                    <Bell size={20} />
+                </button>
 
                 <div className={styles.profileWrapper}>
                     <button

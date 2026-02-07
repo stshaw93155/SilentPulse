@@ -171,7 +171,10 @@ body {
   background-color: var(--bg-primary);
   line-height: 1.6;
   min-height: 100vh;
+<<<<<<< HEAD
   padding-top: 4.5rem;
+=======
+>>>>>>> c9add4b5a5fc304dec51aaac8c699c6acbab11fa
 }
 
 /* Typography */

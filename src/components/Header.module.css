@@ -103,6 +103,7 @@
     }
 }
 
+/* Header */
 .header {
     position: fixed;
     top: 0;
@@ -258,14 +259,6 @@
 
     .mobileMenuBtn {
         display: flex;
-    }
-
-    .bannerText {
-        font-size: 0.75rem;
-    }
-
-    .bannerBadge {
-        font-size: 0.5625rem;
     }
 }
 
