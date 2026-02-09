@@ -16,7 +16,7 @@ import {
 } from '@/lib/pricing'
 
 // Plan display configuration (features are from centralized pricing.ts)
-const planDisplayConfig: Record<string, { cta: string; popular: boolean }> = {
+const planDisplayConfig: Record<PlanId, { cta: string; popular: boolean }> = {
     FREE: { cta: 'Start Free', popular: false },
     BETA: { cta: 'Join Beta', popular: false },
     SOLO: { cta: 'Get Started', popular: false },
