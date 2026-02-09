@@ -50,8 +50,8 @@ export async function POST(
                 await prisma.incident.create({
                     data: {
                         websiteId: website.id,
+                        status: 'OPEN',
                         incidentType: 'DOWNTIME',
-                        details: { errorMessage: result.errorMessage },
                     },
                 })
             }

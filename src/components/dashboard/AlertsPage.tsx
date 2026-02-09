@@ -40,28 +40,41 @@ export default function AlertsPage({ data }: { data: AlertsData }) {
         alertTypes: ['critical', 'recovery'],
     })
 
-    const availableChannels = {
+    const availableChannels: Record<string, string[]> = {
         FREE: ['EMAIL'],
         BETA: ['EMAIL'],
+        BASIC: ['EMAIL'],
+        PRO: ['EMAIL', 'SLACK', 'DISCORD'],
+        PREMIUM: ['EMAIL', 'SLACK', 'DISCORD', 'SMS', 'WEBHOOK'],
+        ENTERPRISE: ['EMAIL', 'SLACK', 'DISCORD', 'SMS', 'WEBHOOK'],
         SOLO: ['EMAIL'],
         FREELANCER: ['EMAIL', 'SLACK', 'DISCORD'],
         AGENCY: ['EMAIL', 'SLACK', 'DISCORD', 'SMS', 'WEBHOOK'],
         PRO_AGENCY: ['EMAIL', 'SLACK', 'DISCORD', 'SMS', 'WEBHOOK'],
-        ENTERPRISE: ['EMAIL', 'SLACK', 'DISCORD', 'SMS', 'WEBHOOK'],
     }
 
     const channels = availableChannels[data.planTier as keyof typeof availableChannels] || ['EMAIL']
 
     const handleCreate = async () => {
         setIsLoading(true)
-        await fetch('/api/alerts', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(newAlert),
-        })
-        setShowModal(false)
-        setIsLoading(false)
-        window.location.reload()
+        try {
+            const res = await fetch('/api/alerts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newAlert),
+            })
+            const data = await res.json()
+            if (res.ok) {
+                setShowModal(false)
+                window.location.reload()
+            } else {
+                alert(data.error || 'Failed to create alert')
+            }
+        } catch (err) {
+            alert('Failed to create alert')
+        } finally {
+            setIsLoading(false)
+        }
     }
 
     const handleToggle = async (id: string, enabled: boolean) => {

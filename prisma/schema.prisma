@@ -27,6 +27,7 @@ model User {
   role          String    @default("USER")
   isAdmin       Boolean   @default(false)
   twoFactorEnabled Boolean @default(false)
+  twoFactorSecret  String?  // TOTP secret for 2FA
   betaExpiresAt DateTime?
   marketingEmailsEnabled Boolean @default(true)  // GDPR: Allow users to unsubscribe
   createdAt     DateTime  @default(now())
@@ -37,6 +38,7 @@ model User {
   emailLogs       EmailLog[]
   otpCodes        OtpCode[]
   emailCampaigns  EmailCampaign[]
+  alertConfigs    AlertConfig[]
 }
 
 model Website {
@@ -63,6 +65,7 @@ model Website {
   incidents     Incident[]
   emailCampaigns EmailCampaign[]
   pageViews     PageView[]
+  alertConfigs  AlertConfig[]
 }
 
 model UptimeCheck {
@@ -195,6 +198,23 @@ model AlertCooldown {
   website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
 
   @@unique([websiteId, alertType])
+}
+
+model AlertConfig {
+  id           String   @id @default(cuid())
+  userId       String
+  channel      String   // EMAIL, SLACK, DISCORD, SMS, WEBHOOK
+  destination  String
+  alertTypes   String   // JSON array: ["critical","recovery",...]
+  isEnabled    Boolean  @default(true)
+  websiteId    String?
+  quietStart   String?  // HH:mm
+  quietEnd     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  website Website? @relation(fields: [websiteId], references: [id], onDelete: Cascade)
 }
 
 

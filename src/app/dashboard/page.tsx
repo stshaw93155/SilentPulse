@@ -33,6 +33,16 @@ async function getDashboardData(userId: string) {
         take: 5,
     })
 
+    // Get alert configs
+    const alertConfigs = await prisma.alertConfig.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        take: 4,
+        include: {
+            website: { select: { name: true } },
+        },
+    })
+
     // Calculate stats
     const totalWebsites = websites.length
     const websitesUp = websites.filter(w => {
@@ -82,10 +92,19 @@ async function getDashboardData(userId: string) {
             id: i.id,
             websiteName: i.website.name,
             websiteUrl: i.website.url,
-            type: i.incidentType,
+            type: i.incidentType ?? 'DOWNTIME',
             startedAt: i.startedAt,
             resolvedAt: i.resolvedAt,
             duration: i.duration,
+        })),
+        alertConfigs: alertConfigs.map(a => ({
+            id: a.id,
+            channel: a.channel,
+            destination: a.destination,
+            alertTypes: (JSON.parse(a.alertTypes || '[]') as string[]) || [],
+            isEnabled: a.isEnabled,
+            websiteId: a.websiteId,
+            websiteName: a.websiteId ? a.website?.name ?? 'Unknown' : 'All Websites',
         })),
     }
 }

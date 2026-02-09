@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { PlanTier } from '@prisma/client'
 import prisma from '@/lib/prisma'
 import { hashPassword, generateToken, setAuthCookie } from '@/lib/auth'
 import { sendOtpEmail, generateOtp, sendVerificationLinkEmail, generateVerificationToken } from '@/lib/email'
@@ -73,8 +74,8 @@ export async function POST(req: NextRequest) {
         }
 
         // Validate plan tier - all new users get BETA during launch
-        const validPlans: any[] = ['FREE', 'BETA', 'SOLO', 'FREELANCER', 'AGENCY', 'PRO_AGENCY', 'ENTERPRISE']
-        const planTier: string = validPlans.includes(plan) ? plan : 'BETA'
+        const validPlans: PlanTier[] = ['FREE', 'BETA', 'BASIC', 'PRO', 'PREMIUM', 'ENTERPRISE']
+        const planTier: PlanTier = validPlans.includes(plan as PlanTier) ? (plan as PlanTier) : 'BETA'
 
         // Hash password and create user
         const passwordHash = await hashPassword(password)

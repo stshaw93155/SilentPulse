@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { PlanTier } from '@prisma/client'
 import { stripe } from '@/lib/stripe'
 import prisma from '@/lib/prisma'
 import Stripe from 'stripe'
+
+const VALID_PLAN_TIERS: PlanTier[] = ['FREE', 'BETA', 'BASIC', 'PRO', 'PREMIUM', 'ENTERPRISE']
 
 export async function POST(req: NextRequest) {
     const body = await req.text()
@@ -38,17 +41,19 @@ export async function POST(req: NextRequest) {
                     break
                 }
 
+                const planTier: PlanTier = VALID_PLAN_TIERS.includes(planId as PlanTier) ? (planId as PlanTier) : 'FREE'
+
                 // Upgrade user's plan
                 await prisma.user.update({
                     where: { id: userId },
-                    data: { planTier: planId },
+                    data: { planTier },
                 })
 
                 // Create payment record for tracking
                 await prisma.paymentRequest.create({
                     data: {
                         userId,
-                        planTier: planId,
+                        planTier,
                         billingPeriod: session.metadata?.billingPeriod || 'monthly',
                         amount: (session.amount_total || 0) / 100, // Convert cents to dollars
                         transactionId: session.id,

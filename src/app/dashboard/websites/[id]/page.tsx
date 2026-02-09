@@ -52,7 +52,7 @@ async function getWebsiteData(userId: string, websiteId: string) {
         url: website.url,
         checkInterval: website.checkInterval,
         isActive: website.isActive,
-        statusPageSlug: website.statusPageSlug,
+        statusPageSlug: null as string | null,
         isUp: website.uptimeChecks[0]?.isUp ?? true,
         lastCheck: website.uptimeChecks[0]?.checkedAt ?? null,
         stats: {
@@ -72,15 +72,15 @@ async function getWebsiteData(userId: string, websiteId: string) {
         brokenLinks: website.brokenLinks.map(l => ({
             id: l.id,
             sourceUrl: l.sourceUrl,
-            brokenUrl: l.brokenUrl,
-            linkText: l.linkText,
-            errorType: l.errorType,
+            brokenUrl: l.url,
+            linkText: null as string | null,
+            errorType: l.errorType ?? 'unknown',
             statusCode: l.statusCode,
             discoveredAt: l.discoveredAt,
         })),
         incidents: website.incidents.map(i => ({
             id: i.id,
-            type: i.incidentType,
+            type: i.incidentType ?? 'DOWNTIME',
             startedAt: i.startedAt,
             resolvedAt: i.resolvedAt,
             duration: i.duration,

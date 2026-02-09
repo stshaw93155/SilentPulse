@@ -42,7 +42,7 @@ export default function DashboardSidebar() {
                     <div className={styles.logoIcon}>
                         <Zap size={20} />
                     </div>
-                    {!isCollapsed && <span className={styles.logoText}>BrokFinder</span>}
+                    <span className={styles.logoText}>BrokFinder</span>
                 </Link>
                 <button
                     className={styles.collapseBtn}
@@ -66,8 +66,8 @@ export default function DashboardSidebar() {
                             className={`${styles.navItem} ${isActive ? styles.active : ''}`}
                             title={isCollapsed ? item.label : undefined}
                         >
-                            <Icon size={20} />
-                            {!isCollapsed && <span>{item.label}</span>}
+                            <span className={styles.navIcon}><Icon size={20} /></span>
+                            <span className={styles.navLabel}>{item.label}</span>
                         </Link>
                     )
                 })}
@@ -75,16 +75,16 @@ export default function DashboardSidebar() {
 
             <div className={styles.footer}>
                 <Link href="/docs" className={styles.navItem} title={isCollapsed ? 'Help' : undefined}>
-                    <HelpCircle size={20} />
-                    {!isCollapsed && <span>Help & Docs</span>}
+                    <span className={styles.navIcon}><HelpCircle size={20} /></span>
+                    <span className={styles.navLabel}>Help & Docs</span>
                 </Link>
                 <button
                     className={styles.logoutBtn}
                     onClick={handleLogout}
                     title={isCollapsed ? 'Logout' : undefined}
                 >
-                    <LogOut size={20} />
-                    {!isCollapsed && <span>Logout</span>}
+                    <span className={styles.navIcon}><LogOut size={20} /></span>
+                    <span className={styles.logoutLabel}>Logout</span>
                 </button>
             </div>
         </aside >

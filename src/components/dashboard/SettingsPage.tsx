@@ -119,7 +119,7 @@ export default function SettingsPage({ data }: { data: SettingsData }) {
             const res = await fetch('/api/auth/2fa', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ code: verificationCode })
+                body: JSON.stringify({ code: verificationCode, secret: secret })
             })
             const data = await res.json()
 
@@ -405,10 +405,6 @@ export default function SettingsPage({ data }: { data: SettingsData }) {
                         Redeem Code
                     </button>
                 </form>
-
-                <div className={styles.couponHint}>
-                    <p>Try: PROTRIAL7, WELCOME2026, or BROKFINDER7</p>
-                </div>
             </div>
 
             {/* Plan Section */}

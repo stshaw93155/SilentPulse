@@ -26,11 +26,11 @@ async function getBrokenLinks(userId: string) {
             .map(l => ({
                 id: l.id,
                 sourceUrl: l.sourceUrl,
-                brokenUrl: l.brokenUrl,
-                linkText: l.linkText,
-                errorType: l.errorType,
+                brokenUrl: l.url,
+                linkText: null as string | null,
+                errorType: l.errorType ?? 'unknown',
                 statusCode: l.statusCode,
-                linkType: l.linkType,
+                linkType: 'link' as string,
                 discoveredAt: l.discoveredAt,
             })),
     })).filter(g => g.links.length > 0)

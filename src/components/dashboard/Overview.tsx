@@ -5,7 +5,8 @@ import Link from 'next/link'
 import {
     Globe, CheckCircle, XCircle, Link2, AlertTriangle,
     TrendingUp, Clock, ArrowRight, Plus, Activity, Zap,
-    BarChart3, Check, Settings, FileText
+    BarChart3, Check, Settings, FileText, Bell, Mail,
+    MessageSquare, Phone, Webhook, Power, Trash2
 } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import styles from './Overview.module.css'
@@ -39,11 +40,70 @@ interface DashboardData {
         resolvedAt: Date | null
         duration: number | null
     }>
+    alertConfigs: Array<{
+        id: string
+        channel: string
+        destination: string
+        alertTypes: string[]
+        isEnabled: boolean
+        websiteId: string | null
+        websiteName: string
+    }>
 }
 
 export default function DashboardOverview({ data }: { data: DashboardData }) {
-    const { stats, websites, recentIncidents } = data
+    const { stats, websites, recentIncidents, alertConfigs } = data
     const [showOnboarding, setShowOnboarding] = useState(false)
+
+    const channelIcons: Record<string, typeof Mail> = {
+        EMAIL: Mail,
+        SLACK: MessageSquare,
+        DISCORD: MessageSquare,
+        SMS: Phone,
+        WEBHOOK: Webhook,
+    }
+
+    const handleToggle = async (id: string, enabled: boolean) => {
+        try {
+            const res = await fetch(`/api/alerts/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ isEnabled: !enabled }),
+            })
+
+            if (!res.ok) {
+                const error = await res.json()
+                console.error('Failed to toggle alert:', error)
+                alert('Failed to update alert: ' + (error.error || 'Unknown error'))
+                return
+            }
+
+            window.location.reload()
+        } catch (err) {
+            console.error('Error toggling alert:', err)
+            alert('Failed to update alert')
+        }
+    }
+
+    const handleDelete = async (id: string) => {
+        if (!confirm('Delete this alert configuration?')) return
+
+        try {
+            const res = await fetch(`/api/alerts/${id}`, { method: 'DELETE' })
+
+            if (!res.ok) {
+                const error = await res.json()
+                console.error('Failed to delete alert:', error)
+                alert('Failed to delete alert: ' + (error.error || 'Unknown error'))
+                return
+            }
+
+            window.location.reload()
+        } catch (err) {
+            console.error('Error deleting alert:', err)
+            alert('Failed to delete alert')
+        }
+    }
 
     useEffect(() => {
         // Show onboarding if user has no websites and hasn't dismissed it before
@@ -296,6 +356,62 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    {/* Alert Configs */}
+                    <div className={`${styles.bentoCard} ${styles.alertsCard}`}>
+                        <div className={styles.cardHeader}>
+                            <h2 className={styles.cardTitle}>
+                                <Bell size={18} />
+                                Configured Alerts
+                            </h2>
+                            <Link href="/dashboard/alerts" className={styles.viewAllLink}>
+                                View all <ArrowRight size={14} />
+                            </Link>
+                        </div>
+
+                        {alertConfigs.length === 0 ? (
+                            <div className={styles.emptyStateSmall}>
+                                <Bell size={32} style={{ opacity: 0.4 }} />
+                                <p>No alerts configured</p>
+                                <Link href="/dashboard/alerts" className={styles.emptyLink}>
+                                    Add Alert
+                                </Link>
+                            </div>
+                        ) : (
+                            <div className={styles.alertsList}>
+                                {alertConfigs.map(alert => {
+                                    const Icon = channelIcons[alert.channel] || Bell
+                                    return (
+                                        <div key={alert.id} className={`${styles.alertItem} ${!alert.isEnabled ? styles.alertDisabled : ''}`}>
+                                            <div className={styles.alertIconWrapper}>
+                                                <Icon size={16} />
+                                            </div>
+                                            <div className={styles.alertDetails}>
+                                                <span className={styles.alertChannel}>{alert.channel}</span>
+                                                <span className={styles.alertDest}>{alert.destination}</span>
+                                            </div>
+                                            <div className={styles.alertActions}>
+                                                <button
+                                                    className={`${styles.alertToggle} ${alert.isEnabled ? styles.alertEnabled : ''}`}
+                                                    onClick={() => handleToggle(alert.id, alert.isEnabled)}
+                                                    title={alert.isEnabled ? 'Disable' : 'Enable'}
+                                                >
+                                                    <Power size={14} />
+                                                </button>
+                                                <button
+                                                    className={styles.alertDelete}
+                                                    onClick={() => handleDelete(alert.id)}
+                                                    title="Delete"
+                                                >
+                                                    <Trash2 size={14} />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

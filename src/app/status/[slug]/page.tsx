@@ -5,7 +5,7 @@ import PublicStatusPage from '@/components/PublicStatusPage'
 async function getStatusPageData(slug: string) {
     const website = await prisma.website.findFirst({
         where: {
-            statusPageSlug: slug,
+            id: slug,
             isActive: true,
         },
         include: {
@@ -71,7 +71,7 @@ async function getStatusPageData(slug: string) {
         dailyUptime,
         incidents: website.incidents.map(i => ({
             id: i.id,
-            type: i.incidentType,
+            type: i.incidentType ?? 'DOWNTIME',
             startedAt: i.startedAt,
             resolvedAt: i.resolvedAt,
             duration: i.duration,

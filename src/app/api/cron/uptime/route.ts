@@ -78,8 +78,8 @@ export async function GET() {
                         await prisma.incident.create({
                             data: {
                                 websiteId: website.id,
+                                status: 'OPEN',
                                 incidentType: 'DOWNTIME',
-                                details: { errorMessage: result.errorMessage },
                             },
                         })
 

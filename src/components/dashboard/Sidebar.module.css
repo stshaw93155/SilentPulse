@@ -1,0 +1,205 @@
+/* Dashboard Sidebar */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 100vh;
+    background: var(--bg-primary);
+    border-right: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    transition: width 300ms ease;
+    z-index: var(--z-dropdown);
+}
+
+.sidebar.collapsed {
+    width: 88px;
+}
+
+.sidebar.collapsed .header {
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+}
+
+/* Fixed icon width - prevents jitter during collapse/expand */
+.navIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 20px;
+    min-width: 20px;
+}
+
+/* Smooth text fade in/out - no pop-in jitter */
+.logoText,
+.navLabel,
+.logoutLabel {
+    overflow: hidden;
+    white-space: nowrap;
+    transition: opacity 250ms ease, max-width 250ms ease;
+}
+
+.sidebar.collapsed .logoText,
+.sidebar.collapsed .navLabel,
+.sidebar.collapsed .logoutLabel {
+    opacity: 0;
+    max-width: 0;
+}
+
+.sidebar:not(.collapsed) .logoText {
+    max-width: 140px;
+}
+
+.sidebar:not(.collapsed) .navLabel,
+.sidebar:not(.collapsed) .logoutLabel {
+    max-width: 160px;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--border-light);
+    min-height: 64px;
+    flex-shrink: 0;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    text-decoration: none;
+    color: var(--text-primary);
+    min-width: 0;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.sidebar.collapsed .logo {
+    min-width: 40px;
+}
+
+.logoIcon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    border-radius: var(--radius-lg);
+    color: white;
+}
+
+.logoText {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+
+.collapseBtn {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.collapseBtn:hover {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+.nav {
+    flex: 1;
+    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    overflow-y: auto;
+}
+
+.navItem {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-radius: var(--radius-lg);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.navItem:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.navItem.active {
+    background: var(--primary-50);
+    color: var(--primary-600);
+}
+
+.navItem.active:hover {
+    background: var(--primary-100);
+    color: var(--primary-700);
+}
+
+.footer {
+    padding: var(--space-4);
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.logoutBtn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    width: 100%;
+    background: none;
+    border: none;
+    border-radius: var(--radius-lg);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+    text-align: left;
+}
+
+.logoutBtn:hover {
+    background: var(--error-50);
+    color: var(--error-600);
+}
+
+@media (max-width: 1024px) {
+    .sidebar.collapsed {
+        width: 88px;
+    }
+
+    .sidebar:not(.collapsed) {
+        width: 260px;
+    }
+
+    .logoText,
+    .navLabel,
+    .logoutLabel {
+        white-space: nowrap;
+    }
+}

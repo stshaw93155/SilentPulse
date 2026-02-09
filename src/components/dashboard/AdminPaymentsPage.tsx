@@ -15,9 +15,10 @@ interface Payment {
     status: string
     userName: string
     userEmail: string
-    adminNotes: string | null
+    adminNotes?: string | null
     createdAt: Date
-    verifiedAt: Date | null
+    updatedAt: Date
+    verifiedAt?: Date | null
     actualAmount?: number
     rejectionReason?: string | null
 }

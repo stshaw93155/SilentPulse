@@ -12,7 +12,7 @@ interface ResponseTimeChartProps {
 export function ResponseTimeChart({ data }: ResponseTimeChartProps) {
     if (!data || data.length === 0) {
         return (
-            <div className="flex h-[200px] items-center justify-center text-muted-foreground">
+            <div className="flex h-[200px] items-center justify-center text-[var(--text-tertiary)]">
                 No data available
             </div>
         )

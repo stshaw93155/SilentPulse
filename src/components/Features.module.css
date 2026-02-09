@@ -32,6 +32,14 @@
     color: var(--text-primary);
 }
 
+.titleGradient {
+    background: linear-gradient(135deg, var(--primary-400), var(--primary-600));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: inline-block;
+}
+
 .subtitle {
     font-size: var(--text-lg);
     color: var(--text-secondary);
@@ -46,7 +54,7 @@
     margin-top: var(--space-12);
 }
 
-.feature {
+.card {
     padding: var(--space-6);
     background: var(--card-bg);
     border: 1px solid var(--border-light);
@@ -54,13 +62,18 @@
     transition: all var(--transition-base);
 }
 
-.feature:hover {
+.card:hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-lg);
     border-color: var(--primary-200);
 }
 
-.icon {
+.cardHighlight {
+    border-color: var(--primary-300);
+    background: linear-gradient(135deg, var(--primary-50), var(--bg-primary));
+}
+
+.iconWrapper {
     width: 48px;
     height: 48px;
     display: flex;
@@ -72,14 +85,18 @@
     margin-bottom: var(--space-4);
 }
 
-.featureTitle {
+.iconHighlight {
+    box-shadow: var(--shadow-glow);
+}
+
+.cardTitle {
     font-size: var(--text-xl);
     font-weight: 600;
     margin-bottom: var(--space-2);
     color: var(--text-primary);
 }
 
-.description {
+.cardDescription {
     font-size: var(--text-base);
     color: var(--text-secondary);
     line-height: 1.6;

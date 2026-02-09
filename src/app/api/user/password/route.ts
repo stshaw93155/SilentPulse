@@ -28,6 +28,10 @@ export async function PUT(req: NextRequest) {
             return NextResponse.json({ error: 'User not found' }, { status: 404 })
         }
 
+        if (!user.passwordHash) {
+            return NextResponse.json({ error: 'Account uses alternate sign-in method; password cannot be changed here' }, { status: 400 })
+        }
+
         const isValid = await verifyPassword(currentPassword, user.passwordHash)
         if (!isValid) {
             return NextResponse.json({ error: 'Current password is incorrect' }, { status: 400 })
