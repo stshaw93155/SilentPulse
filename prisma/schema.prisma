@@ -9,10 +9,12 @@ datasource db {
 
 enum PlanTier {
   FREE
+  STARTER
   BETA
-  BASIC
-  PRO
-  PREMIUM
+  SOLO
+  FREELANCER
+  AGENCY
+  PRO_AGENCY
   ENTERPRISE
 }
 

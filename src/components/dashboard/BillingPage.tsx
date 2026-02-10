@@ -31,6 +31,7 @@ interface UserData {
 
 const planIcons = {
     FREE: Zap,
+    STARTER: Zap,
     BETA: Zap,
     SOLO: Zap,
     FREELANCER: Zap,
@@ -82,17 +83,15 @@ export default function BillingPage({ user }: { user: UserData | null }) {
                 throw new Error('Failed to create checkout session')
             }
 
-            const { sessionId } = await res.json()
+            const data = await res.json()
+            const { url } = data
 
-            // Redirect to Stripe checkout
-            const stripe = await stripePromise
-            if (!stripe) throw new Error('Stripe failed to load')
-
-            const result = await stripe.redirectToCheckout({ sessionId })
-
-            if (result.error) {
-                throw new Error(result.error.message)
+            if (!url) {
+                throw new Error('No checkout URL received')
             }
+
+            // Redirect to Stripe checkout page
+            window.location.href = url
         } catch (error) {
             console.error('Upgrade error:', error)
             setUpgradeError(error instanceof Error ? error.message : 'Failed to start checkout')
@@ -156,7 +155,7 @@ export default function BillingPage({ user }: { user: UserData | null }) {
 
                 {/* Currency Switcher */}
                 <div className={styles.currencySwitcher}>
-                    {Object.entries(CURRENCIES).map(([code, { symbol, name }]) => (
+                    {Object.entries(CURRENCIES).map(([code, { symbol }]) => (
                         <button
                             key={code}
                             className={`${styles.currencyBtn} ${currency === code ? styles.active : ''}`}

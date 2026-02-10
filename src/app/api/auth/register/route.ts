@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
         }
 
         // Validate plan tier - all new users get BETA during launch
-        const validPlans: PlanTier[] = ['FREE', 'BETA', 'BASIC', 'PRO', 'PREMIUM', 'ENTERPRISE']
+        const validPlans: PlanTier[] = ['FREE', 'STARTER', 'BETA', 'SOLO', 'FREELANCER', 'AGENCY', 'PRO_AGENCY', 'ENTERPRISE']
         const planTier: PlanTier = validPlans.includes(plan as PlanTier) ? (plan as PlanTier) : 'BETA'
 
         // Hash password and create user

@@ -8,15 +8,18 @@ export const CURRENCIES = {
 
 export type CurrencyCode = keyof typeof CURRENCIES
 
-// Pricing in different currencies
 export const PLAN_PRICING = {
     FREE: {
-        monthly: { INR: 0, USD: 0, EUR: 0, GBP: 0 },
-        yearly: { INR: 0, USD: 0, EUR: 0, GBP: 0 },
+        INR: { monthly: 0, yearly: 0 },
+        USD: { monthly: 0, yearly: 0 },
+        EUR: { monthly: 0, yearly: 0 },
+        GBP: { monthly: 0, yearly: 0 },
     },
     STARTER: {
-        monthly: { INR: 499, USD: 9, EUR: 8, GBP: 7 },
-        yearly: { INR: 4990, USD: 90, EUR: 80, GBP: 70 },
+        INR: { monthly: 499, yearly: 4990 },
+        USD: { monthly: 9, yearly: 90 },
+        EUR: { monthly: 8, yearly: 80 },
+        GBP: { monthly: 7, yearly: 70 },
     },
     BETA: {
         INR: { monthly: 0, yearly: 0 },
@@ -171,6 +174,19 @@ export const PLAN_FEATURES = {
             '24h data retention',
         ],
         notIncluded: ['Email alerts', 'PDF Reports', 'Status pages'],
+    },
+    STARTER: {
+        name: 'Starter',
+        description: 'For small projects',
+        features: [
+            '5 websites',
+            'Uptime checks every 2 min',
+            '30 pages per crawl',
+            'Weekly broken link scans',
+            'Email alerts',
+            '14 days data retention',
+        ],
+        notIncluded: ['PDF Reports', 'Priority support'],
     },
     BETA: {
         name: 'Beta Tester',

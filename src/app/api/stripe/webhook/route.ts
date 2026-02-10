@@ -4,7 +4,7 @@ import { stripe } from '@/lib/stripe'
 import prisma from '@/lib/prisma'
 import Stripe from 'stripe'
 
-const VALID_PLAN_TIERS: PlanTier[] = ['FREE', 'BETA', 'BASIC', 'PRO', 'PREMIUM', 'ENTERPRISE']
+const VALID_PLAN_TIERS: PlanTier[] = ['FREE', 'STARTER', 'BETA', 'SOLO', 'FREELANCER', 'AGENCY', 'PRO_AGENCY', 'ENTERPRISE']
 
 export async function POST(req: NextRequest) {
     const body = await req.text()

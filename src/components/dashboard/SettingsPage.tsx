@@ -222,7 +222,7 @@ export default function SettingsPage({ data }: { data: SettingsData }) {
     }
 
     const planLimits = PLAN_LIMITS[data.user?.planTier as keyof typeof PLAN_LIMITS] || PLAN_LIMITS.FREE
-    const planPrice = PLAN_PRICING[data.user?.planTier as keyof typeof PLAN_PRICING]?.monthly?.INR || 0
+    const planPrice = PLAN_PRICING[data.user?.planTier as keyof typeof PLAN_PRICING]?.INR?.monthly || 0
 
     return (
         <div className={styles.container}>

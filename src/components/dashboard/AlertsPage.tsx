@@ -42,15 +42,13 @@ export default function AlertsPage({ data }: { data: AlertsData }) {
 
     const availableChannels: Record<string, string[]> = {
         FREE: ['EMAIL'],
+        STARTER: ['EMAIL'],
         BETA: ['EMAIL'],
-        BASIC: ['EMAIL'],
-        PRO: ['EMAIL', 'SLACK', 'DISCORD'],
-        PREMIUM: ['EMAIL', 'SLACK', 'DISCORD', 'SMS', 'WEBHOOK'],
-        ENTERPRISE: ['EMAIL', 'SLACK', 'DISCORD', 'SMS', 'WEBHOOK'],
         SOLO: ['EMAIL'],
         FREELANCER: ['EMAIL', 'SLACK', 'DISCORD'],
         AGENCY: ['EMAIL', 'SLACK', 'DISCORD', 'SMS', 'WEBHOOK'],
         PRO_AGENCY: ['EMAIL', 'SLACK', 'DISCORD', 'SMS', 'WEBHOOK'],
+        ENTERPRISE: ['EMAIL', 'SLACK', 'DISCORD', 'SMS', 'WEBHOOK'],
     }
 
     const channels = availableChannels[data.planTier as keyof typeof availableChannels] || ['EMAIL']

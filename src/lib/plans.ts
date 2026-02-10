@@ -1,4 +1,4 @@
-export type PlanTier = 'FREE' | 'BETA' | 'BASIC' | 'PRO' | 'PREMIUM' | 'ENTERPRISE'
+export type PlanTier = 'FREE' | 'STARTER' | 'BETA' | 'SOLO' | 'FREELANCER' | 'AGENCY' | 'PRO_AGENCY' | 'ENTERPRISE'
 
 export type AlertType = 'downtime' | 'recovery' | 'slow_response' | 'broken_links' | 'digest'
 export type CrawlFrequency = 'daily' | 'weekly' | 'biweekly' | 'monthly'
@@ -28,6 +28,17 @@ export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
         features: ['dashboard_only'],
         price: 0,
     },
+    STARTER: {
+        maxWebsites: 5,
+        checkInterval: 2, // 2 minutes
+        maxPagesPerCrawl: 30,
+        crawlFrequency: 'weekly',
+        dataRetention: 14, // days
+        emailLimit: 2,
+        alertTypes: ['digest', 'downtime'],
+        features: ['email_alerts', 'broken_links'],
+        price: 499,
+    },
     BETA: {
         maxWebsites: 5,
         checkInterval: 5, // 5 minutes - safe beta tier (was 3)
@@ -40,9 +51,9 @@ export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
         price: 0,
         duration: 30, // 30-day trial
     },
-    BASIC: {
+    SOLO: {
         maxWebsites: 3,
-        checkInterval: 5, // 5 minutes - ₹399 tier, safe infra (was 3)
+        checkInterval: 3, // 3 minutes
         maxPagesPerCrawl: 25,
         crawlFrequency: 'weekly',
         dataRetention: 7, // days
@@ -51,27 +62,38 @@ export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
         features: ['email_alerts', 'broken_links'],
         price: 399,
     },
-    PRO: {
+    FREELANCER: {
         maxWebsites: 10,
-        checkInterval: 1, // 1 minute - first tier with real-time alerts (₹799)
-        maxPagesPerCrawl: 100,
+        checkInterval: 1, // 1 minute - first tier with real-time alerts
+        maxPagesPerCrawl: 50,
         crawlFrequency: 'weekly',
-        dataRetention: 30, // days (was 90)
+        dataRetention: 30, // days
         emailLimit: 4,
         alertTypes: ['downtime', 'recovery', 'slow_response'],
         features: ['email_alerts', 'broken_links', 'pdf_reports', 'scan_all'],
-        price: 799, // Updated price
+        price: 799,
     },
-    PREMIUM: {
+    AGENCY: {
         maxWebsites: 30,
-        checkInterval: 1, // 1 minute default - safer than 30 sec for most sites (₹1,999)
+        checkInterval: 1, // 1 minute
         maxPagesPerCrawl: 100,
-        crawlFrequency: 'weekly', // weekly scans
-        dataRetention: 90, // days (was 180)
+        crawlFrequency: 'weekly',
+        dataRetention: 90, // days
         emailLimit: 6,
         alertTypes: ['downtime', 'recovery', 'slow_response', 'broken_links'],
         features: ['email_alerts', 'broken_links', 'pdf_reports', 'scan_all', 'white_label', 'priority_support'],
-        price: 1999, // Updated to match Agency tier
+        price: 1999,
+    },
+    PRO_AGENCY: {
+        maxWebsites: 75,
+        checkInterval: 0.5, // 30 seconds
+        maxPagesPerCrawl: 150,
+        crawlFrequency: 'biweekly',
+        dataRetention: 180, // days
+        emailLimit: 8,
+        alertTypes: ['downtime', 'recovery', 'slow_response', 'broken_links', 'digest'],
+        features: ['email_alerts', 'broken_links', 'pdf_reports', 'scan_all', 'white_label', 'priority_support'],
+        price: 3999,
     },
     ENTERPRISE: {
         maxWebsites: 150,
@@ -110,10 +132,12 @@ export function canSendAlertType(planTier: PlanTier, alertType: AlertType): bool
 export function getPlanDisplayName(plan: PlanTier): string {
     const names: Record<PlanTier, string> = {
         FREE: 'Free',
+        STARTER: 'Starter',
         BETA: 'Beta Tester',
-        BASIC: 'Basic',
-        PRO: 'Pro',
-        PREMIUM: 'Premium',
+        SOLO: 'Solo',
+        FREELANCER: 'Freelancer',
+        AGENCY: 'Agency',
+        PRO_AGENCY: 'Pro Agency',
         ENTERPRISE: 'Enterprise',
     }
     return names[plan] || plan

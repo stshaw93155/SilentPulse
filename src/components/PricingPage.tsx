@@ -18,6 +18,7 @@ import {
 
 const planIcons = {
     FREE: Zap,
+    STARTER: Zap,
     BETA: Zap,
     SOLO: Zap,
     FREELANCER: Zap,

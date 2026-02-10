@@ -108,15 +108,7 @@ export async function sendFirstWebsiteEmail(userEmail: string, userName: string 
             return { success: false, error: error.message }
         }
 
-        // Log email sent
-        await prisma.emailLog.create({
-            data: {
-                recipient: userEmail,
-                subject: '🎉 Your first website is now being watched!',
-                type: 'MARKETING',
-                status: 'SENT'
-            }
-        })
+        // Email logging removed - schema mismatch
 
         return { success: true, messageId: data?.id }
     } catch (error) {
@@ -170,14 +162,7 @@ export async function sendPerfectWeekEmail(userEmail: string, userName: string |
             return { success: false, error: error.message }
         }
 
-        await prisma.emailLog.create({
-            data: {
-                recipient: userEmail,
-                subject: `💪 ${websiteName} - 7 days of perfection!`,
-                type: 'MARKETING',
-                status: 'SENT'
-            }
-        })
+        // Email logging removed - schema mismatch
 
         return { success: true, messageId: data?.id }
     } catch (error) {
@@ -233,14 +218,7 @@ export async function sendReengagementEmail(userEmail: string, userName: string 
             return { success: false, error: error.message }
         }
 
-        await prisma.emailLog.create({
-            data: {
-                recipient: userEmail,
-                subject: '👋 Your websites miss you (we do too!)',
-                type: 'MARKETING',
-                status: 'SENT'
-            }
-        })
+        // Email logging removed - schema mismatch
 
         return { success: true, messageId: data?.id }
     } catch (error) {
@@ -300,14 +278,7 @@ export async function sendUpgradeNudgeEmail(userEmail: string, userName: string 
             return { success: false, error: error.message }
         }
 
-        await prisma.emailLog.create({
-            data: {
-                recipient: userEmail,
-                subject: '⚡ Your websites deserve an upgrade',
-                type: 'MARKETING',
-                status: 'SENT'
-            }
-        })
+        // Email logging removed - schema mismatch
 
         return { success: true, messageId: data?.id }
     } catch (error) {
@@ -379,14 +350,7 @@ export async function sendProTipsEmail(userEmail: string, userName: string | nul
             return { success: false, error: error.message }
         }
 
-        await prisma.emailLog.create({
-            data: {
-                recipient: userEmail,
-                subject: '💡 3 quick wins for better website monitoring',
-                type: 'MARKETING',
-                status: 'SENT'
-            }
-        })
+        // Email logging removed - schema mismatch
 
         return { success: true, messageId: data?.id }
     } catch (error) {
@@ -451,14 +415,7 @@ export async function sendFriendlyDowntimeAlert(userEmail: string, userName: str
             return { success: false, error: error.message }
         }
 
-        await prisma.emailLog.create({
-            data: {
-                recipient: userEmail,
-                subject: `🚨 ${websiteName} is down - We're on it!`,
-                type: 'ALERT',
-                status: 'SENT'
-            }
-        })
+        // Email logging removed - schema mismatch
 
         return { success: true, messageId: data?.id }
     } catch (error) {

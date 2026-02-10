@@ -18,6 +18,7 @@ import {
 // Plan display configuration (features are from centralized pricing.ts)
 const planDisplayConfig: Record<PlanId, { cta: string; popular: boolean }> = {
     FREE: { cta: 'Start Free', popular: false },
+    STARTER: { cta: 'Get Started', popular: false },
     BETA: { cta: 'Join Beta', popular: false },
     SOLO: { cta: 'Get Started', popular: false },
     FREELANCER: { cta: 'Start Trial', popular: true },
