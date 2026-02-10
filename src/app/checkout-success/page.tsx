@@ -1,12 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { CheckCircle2, Loader2, ArrowRight } from 'lucide-react'
 import styles from './checkout.module.css'
 
-export default function CheckoutSuccess() {
+function CheckoutSuccessContent() {
     const router = useRouter()
     const searchParams = useSearchParams()
     const [countdown, setCountdown] = useState(5)
@@ -54,5 +54,19 @@ export default function CheckoutSuccess() {
                 </Link>
             </div>
         </div>
+    )
+}
+
+export default function CheckoutSuccess() {
+    return (
+        <Suspense fallback={
+            <div className={styles.container}>
+                <div className={styles.card}>
+                    <Loader2 className={styles.spinner} size={48} />
+                </div>
+            </div>
+        }>
+            <CheckoutSuccessContent />
+        </Suspense>
     )
 }

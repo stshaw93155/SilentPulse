@@ -1,12 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Zap, Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, CheckCircle2, AlertCircle, TrendingUp, KeyRound } from 'lucide-react'
 import styles from './auth.module.css'
 
-export default function LoginPage() {
+function LoginPageContent() {
     const router = useRouter()
     const searchParams = useSearchParams()
     const [showPassword, setShowPassword] = useState(false)
@@ -286,5 +286,21 @@ export default function LoginPage() {
                 </div>
             </div>
         </div>
+    )
+}
+
+export default function LoginPage() {
+    return (
+        <Suspense fallback={
+            <div className={styles.authPage}>
+                <div className={styles.rightPanel}>
+                    <div className={styles.formContainer}>
+                        <Loader2 size={48} className={styles.spinner} />
+                    </div>
+                </div>
+            </div>
+        }>
+            <LoginPageContent />
+        </Suspense>
     )
 }
