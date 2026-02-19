@@ -108,10 +108,9 @@ export default function AddWebsitePage() {
                             value={formData.checkInterval}
                             onChange={(e) => setFormData({ ...formData, checkInterval: parseInt(e.target.value) })}
                         >
-                            <option value={1}>Every 1 minute — Freelancer &amp; above</option>
-                            <option value={2}>Every 2 minutes — Starter</option>
-                            <option value={3}>Every 3 minutes — Solo</option>
-                            <option value={5}>Every 5 minutes — Beta / Free</option>
+                            <option value={5}>Every 5 minutes — Starter</option>
+                            <option value={1}>Every 1 minute — Freelancer & Agency</option>
+                            <option value={0.5}>Every 30 seconds — Pro Agency & Enterprise</option>
                         </select>
                         <span className={styles.hint}>How often we&apos;ll check your website&apos;s uptime · Broken link scans run every 12 hours automatically</span>
                     </div>

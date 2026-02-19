@@ -17,10 +17,7 @@ import {
 } from '@/lib/payment/pricing'
 
 const planIcons = {
-    FREE: Zap,
     STARTER: Zap,
-    BETA: Zap,
-    SOLO: Zap,
     FREELANCER: Zap,
     AGENCY: Building2,
     PRO_AGENCY: Crown,
@@ -42,10 +39,6 @@ export default function PricingSection() {
     }, [])
 
     const handleSelectPlan = async (planId: PlanId) => {
-        if (planId === 'FREE' || planId === 'BETA') {
-            router.push('/signup?plan=' + planId)
-            return
-        }
 
         // Check if user is authenticated before showing payment modal
         setIsCheckingAuth(true)
@@ -96,68 +89,62 @@ export default function PricingSection() {
                 </div>
 
                 <div className={styles.plansGrid}>
-                    {(Object.keys(PLAN_FEATURES) as PlanId[])
-                        .filter(id => id !== 'FREE')
-                        .map(planId => {
-                            const plan = PLAN_FEATURES[planId]
-                            // Access via plan -> currency -> period (corrected)
-                            const price = PLAN_PRICING[planId][currency][billingPeriod]
-                            const Icon = planIcons[planId]
-                            const isPopular = 'popular' in plan && plan.popular
+                    {(Object.keys(PLAN_FEATURES) as PlanId[]).map(planId => {
+                        const plan = PLAN_FEATURES[planId]
+                        // Access via plan -> currency -> period (corrected)
+                        const price = PLAN_PRICING[planId][currency][billingPeriod]
+                        const Icon = planIcons[planId]
+                        const isPopular = 'popular' in plan && plan.popular
 
-                            return (
-                                <div
-                                    key={planId}
-                                    className={`${styles.planCard} ${isPopular ? styles.popular : ''}`}
-                                >
-                                    {isPopular && <div className={styles.popularBadge}>Most Popular</div>}
+                        return (
+                            <div
+                                key={planId}
+                                className={`${styles.planCard} ${isPopular ? styles.popular : ''}`}
+                            >
+                                {isPopular && <div className={styles.popularBadge}>Most Popular</div>}
 
-                                    <div className={styles.planHeader}>
-                                        <div className={styles.planIcon}>
-                                            <Icon size={24} />
-                                        </div>
-                                        <h3 className={styles.planName}>{plan.name}</h3>
-                                        <p className={styles.planDescription}>{plan.description}</p>
+                                <div className={styles.planHeader}>
+                                    <div className={styles.planIcon}>
+                                        <Icon size={24} />
                                     </div>
-
-                                    <div className={styles.planPrice}>
-                                        {price === 0 ? (
-                                            <span className={styles.priceAmount}>Free</span>
-                                        ) : (
-                                            <>
-                                                <span className={styles.currency}>{CURRENCIES[currency].symbol}</span>
-                                                <span className={styles.priceAmount}>{price.toLocaleString()}</span>
-                                                <span className={styles.pricePeriod}>
-                                                    /{billingPeriod === 'yearly' ? 'year' : 'month'}
-                                                </span>
-                                            </>
-                                        )}
-                                    </div>
-
-                                    <button
-                                        className={`${styles.planBtn} ${isPopular ? styles.primaryBtn : ''}`}
-                                        onClick={() => handleSelectPlan(planId)}
-                                    >
-                                        {(planId === 'BETA') ? 'Get Started' : 'Subscribe Now'}
-                                    </button>
-
-                                    <ul className={styles.featuresList}>
-                                        {plan.features.map((feature, i) => (
-                                            <li key={i} className={styles.featureItem}>
-                                                <Check size={16} className={styles.checkIcon} />
-                                                {feature}
-                                            </li>
-                                        ))}
-                                        {plan.notIncluded?.map((feature, i) => (
-                                            <li key={`not-${i}`} className={`${styles.featureItem} ${styles.notIncluded}`}>
-                                                <X size={16} className={styles.xIcon} />
-                                                {feature}
-                                            </li>
-                                        ))}
-                                    </ul>
+                                    <h3 className={styles.planName}>{plan.name}</h3>
+                                    <p className={styles.planDescription}>{plan.description}</p>
                                 </div>
-                            )
-                        })}
+
+                                <div className={styles.planPrice}>
+                                    <>
+                                        <span className={styles.currency}>{CURRENCIES[currency].symbol}</span>
+                                        <span className={styles.priceAmount}>{price.toLocaleString()}</span>
+                                        <span className={styles.pricePeriod}>
+                                            /{billingPeriod === 'yearly' ? 'year' : 'month'}
+                                        </span>
+                                    </>
+                                </div>
+
+                                <button
+                                    className={`${styles.planBtn} ${isPopular ? styles.primaryBtn : ''}`}
+                                    onClick={() => handleSelectPlan(planId)}
+                                >
+                                    Subscribe Now
+                                </button>
+
+                                <ul className={styles.featuresList}>
+                                    {plan.features.map((feature, i) => (
+                                        <li key={i} className={styles.featureItem}>
+                                            <Check size={16} className={styles.checkIcon} />
+                                            {feature}
+                                        </li>
+                                    ))}
+                                    {plan.notIncluded?.map((feature, i) => (
+                                        <li key={`not-${i}`} className={`${styles.featureItem} ${styles.notIncluded}`}>
+                                            <X size={16} className={styles.xIcon} />
+                                            {feature}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )
+                    })}
                 </div>
 
                 {/* FAQ Section */}

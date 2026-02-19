@@ -18,18 +18,15 @@ import {
 
 // Plan display configuration (features are from centralized pricing.ts)
 const planDisplayConfig: Record<PlanId, { cta: string; popular: boolean }> = {
-    FREE: { cta: 'Start Free', popular: false },
     STARTER: { cta: 'Get Started', popular: false },
-    BETA: { cta: 'Join Beta', popular: false },
-    SOLO: { cta: 'Get Started', popular: false },
     FREELANCER: { cta: 'Start Trial', popular: true },
     AGENCY: { cta: 'Start Trial', popular: false },
     PRO_AGENCY: { cta: 'Contact Sales', popular: false },
     ENTERPRISE: { cta: 'Contact Sales', popular: false },
 }
 
-// Show all plans on the landing page
-const displayedPlans: PlanId[] = ['BETA', 'SOLO', 'FREELANCER', 'AGENCY', 'PRO_AGENCY', 'ENTERPRISE']
+// Active plans shown on the landing page
+const displayedPlans: PlanId[] = ['STARTER', 'FREELANCER', 'AGENCY', 'PRO_AGENCY', 'ENTERPRISE']
 
 export default function Pricing() {
     const [isYearly, setIsYearly] = useState(false)
@@ -114,17 +111,13 @@ export default function Pricing() {
                                 </div>
 
                                 <div className={styles.priceWrapper}>
-                                    {price === 0 ? (
-                                        <span className={styles.priceAmount}>Free</span>
-                                    ) : (
-                                        <>
-                                            <span className={styles.priceCurrency}>{CURRENCIES[displayCurrency].symbol}</span>
-                                            <span className={styles.priceAmount}>
-                                                {monthlyEquivalent.toLocaleString()}
-                                            </span>
-                                            <span className={styles.pricePeriod}>/month</span>
-                                        </>
-                                    )}
+                                    <>
+                                        <span className={styles.priceCurrency}>{CURRENCIES[displayCurrency].symbol}</span>
+                                        <span className={styles.priceAmount}>
+                                            {monthlyEquivalent.toLocaleString()}
+                                        </span>
+                                        <span className={styles.pricePeriod}>/month</span>
+                                    </>
                                 </div>
 
                                 {isYearly && yearlyPrice > 0 && (
@@ -144,7 +137,7 @@ export default function Pricing() {
 
                                 <motion.div whileTap={{ scale: 0.97 }}>
                                     <Link
-                                        href={price === 0 ? '/signup' : '/signup?plan=' + plan.name.toLowerCase()}
+                                        href={'/signup?plan=' + plan.name.toLowerCase()}
                                         className={`${styles.planCta} ${config.popular ? styles.planCtaPopular : ''}`}
                                     >
                                         {config.cta}

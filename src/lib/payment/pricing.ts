@@ -8,27 +8,10 @@ export const CURRENCIES = {
 
 export type CurrencyCode = keyof typeof CURRENCIES
 
+// Only active plans — legacy plans (FREE/BETA/SOLO) are not shown
 export const PLAN_PRICING = {
-    FREE: {
-        INR: { monthly: 0, yearly: 0 },
-        USD: { monthly: 0, yearly: 0 },
-        EUR: { monthly: 0, yearly: 0 },
-        GBP: { monthly: 0, yearly: 0 },
-    },
     STARTER: {
-        INR: { monthly: 499, yearly: 4990 },
-        USD: { monthly: 9, yearly: 90 },
-        EUR: { monthly: 8, yearly: 80 },
-        GBP: { monthly: 7, yearly: 70 },
-    },
-    BETA: {
-        INR: { monthly: 0, yearly: 0 },
-        USD: { monthly: 0, yearly: 0 },
-        EUR: { monthly: 0, yearly: 0 },
-        GBP: { monthly: 0, yearly: 0 },
-    },
-    SOLO: {
-        INR: { monthly: 399, yearly: 3990 }, // ~10 months for yearly
+        INR: { monthly: 399, yearly: 3990 },
         USD: { monthly: 5, yearly: 50 },
         EUR: { monthly: 5, yearly: 50 },
         GBP: { monthly: 4, yearly: 40 },
@@ -65,16 +48,12 @@ export type BillingPeriod = 'monthly' | 'yearly'
 // Get currency based on country code
 export function getCurrencyForCountry(countryCode: string): CurrencyCode {
     const currencyMap: Record<string, CurrencyCode> = {
-        // India
         IN: 'INR',
-        // USA and territories
         US: 'USD',
-        // Europe
         DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR', NL: 'EUR',
         BE: 'EUR', AT: 'EUR', PT: 'EUR', IE: 'EUR', FI: 'EUR',
         GR: 'EUR', SK: 'EUR', SI: 'EUR', LT: 'EUR', LV: 'EUR',
         EE: 'EUR', CY: 'EUR', MT: 'EUR', LU: 'EUR',
-        // UK
         GB: 'GBP',
     }
     return currencyMap[countryCode] || 'USD'
@@ -103,13 +82,11 @@ export function formatPrice(
 // Detect user's country from browser/IP (client-side)
 export async function detectCountry(): Promise<string> {
     try {
-        // Using a free IP geolocation API
         const res = await fetch('https://ipapi.co/json/', {
             cache: 'force-cache',
-            next: { revalidate: 86400 } // Cache for 24 hours
+            next: { revalidate: 86400 }
         })
 
-        // Check if response is OK and is JSON
         if (!res.ok) {
             console.warn('IP detection API returned error:', res.status)
             return 'US'
@@ -124,7 +101,6 @@ export async function detectCountry(): Promise<string> {
         const data = await res.json()
         return data.country_code || 'US'
     } catch (error) {
-        // Default to US if detection fails
         console.warn('Country detection failed:', error)
         return 'US'
     }
@@ -136,84 +112,41 @@ export function detectCountryFromTimezone(): string {
 
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
 
-    // India timezone
     if (timezone.includes('Kolkata') || timezone.includes('Asia/Calcutta')) {
         return 'IN'
     }
 
-    // UK timezones
     if (timezone.includes('London') || timezone.includes('Europe/London')) {
         return 'GB'
     }
 
-    // European timezones
     if (timezone.includes('Europe/')) {
         const euroCountries = [
             'Berlin', 'Paris', 'Rome', 'Madrid', 'Amsterdam',
             'Brussels', 'Vienna', 'Lisbon', 'Dublin', 'Helsinki'
         ]
         if (euroCountries.some(city => timezone.includes(city))) {
-            return 'DE' // Default to Germany for EUR
+            return 'DE'
         }
     }
 
-    // Default to US
     return 'US'
 }
 
-// Plan features for display
+// Plan features for display on pricing page
 export const PLAN_FEATURES = {
-    FREE: {
-        name: 'Free',
-        description: 'For hobby projects',
-        features: [
-            '1 website',
-            'Uptime checks every 5 min',
-            'Weekly broken link scans',
-            'Dashboard alerts only',
-            '24h data retention',
-        ],
-        notIncluded: ['Email alerts', 'PDF Reports', 'Status pages'],
-    },
     STARTER: {
         name: 'Starter',
-        description: 'For small projects',
+        description: 'For personal projects',
         features: [
-            '5 websites',
-            'Uptime checks every 2 min',
-            '30 pages per crawl',
-            'Weekly broken link scans',
+            '3 websites',
+            'Uptime checks every 5 min',
+            '25 pages per crawl',
+            'Weekly broken link scan',
             'Email alerts',
             '14 days data retention',
         ],
-        notIncluded: ['PDF Reports', 'Priority support'],
-    },
-    BETA: {
-        name: 'Beta Tester',
-        description: 'Exclusive launch access',
-        popular: false,
-        features: [
-            '5 websites',
-            'Uptime checks every 3 min',
-            '50 pages per crawl',
-            'Weekly broken link scans',
-            'Daily digest email',
-            '30 days data retention',
-        ],
-        notIncluded: ['Real-time alerts', 'Priority support'],
-    },
-    SOLO: {
-        name: 'Solo',
-        description: 'For personal portfolios',
-        features: [
-            '3 websites',
-            'Uptime checks every 3 min',
-            '25 pages per crawl',
-            'Weekly broken link scans',
-            'Daily digest email',
-            '7 days data retention',
-        ],
-        notIncluded: ['Real-time alerts', 'PDF Reports'],
+        notIncluded: ['PDF Reports', 'Real-time alerts', 'White-label'],
     },
     FREELANCER: {
         name: 'Freelancer',
@@ -223,9 +156,9 @@ export const PLAN_FEATURES = {
             '10 websites',
             'Uptime checks every 1 min',
             '50 pages per crawl',
-            'Weekly broken link scans',
+            'Weekly broken link scan',
             'Real-time email alerts',
-            'PDF Reports',
+            'PDF reports',
             '30 days data retention',
         ],
         notIncluded: ['White-label reports', 'Priority support'],
@@ -237,12 +170,12 @@ export const PLAN_FEATURES = {
             '30 websites',
             'Uptime checks every 1 min',
             '100 pages per crawl',
-            'Weekly broken link scans',
+            'Weekly broken link scan',
             'Advanced alerts',
             'White-label reports',
             '90 days data retention',
         ],
-        notIncluded: ['SLA Guarantee', 'Dedicated manager'],
+        notIncluded: ['SLA Guarantee', 'Dedicated support'],
     },
     PRO_AGENCY: {
         name: 'Pro Agency',
@@ -251,7 +184,7 @@ export const PLAN_FEATURES = {
             '75 websites',
             'Uptime checks every 30 sec',
             '150 pages per crawl',
-            'Bi-weekly broken link scans',
+            'Bi-weekly broken link scan',
             'Priority support',
             'White-label reports',
             '180 days data retention',
@@ -264,10 +197,11 @@ export const PLAN_FEATURES = {
         features: [
             '150 websites',
             'Uptime checks every 30 sec',
-            '200 pages per crawl',
-            'Monthly broken link scans',
+            '250 pages per crawl',
+            'Monthly broken link deep scan',
             'All features included',
             'SLA Guarantee',
+            'Dedicated support',
             '1 year data retention',
         ],
         notIncluded: [],

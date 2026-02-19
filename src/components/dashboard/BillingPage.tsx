@@ -29,11 +29,8 @@ interface UserData {
     }
 }
 
-const planIcons = {
-    FREE: Zap,
+const planIcons: Record<string, typeof Zap> = {
     STARTER: Zap,
-    BETA: Zap,
-    SOLO: Zap,
     FREELANCER: Zap,
     AGENCY: Building2,
     PRO_AGENCY: Crown,
@@ -58,7 +55,7 @@ export default function BillingPage({ user }: { user: UserData | null }) {
     if (!user) return null
 
     const currentPlanId = user.planTier as PlanId
-    const currentPlan = PLAN_FEATURES[currentPlanId] || PLAN_FEATURES.FREE
+    const currentPlan = PLAN_FEATURES[currentPlanId as PlanId] || PLAN_FEATURES.STARTER
     const CurrentIcon = planIcons[currentPlanId] || Zap
     const memberSince = new Date(user.createdAt).toLocaleDateString('en-US', {
         month: 'long',
@@ -167,73 +164,67 @@ export default function BillingPage({ user }: { user: UserData | null }) {
                 </div>
 
                 <div className={styles.plansGrid}>
-                    {(Object.keys(PLAN_FEATURES) as PlanId[])
-                        .filter(id => id !== 'FREE')
-                        .map((planId) => {
-                            const plan = PLAN_FEATURES[planId]
-                            const price = PLAN_PRICING[planId][currency][billingPeriod]
-                            const Icon = planIcons[planId]
-                            const isCurrent = planId === currentPlanId
-                            const isPopular = 'popular' in plan && plan.popular
+                    {(Object.keys(PLAN_FEATURES) as PlanId[]).map((planId) => {
+                        const plan = PLAN_FEATURES[planId]
+                        const price = PLAN_PRICING[planId][currency][billingPeriod]
+                        const Icon = planIcons[planId]
+                        const isCurrent = planId === currentPlanId
+                        const isPopular = 'popular' in plan && plan.popular
 
-                            return (
-                                <div
-                                    key={planId}
-                                    className={`${styles.planCard} ${isCurrent ? styles.current : ''} ${isPopular ? styles.popular : ''}`}
-                                >
-                                    {isPopular && <div className={styles.popularBadge}>Most Popular</div>}
+                        return (
+                            <div
+                                key={planId}
+                                className={`${styles.planCard} ${isCurrent ? styles.current : ''} ${isPopular ? styles.popular : ''}`}
+                            >
+                                {isPopular && <div className={styles.popularBadge}>Most Popular</div>}
 
-                                    <div className={styles.planHeader}>
-                                        <div className={styles.planIconSmall}>
-                                            <Icon size={20} />
-                                        </div>
-                                        <h3 className={styles.planName}>{plan.name}</h3>
-                                        <p className={styles.planDescription}>{plan.description}</p>
+                                <div className={styles.planHeader}>
+                                    <div className={styles.planIconSmall}>
+                                        <Icon size={20} />
                                     </div>
-
-                                    <div className={styles.planPrice}>
-                                        {price === 0 ? (
-                                            <span className={styles.priceAmount}>Free</span>
-                                        ) : (
-                                            <>
-                                                <span className={styles.priceAmount}>
-                                                    {CURRENCIES[currency].symbol}{price.toLocaleString()}
-                                                </span>
-                                                <span className={styles.pricePeriod}>
-                                                    /{billingPeriod === 'yearly' ? 'year' : 'month'}
-                                                </span>
-                                            </>
-                                        )}
-                                    </div>
-
-                                    <ul className={styles.featuresList}>
-                                        {plan.features.map((feature: string, i: number) => (
-                                            <li key={i} className={styles.featureItem}>
-                                                <Check size={16} className={styles.checkIcon} />
-                                                {feature}
-                                            </li>
-                                        ))}
-                                    </ul>
-
-                                    <button
-                                        onClick={() => handleUpgrade(planId)}
-                                        disabled={isCurrent || isUpgrading}
-                                        className={`${styles.planBtn} ${isCurrent ? styles.currentBtn : ''}`}
-                                    >
-                                        {isUpgrading ? (
-                                            <>
-                                                <Loader2 size={16} className={styles.spinner} />
-                                                Processing...
-                                            </>
-                                        ) : isCurrent ? (
-                                            'Current Plan'
-                                        ) : (
-                                            'Switch Plan'
-                                        )}
-                                    </button>
+                                    <h3 className={styles.planName}>{plan.name}</h3>
+                                    <p className={styles.planDescription}>{plan.description}</p>
                                 </div>
-                            )
-                        })}
+
+                                <div className={styles.planPrice}>
+                                    <>
+                                        <span className={styles.priceAmount}>
+                                            {CURRENCIES[currency].symbol}{price.toLocaleString()}
+                                        </span>
+                                        <span className={styles.pricePeriod}>
+                                            /{billingPeriod === 'yearly' ? 'year' : 'month'}
+                                        </span>
+                                    </>
+                                </div>
+
+                                <ul className={styles.featuresList}>
+                                    {plan.features.map((feature: string, i: number) => (
+                                        <li key={i} className={styles.featureItem}>
+                                            <Check size={16} className={styles.checkIcon} />
+                                            {feature}
+                                        </li>
+                                    ))}
+                                </ul>
+
+                                <button
+                                    onClick={() => handleUpgrade(planId)}
+                                    disabled={isCurrent || isUpgrading}
+                                    className={`${styles.planBtn} ${isCurrent ? styles.currentBtn : ''}`}
+                                >
+                                    {isUpgrading ? (
+                                        <>
+                                            <Loader2 size={16} className={styles.spinner} />
+                                            Processing...
+                                        </>
+                                    ) : isCurrent ? (
+                                        'Current Plan'
+                                    ) : (
+                                        'Switch Plan'
+                                    )}
+                                </button>
+                            </div>
+                        )
+                    })}
                 </div>
             </div>
 

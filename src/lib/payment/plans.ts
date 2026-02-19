@@ -17,79 +17,82 @@ export interface PlanFeatures {
 }
 
 export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
+    // ── Legacy plans (kept for backward-compat, not shown publicly) ──
     FREE: {
         maxWebsites: 1,
-        checkInterval: 5, // 5 minutes - safe for infrastructure
-        maxPagesPerCrawl: 0, // no broken link scanning
+        checkInterval: 5,
+        maxPagesPerCrawl: 0,
         crawlFrequency: 'weekly',
-        dataRetention: 1, // 24 hours
-        emailLimit: 0, // no email alerts
-        alertTypes: [], // dashboard only
+        dataRetention: 1,
+        emailLimit: 0,
+        alertTypes: [],
         features: ['dashboard_only'],
         price: 0,
     },
-    STARTER: {
-        maxWebsites: 5,
-        checkInterval: 2, // 2 minutes
-        maxPagesPerCrawl: 30,
-        crawlFrequency: 'weekly',
-        dataRetention: 14, // days
-        emailLimit: 2,
-        alertTypes: ['digest', 'downtime'],
-        features: ['email_alerts', 'broken_links'],
-        price: 499,
-    },
     BETA: {
         maxWebsites: 5,
-        checkInterval: 5, // 5 minutes - safe beta tier (was 3)
+        checkInterval: 5,
         maxPagesPerCrawl: 50,
         crawlFrequency: 'weekly',
-        dataRetention: 30, // days
-        emailLimit: 1, // digest only to save quota
-        alertTypes: ['digest'], // daily summary email  
+        dataRetention: 30,
+        emailLimit: 1,
+        alertTypes: ['digest'],
         features: ['email_alerts', 'broken_links', 'pdf_reports'],
         price: 0,
-        duration: 30, // 30-day trial
+        duration: 30,
     },
     SOLO: {
         maxWebsites: 3,
-        checkInterval: 3, // 3 minutes
+        checkInterval: 5,
         maxPagesPerCrawl: 25,
         crawlFrequency: 'weekly',
-        dataRetention: 7, // days
-        emailLimit: 1, // digest only
+        dataRetention: 7,
+        emailLimit: 1,
         alertTypes: ['digest'],
+        features: ['email_alerts', 'broken_links'],
+        price: 399,
+    },
+
+    // ── Active plans (shown on pricing page) ──
+    STARTER: {
+        maxWebsites: 3,
+        checkInterval: 5, // Every 5 min
+        maxPagesPerCrawl: 25,
+        crawlFrequency: 'weekly',
+        dataRetention: 14,
+        emailLimit: 2,
+        alertTypes: ['downtime', 'digest'],
         features: ['email_alerts', 'broken_links'],
         price: 399,
     },
     FREELANCER: {
         maxWebsites: 10,
-        checkInterval: 1, // 1 minute - first tier with real-time alerts
+        checkInterval: 1, // Every 1 min
         maxPagesPerCrawl: 50,
         crawlFrequency: 'weekly',
-        dataRetention: 30, // days
+        dataRetention: 30,
         emailLimit: 4,
-        alertTypes: ['downtime', 'recovery', 'slow_response'],
+        alertTypes: ['downtime', 'recovery', 'slow_response', 'broken_links'],
         features: ['email_alerts', 'broken_links', 'pdf_reports', 'scan_all'],
         price: 799,
     },
     AGENCY: {
         maxWebsites: 30,
-        checkInterval: 1, // 1 minute
+        checkInterval: 1, // Every 1 min
         maxPagesPerCrawl: 100,
         crawlFrequency: 'weekly',
-        dataRetention: 90, // days
+        dataRetention: 90,
         emailLimit: 6,
-        alertTypes: ['downtime', 'recovery', 'slow_response', 'broken_links'],
-        features: ['email_alerts', 'broken_links', 'pdf_reports', 'scan_all', 'white_label', 'priority_support'],
+        alertTypes: ['downtime', 'recovery', 'slow_response', 'broken_links', 'digest'],
+        features: ['email_alerts', 'broken_links', 'pdf_reports', 'scan_all', 'white_label'],
         price: 1999,
     },
     PRO_AGENCY: {
         maxWebsites: 75,
-        checkInterval: 0.5, // 30 seconds
+        checkInterval: 0.5, // Every 30 sec
         maxPagesPerCrawl: 150,
         crawlFrequency: 'biweekly',
-        dataRetention: 180, // days
+        dataRetention: 180,
         emailLimit: 8,
         alertTypes: ['downtime', 'recovery', 'slow_response', 'broken_links', 'digest'],
         features: ['email_alerts', 'broken_links', 'pdf_reports', 'scan_all', 'white_label', 'priority_support'],
@@ -97,10 +100,10 @@ export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
     },
     ENTERPRISE: {
         maxWebsites: 150,
-        checkInterval: 0.5, // 30 seconds - only for Enterprise (₹6,999)
-        maxPagesPerCrawl: 200,
+        checkInterval: 0.5, // Every 30 sec
+        maxPagesPerCrawl: 250,
         crawlFrequency: 'monthly',
-        dataRetention: 365, // 1 year
+        dataRetention: 365,
         emailLimit: 10,
         alertTypes: ['downtime', 'recovery', 'slow_response', 'broken_links', 'digest'],
         features: ['email_alerts', 'broken_links', 'pdf_reports', 'scan_all', 'white_label', 'priority_support', 'sla'],
