@@ -18,6 +18,7 @@ import {
 
 // Plan display configuration (features are from centralized pricing.ts)
 const planDisplayConfig: Record<PlanId, { cta: string; popular: boolean }> = {
+    FREE: { cta: 'Sign Up Free', popular: false },
     STARTER: { cta: 'Get Started', popular: false },
     FREELANCER: { cta: 'Start Trial', popular: true },
     AGENCY: { cta: 'Start Trial', popular: false },
@@ -26,7 +27,7 @@ const planDisplayConfig: Record<PlanId, { cta: string; popular: boolean }> = {
 }
 
 // Active plans shown on the landing page
-const displayedPlans: PlanId[] = ['STARTER', 'FREELANCER', 'AGENCY', 'PRO_AGENCY', 'ENTERPRISE']
+const displayedPlans: PlanId[] = ['FREE', 'STARTER', 'FREELANCER', 'AGENCY', 'PRO_AGENCY', 'ENTERPRISE']
 
 export default function Pricing() {
     const [isYearly, setIsYearly] = useState(false)
@@ -111,13 +112,17 @@ export default function Pricing() {
                                 </div>
 
                                 <div className={styles.priceWrapper}>
-                                    <>
-                                        <span className={styles.priceCurrency}>{CURRENCIES[displayCurrency].symbol}</span>
-                                        <span className={styles.priceAmount}>
-                                            {monthlyEquivalent.toLocaleString()}
-                                        </span>
-                                        <span className={styles.pricePeriod}>/month</span>
-                                    </>
+                                    {monthlyEquivalent === 0 ? (
+                                        <span className={styles.priceAmount}>Free</span>
+                                    ) : (
+                                        <>
+                                            <span className={styles.priceCurrency}>{CURRENCIES[displayCurrency].symbol}</span>
+                                            <span className={styles.priceAmount}>
+                                                {monthlyEquivalent.toLocaleString()}
+                                            </span>
+                                            <span className={styles.pricePeriod}>/month</span>
+                                        </>
+                                    )}
                                 </div>
 
                                 {isYearly && yearlyPrice > 0 && (

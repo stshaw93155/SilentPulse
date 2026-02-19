@@ -8,8 +8,14 @@ export const CURRENCIES = {
 
 export type CurrencyCode = keyof typeof CURRENCIES
 
-// Only active plans — legacy plans (FREE/BETA/SOLO) are not shown
+// Active plans shown on pricing page
 export const PLAN_PRICING = {
+    FREE: {
+        INR: { monthly: 0, yearly: 0 },
+        USD: { monthly: 0, yearly: 0 },
+        EUR: { monthly: 0, yearly: 0 },
+        GBP: { monthly: 0, yearly: 0 },
+    },
     STARTER: {
         INR: { monthly: 399, yearly: 3990 },
         USD: { monthly: 5, yearly: 50 },
@@ -135,6 +141,16 @@ export function detectCountryFromTimezone(): string {
 
 // Plan features for display on pricing page
 export const PLAN_FEATURES = {
+    FREE: {
+        name: 'Free',
+        description: 'Get started for free',
+        features: [
+            '1 website',
+            'Uptime checks every 5 min',
+            'Dashboard monitoring',
+        ],
+        notIncluded: ['Broken link scans', 'Email alerts', 'PDF Reports'],
+    },
     STARTER: {
         name: 'Starter',
         description: 'For personal projects',

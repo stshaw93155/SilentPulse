@@ -17,6 +17,7 @@ import {
 } from '@/lib/payment/pricing'
 
 const planIcons = {
+    FREE: Zap,
     STARTER: Zap,
     FREELANCER: Zap,
     AGENCY: Building2,
@@ -112,20 +113,24 @@ export default function PricingSection() {
                                 </div>
 
                                 <div className={styles.planPrice}>
-                                    <>
-                                        <span className={styles.currency}>{CURRENCIES[currency].symbol}</span>
-                                        <span className={styles.priceAmount}>{price.toLocaleString()}</span>
-                                        <span className={styles.pricePeriod}>
-                                            /{billingPeriod === 'yearly' ? 'year' : 'month'}
-                                        </span>
-                                    </>
+                                    {price === 0 ? (
+                                        <span className={styles.priceAmount}>Free</span>
+                                    ) : (
+                                        <>
+                                            <span className={styles.currency}>{CURRENCIES[currency].symbol}</span>
+                                            <span className={styles.priceAmount}>{price.toLocaleString()}</span>
+                                            <span className={styles.pricePeriod}>
+                                                /{billingPeriod === 'yearly' ? 'year' : 'month'}
+                                            </span>
+                                        </>
+                                    )}
                                 </div>
 
                                 <button
                                     className={`${styles.planBtn} ${isPopular ? styles.primaryBtn : ''}`}
                                     onClick={() => handleSelectPlan(planId)}
                                 >
-                                    Subscribe Now
+                                    {price === 0 ? 'Sign Up Free' : 'Subscribe Now'}
                                 </button>
 
                                 <ul className={styles.featuresList}>
