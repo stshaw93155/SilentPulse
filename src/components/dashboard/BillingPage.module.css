@@ -7,9 +7,6 @@
     display: flex;
     flex-direction: column;
     gap: 32px;
-    max-width: 1200px;
-    margin: 0 auto;
-    width: 100%;
 }
 
 /* ── Header ───────────────────────────────── */
@@ -230,8 +227,8 @@
 /* ── Plans Grid ───────────────────────────── */
 .plansGrid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
 }
 
 /* ── Plan Card ────────────────────────────── */
