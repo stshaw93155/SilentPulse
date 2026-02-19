@@ -11,7 +11,17 @@ import { isEmailCampaignsEnabled } from '@/lib/feature-flags'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+export async function GET(req: Request) {
+    // Verify cron secret
+    const authHeader = req.headers.get('authorization')
+    const cronSecret = process.env.CRON_SECRET
+    if (!cronSecret) {
+        return NextResponse.json({ error: 'CRON_SECRET not configured' }, { status: 500 })
+    }
+    if (authHeader !== `Bearer ${cronSecret}`) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     // 🔥 KILL SWITCH: Check if email campaigns are enabled
     if (!isEmailCampaignsEnabled()) {
         console.log('⚠️ Email campaigns disabled via kill switch')

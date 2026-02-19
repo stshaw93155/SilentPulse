@@ -89,7 +89,7 @@ export async function runQuickLinkChecks(): Promise<MonitorResult[]> {
                 const batch = cachedLinks.slice(i, i + BATCH_SIZE)
 
                 const checkResults = await Promise.allSettled(
-                    batch.map(async (cached) => {
+                    batch.map(async (cached: { id: string; url: string; linkText: string | null; linkType: string; sourceUrl: string; isWorking: boolean }) => {
                         const linkInfo: LinkInfo = {
                             url: cached.url,
                             text: cached.linkText || '',
@@ -368,7 +368,6 @@ export async function runDeepScan(websiteId: string): Promise<MonitorResult> {
         await prisma.website.update({
             where: { id: website.id },
             data: {
-                lastDeepScanAt: new Date(),
                 lastScanAt: new Date(),
                 lastScanTotal: totalLinksChecked,
                 lastScanWorking: totalLinksChecked - brokenCount,
@@ -389,7 +388,7 @@ export async function runDeepScan(websiteId: string): Promise<MonitorResult> {
                 websiteUrl: website.url,
                 websiteId: website.id,
                 details: {
-                    brokenLinks: brokenCached.map(bl => ({
+                    brokenLinks: brokenCached.map((bl: { url: string; errorType: string | null }) => ({
                         url: bl.url,
                         errorType: bl.errorType || 'unknown',
                     })),
@@ -439,8 +438,8 @@ export async function runScheduledDeepScans(): Promise<MonitorResult[]> {
         where: {
             isActive: true,
             OR: [
-                { lastDeepScanAt: null },
-                { lastDeepScanAt: { lt: cutoff } },
+                { lastScanAt: null },
+                { lastScanAt: { lt: cutoff } },
             ],
         },
         include: {

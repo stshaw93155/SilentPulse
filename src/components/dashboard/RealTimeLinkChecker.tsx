@@ -51,7 +51,6 @@ export function RealTimeLinkChecker({ websiteId, websiteUrl, userId }: Props) {
         // Scan started
         socket.on('scan-started', (data) => {
             if (data.websiteId === websiteId) {
-                console.log('🚀 Scan started')
                 setIsScanning(true)
                 setScanComplete(false)
                 setError(null)
@@ -104,7 +103,6 @@ export function RealTimeLinkChecker({ websiteId, websiteUrl, userId }: Props) {
         // Scan complete
         socket.on('scan-complete', (data) => {
             if (data.websiteId === websiteId) {
-                console.log('✅ Scan complete')
                 setIsScanning(false)
                 setScanComplete(true)
             }
@@ -137,7 +135,6 @@ export function RealTimeLinkChecker({ websiteId, websiteUrl, userId }: Props) {
             return
         }
 
-        console.log('🔍 Starting link check...')
         socket.emit('start-link-check', { websiteId, userId })
     }
 

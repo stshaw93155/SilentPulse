@@ -20,8 +20,6 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         const socketUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
 
-        console.log('🔌 Connecting to WebSocket:', socketUrl)
-
         const socketInstance = io(socketUrl, {
             autoConnect: true,
             reconnection: true,
@@ -30,12 +28,10 @@ export function SocketProvider({ children }: { children: ReactNode }) {
         })
 
         socketInstance.on('connect', () => {
-            console.log('✅ WebSocket connected:', socketInstance.id)
             setIsConnected(true)
         })
 
         socketInstance.on('disconnect', (reason) => {
-            console.log('❌ WebSocket disconnected:', reason)
             setIsConnected(false)
         })
 
@@ -46,7 +42,6 @@ export function SocketProvider({ children }: { children: ReactNode }) {
         setSocket(socketInstance)
 
         return () => {
-            console.log('🔌 Disconnecting WebSocket')
             socketInstance.disconnect()
         }
     }, [])
