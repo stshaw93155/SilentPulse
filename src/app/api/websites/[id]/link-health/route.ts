@@ -7,6 +7,7 @@ import prisma from '@/lib/database'
  * Returns real-time link health data for the Link Health Analysis component.
  * When a CrawlJob is RUNNING, returns isScanning: true + scanStartedAt so the
  * client can animate a time-based progress bar.
+ * Also returns live cached link counts so the UI updates in real-time.
  */
 export async function GET(
     req: NextRequest,
@@ -43,28 +44,31 @@ export async function GET(
             select: { startedAt: true, pagesScanned: true },
         })
 
-        // Also get the most recent completed job for context
-        const lastCompletedJob = await prisma.crawlJob.findFirst({
-            where: { websiteId: id, status: 'COMPLETED' },
-            orderBy: { finishedAt: 'desc' },
-            select: { pagesScanned: true, linksFound: true, finishedAt: true },
-        })
-
         const isScanning = !!runningJob
 
+        // Get real-time cached link counts for live progress during scans
+        const cachedLinkCounts = await prisma.cachedLink.groupBy({
+            by: ['isWorking'],
+            where: { websiteId: id },
+            _count: true,
+        })
+
+        const cachedTotal = cachedLinkCounts.reduce((sum, g) => sum + g._count, 0)
+        const cachedWorking = cachedLinkCounts.find(g => g.isWorking)?._count || 0
+        const cachedBroken = cachedLinkCounts.find(g => !g.isWorking)?._count || 0
+
+        // Use cached link counts if available (more up-to-date), otherwise fall back to website fields
+        const total = cachedTotal > 0 ? cachedTotal : (website.lastScanTotal || 0)
+        const working = cachedTotal > 0 ? cachedWorking : (website.lastScanWorking || 0)
+        const broken = cachedTotal > 0 ? cachedBroken : (website.lastScanBroken || 0)
+
         return NextResponse.json({
-            total: website.lastScanTotal || 0,
-            working: website.lastScanWorking || 0,
-            broken: website.lastScanBroken || 0,
+            total,
+            working,
+            broken,
             lastUpdated: website.lastScanAt || new Date(),
             isScanning,
-            // When scanning: send start time so client can compute elapsed-based progress
             scanStartedAt: runningJob?.startedAt ?? null,
-            // Estimated duration hint (seconds) — used by client for progress animation
-            // We use the last completed job's duration as a baseline, default 120s
-            estimatedDurationSeconds: lastCompletedJob?.finishedAt && lastCompletedJob.pagesScanned
-                ? null  // client will use elapsed time vs a fixed cap
-                : null,
         })
 
     } catch (error) {

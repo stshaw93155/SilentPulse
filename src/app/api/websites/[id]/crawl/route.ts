@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/database'
 import { getSession } from '@/lib/auth'
-import { crawlForBrokenLinks } from '@/lib/monitoring'
+import { runDeepScan } from '@/lib/monitoring/monitor-engine'
 import { PLAN_LIMITS, CRAWL_FREQUENCY_HOURS } from '@/lib/payment/plans'
-import { dispatchAlerts } from '@/lib/alerts/dispatcher'
 
 // POST /api/websites/[id]/crawl - Manually trigger broken link crawl
 export async function POST(
@@ -79,19 +78,35 @@ export async function POST(
             }
         }
 
-        // Check if there's already a running crawl
+        // Check if there's already a running crawl — auto-expire stale ones (>10 min)
         const existingCrawl = await prisma.crawlJob.findFirst({
             where: { websiteId: website.id, status: 'RUNNING' },
         })
 
         if (existingCrawl) {
-            return NextResponse.json(
-                { error: 'A crawl is already in progress for this website' },
-                { status: 409 }
-            )
+            const runningForMs = Date.now() - new Date(existingCrawl.startedAt).getTime()
+            const TEN_MINUTES = 10 * 60 * 1000
+
+            if (runningForMs > TEN_MINUTES) {
+                // Stale job — mark it as failed and allow a new one
+                await prisma.crawlJob.update({
+                    where: { id: existingCrawl.id },
+                    data: {
+                        status: 'FAILED',
+                        finishedAt: new Date(),
+                        errorMessage: 'Timed out (exceeded 10 minutes)',
+                    },
+                })
+                console.log(`[CRAWL] Auto-expired stale CrawlJob ${existingCrawl.id}`)
+            } else {
+                return NextResponse.json(
+                    { error: 'A crawl is already in progress for this website' },
+                    { status: 409 }
+                )
+            }
         }
 
-        // Create crawl job
+        // Create crawl job to track progress
         const crawlJob = await prisma.crawlJob.create({
             data: {
                 websiteId: website.id,
@@ -100,66 +115,25 @@ export async function POST(
             },
         })
 
-        // Determine max pages based on plan (already retrieved above)
-        const maxPages = planLimits.maxPagesPerCrawl || 10
-
-        // Start crawl in background (don't await)
-        crawlForBrokenLinks(website.url, maxPages)
-            .then(async (brokenLinks) => {
+        // Fire deep scan in background (uses the new two-tier system)
+        runDeepScan(website.id)
+            .then(async (result) => {
                 try {
-                    // Mark old broken links as resolved
-                    await prisma.brokenLink.updateMany({
-                        where: { websiteId: website.id, isResolved: false },
-                        data: { isResolved: true },
-                    })
-
-                    // Save new broken links
-                    if (brokenLinks.length > 0) {
-                        await prisma.brokenLink.createMany({
-                            data: brokenLinks.map(link => ({
-                                websiteId: website.id,
-                                url: link.brokenUrl, // URL field required by schema
-                                sourceUrl: link.sourceUrl,
-                                brokenUrl: link.brokenUrl,
-                                linkText: link.linkText,
-                                errorType: link.errorType,
-                                statusCode: link.statusCode,
-                                linkType: link.linkType,
-                            })),
-                        })
-                    }
-
-                    // ✅ Dispatch alerts through AlertConfig system
-                    await dispatchAlerts(website.userId, {
-                        type: 'broken_links',
-                        websiteName: website.name,
-                        websiteUrl: website.url,
-                        websiteId: website.id,
-                        details: {
-                            brokenLinks: brokenLinks.map(link => ({
-                                url: link.brokenUrl,
-                                errorType: link.errorType,
-                            })),
-                            timestamp: new Date(),
-                        },
-                    }).catch((err: any) => console.error('Failed to dispatch broken links alerts:', err))
-
-                    console.log(`✅ Alerts dispatched for ${website.url}: ${brokenLinks.length} broken links found`)
-
-                    // Update crawl job as completed
+                    // Update crawl job as completed with stats
                     await prisma.crawlJob.update({
                         where: { id: crawlJob.id },
                         data: {
                             status: 'COMPLETED',
                             finishedAt: new Date(),
-                            pagesScanned: maxPages,
-                            linksFound: brokenLinks.length,
+                            pagesScanned: result.details?.pagesScanned || 0,
+                            linksFound: result.details?.totalLinks || 0,
+                            brokenLinksFound: result.details?.brokenCount || 0,
                         },
                     })
 
-                    console.log(`Crawl completed for ${website.url}: ${brokenLinks.length} broken links found`)
+                    console.log(`[CRAWL] ✅ Deep scan completed for ${website.name}: ${result.status}`)
                 } catch (error) {
-                    console.error('Error saving crawl results:', error)
+                    console.error('[CRAWL] Error updating crawl job:', error)
                     await prisma.crawlJob.update({
                         where: { id: crawlJob.id },
                         data: {
@@ -171,7 +145,7 @@ export async function POST(
                 }
             })
             .catch(async (error) => {
-                console.error('Crawl error:', error)
+                console.error('[CRAWL] Deep scan failed:', error)
                 await prisma.crawlJob.update({
                     where: { id: crawlJob.id },
                     data: {
@@ -184,7 +158,7 @@ export async function POST(
 
         return NextResponse.json({
             success: true,
-            message: 'Crawl started in background',
+            message: 'Deep scan started — discovering and checking all links',
             crawlJobId: crawlJob.id,
         })
     } catch (error) {
