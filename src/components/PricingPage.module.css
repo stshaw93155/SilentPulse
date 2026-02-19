@@ -1,7 +1,20 @@
+/* PricingPage — matches homepage design system */
+
 .pricing {
-    padding: 100px 0;
-    background: linear-gradient(180deg, #f9fafb 0%, #ffffff 100%);
+    padding: 100px 0 80px;
+    background: #ffffff;
     min-height: 100vh;
+    position: relative;
+}
+
+.pricing::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #e5e7eb, transparent);
 }
 
 .container {
@@ -13,47 +26,55 @@
 .header {
     text-align: center;
     margin-bottom: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
 }
 
 .badge {
-    display: inline-block;
-    padding: 6px 16px;
-    background: rgba(168,255,62,0.12);
-    color: #7de020;
-    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 14px;
+    background: #0f0f0f;
+    color: #a8ff3e;
+    font-size: 0.75rem;
     font-weight: 600;
     border-radius: 9999px;
-    margin-bottom: 16px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
 }
 
 .title {
-    font-size: 2.25rem;
+    font-size: clamp(1.875rem, 3.5vw, 2.75rem);
     font-weight: 800;
     color: #0f0f0f;
-    margin-bottom: 16px;
+    letter-spacing: -0.03em;
 }
 
 .subtitle {
-    font-size: 1.125rem;
+    font-size: 1rem;
     color: #6b7280;
     max-width: 600px;
-    margin: 0 auto 32px;
+    margin: 0 auto;
 }
 
+/* Toggle — same as homepage */
 .billingToggle {
     display: inline-flex;
-    background: #ffffff;
-    border-radius: 9999px;
+    gap: 4px;
     padding: 4px;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.05), inset 0 1px 2px rgba(0, 0, 0, 0.06);
+    background: #f3f4f6;
+    border-radius: 9999px;
+    margin-top: 8px;
 }
 
 .toggleBtn {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 12px 20px;
-    background: none;
+    gap: 6px;
+    padding: 8px 20px;
+    background: transparent;
     border: none;
     border-radius: 9999px;
     font-size: 0.875rem;
@@ -61,20 +82,22 @@
     color: #6b7280;
     cursor: pointer;
     transition: all 150ms ease;
+    font-family: inherit;
 }
 
 .toggleBtn.active {
-    background: linear-gradient(135deg, #A3FF3F, #7de020);
-    color: white;
-    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    background: white;
+    color: #0f0f0f;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
 }
 
 .saveBadge {
-    font-size: 0.75rem;
-    padding: 2px 8px;
-    background: #A3FF3F;
-    color: white;
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    background: #a8ff3e;
+    color: #0f0f0f;
     border-radius: 9999px;
+    font-weight: 700;
 }
 
 /* 5-card pricing grid */
@@ -86,60 +109,80 @@
     align-items: stretch;
 }
 
+/* Plan card — neutral light */
 .planCard {
     position: relative;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    border: 1.5px solid #e5e7eb;
     border-radius: 20px;
-    padding: 24px;
+    padding: 28px;
     transition: all 200ms ease;
     display: flex;
     flex-direction: column;
 }
 
 .planCard:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
     border-color: #d1d5db;
+    background: #ffffff;
 }
 
+/* Popular card — dark, premium */
 .planCard.popular {
-    border: 2px solid #A3FF3F;
-    background: linear-gradient(180deg, #ffffff 0%, rgba(79, 70, 229, 0.03) 100%);
-    transform: scale(1.02);
-    box-shadow: 0 25px 50px -12px rgba(79, 70, 229, 0.25);
+    background: #0f0f0f;
+    border-color: #0f0f0f;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.2);
     z-index: 2;
 }
 
 .planCard.popular:hover {
-    transform: scale(1.02) translateY(-6px);
-    box-shadow: 0 30px 60px -15px rgba(79, 70, 229, 0.3);
+    background: #1a1a1a;
+    border-color: #1a1a1a;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.3);
+    transform: translateY(-3px);
 }
 
-.planCard.popular::before {
-    content: '';
-    position: absolute;
-    inset: -2px;
-    background: linear-gradient(135deg, #A3FF3F, #7de020);
-    border-radius: calc(16px + 2px);
-    z-index: -1;
-    opacity: 0.2;
-    filter: blur(12px);
+/* Override text colors for popular card */
+.planCard.popular .planName,
+.planCard.popular .planDescription,
+.planCard.popular .currency,
+.planCard.popular .priceAmount,
+.planCard.popular .pricePeriod {
+    color: #ffffff !important;
 }
 
+.planCard.popular .planPrice {
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.planCard.popular .featureItem {
+    color: #9ca3af;
+}
+
+.planCard.popular .checkIcon {
+    color: #a8ff3e;
+}
+
+.planCard.popular .planIcon {
+    background: rgba(168, 255, 62, 0.15);
+    color: #a8ff3e;
+}
+
+/* Popular badge — neon green pill */
 .popularBadge {
     position: absolute;
-    top: 0;
+    top: -12px;
     left: 50%;
-    transform: translate(-50%, -50%);
-    padding: 6px 16px;
-    background: linear-gradient(135deg, #A3FF3F, #7de020);
-    color: white;
-    font-size: 0.75rem;
-    font-weight: 700;
+    transform: translateX(-50%);
+    background: #a8ff3e;
+    color: #0f0f0f;
+    padding: 4px 14px;
     border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 700;
     white-space: nowrap;
-    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+    letter-spacing: 0.02em;
 }
 
 .planHeader {
@@ -151,27 +194,28 @@
     width: 48px;
     height: 48px;
     margin: 0 auto 12px;
-    background: rgba(168,255,62,0.12);
-    color: #7de020;
-    border-radius: 20px;
+    background: rgba(168, 255, 62, 0.08);
+    color: #22c55e;
+    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .planName {
-    font-size: 1.125rem;
+    font-size: 1.1rem;
     font-weight: 700;
     color: #0f0f0f;
     margin-bottom: 4px;
 }
 
 .planDescription {
-    font-size: 0.75rem;
-    color: #9ca3af;
+    font-size: 0.8rem;
+    color: #6b7280;
     line-height: 1.4;
 }
 
+/* Price area */
 .planPrice {
     text-align: center;
     padding: 16px 0;
@@ -185,17 +229,17 @@
 }
 
 .currency {
-    font-size: 1.125rem;
-    font-weight: 600;
+    font-size: 1.25rem;
+    font-weight: 700;
     color: #0f0f0f;
     vertical-align: top;
 }
 
 .priceAmount {
-    font-size: 1.875rem;
+    font-size: 2rem;
     font-weight: 800;
     color: #0f0f0f;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
 }
 
 .pricePeriod {
@@ -203,50 +247,63 @@
     color: #9ca3af;
 }
 
+/* CTA buttons — pill style */
 .planBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     width: 100%;
     padding: 12px 16px;
     background: #f3f4f6;
-    color: #0f0f0f;
-    border: 1px solid #e5e7eb;
-    border-radius: 20px;
+    color: #374151;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 9999px;
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 150ms ease;
+    transition: all 200ms ease;
     margin-bottom: 16px;
+    font-family: inherit;
 }
 
 .planBtn:hover {
-    background: #f9fafb;
+    background: #e5e7eb;
+    color: #0f0f0f;
     border-color: #d1d5db;
 }
 
+/* Popular CTA — neon green */
 .planBtn.primaryBtn {
-    background: linear-gradient(135deg, #A3FF3F, #7de020);
-    color: white;
-    border: none;
-    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    background: #a8ff3e;
+    color: #0f0f0f;
+    border-color: #a8ff3e;
 }
 
 .planBtn.primaryBtn:hover {
-    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+    background: #8de82a;
+    border-color: #8de82a;
+    box-shadow: 0 4px 20px rgba(168, 255, 62, 0.4);
+    color: #0f0f0f;
 }
 
+/* Features */
 .featuresList {
     list-style: none;
     padding: 0;
     margin: 0;
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .featureItem {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
-    font-size: 0.75rem;
-    color: #6b7280;
-    padding: 8px 0;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: #374151;
     line-height: 1.4;
 }
 
@@ -257,7 +314,7 @@
 
 .checkIcon {
     flex-shrink: 0;
-    color: #A3FF3F;
+    color: #22c55e;
     margin-top: 1px;
     width: 14px;
     height: 14px;
@@ -275,6 +332,8 @@
 .faqSection {
     max-width: 900px;
     margin: 0 auto;
+    padding-top: 32px;
+    border-top: 1px solid #e5e7eb;
 }
 
 .faqTitle {
@@ -292,15 +351,17 @@
 }
 
 .faqItem {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    border: 1.5px solid #e5e7eb;
     border-radius: 20px;
     padding: 24px;
-    transition: all 150ms ease;
+    transition: all 200ms ease;
 }
 
 .faqItem:hover {
-    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    background: #ffffff;
+    border-color: #d1d5db;
 }
 
 .faqItem h4 {
@@ -316,7 +377,7 @@
     line-height: 1.6;
 }
 
-/* Payment Modal */
+/* ── Payment Modal ── */
 .modalOverlay {
     position: fixed;
     top: 0;
@@ -341,6 +402,7 @@
     position: relative;
     max-height: 90vh;
     overflow-y: auto;
+    border: 1px solid #e5e7eb;
 }
 
 .closeBtn {
@@ -353,10 +415,11 @@
     cursor: pointer;
     padding: 8px;
     border-radius: 8px;
+    transition: all 150ms ease;
 }
 
 .closeBtn:hover {
-    background: #f9fafb;
+    background: #f3f4f6;
     color: #0f0f0f;
 }
 
@@ -375,7 +438,7 @@
 .modalPrice {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #A3FF3F;
+    color: #0f0f0f;
 }
 
 .modalPriceNote {
@@ -405,15 +468,17 @@
 .inputGroup input {
     padding: 12px 16px;
     background: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 20px;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 12px;
     font-size: 1rem;
     color: #0f0f0f;
+    transition: border-color 150ms ease;
 }
 
 .inputGroup input:focus {
     outline: none;
-    border-color: #A3FF3F;
+    border-color: #a8ff3e;
+    box-shadow: 0 0 0 3px rgba(168, 255, 62, 0.15);
 }
 
 .hint {
@@ -422,19 +487,26 @@
 }
 
 .submitBtn {
-    padding: 16px;
-    background: linear-gradient(135deg, #A3FF3F, #7de020);
-    color: white;
+    padding: 14px;
+    background: #0f0f0f;
+    color: #ffffff;
     border: none;
-    border-radius: 20px;
-    font-size: 1rem;
+    border-radius: 9999px;
+    font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 150ms ease;
+    font-family: inherit;
 }
 
 .submitBtn:hover {
-    opacity: 0.9;
+    background: #1a1a1a;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.submitBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .backBtn {
@@ -445,7 +517,8 @@
     font-size: 0.875rem;
     color: #6b7280;
     cursor: pointer;
-    margin-top: 16px;
+    margin-top: 8px;
+    transition: color 150ms ease;
 }
 
 .backBtn:hover {
@@ -480,13 +553,14 @@
 .qrCode {
     width: 200px;
     height: 200px;
-    border-radius: 20px;
+    border-radius: 16px;
     border: 2px solid #e5e7eb;
 }
 
 .upiDetails {
     background: #f9fafb;
-    border-radius: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
     padding: 16px;
     margin-bottom: 24px;
 }
@@ -514,17 +588,18 @@
 
 .copyBtn {
     padding: 4px 12px;
-    background: rgba(168,255,62,0.12);
-    color: #7de020;
+    background: #0f0f0f;
+    color: #a8ff3e;
     border: none;
     border-radius: 8px;
     font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
+    transition: all 150ms ease;
 }
 
 .copyBtn:hover {
-    background: rgba(168,255,62,0.25);
+    background: #1a1a1a;
 }
 
 .amountLabel {
@@ -544,8 +619,8 @@
 .successIcon {
     width: 80px;
     height: 80px;
-    background: rgba(163,255,63,0.15);
-    color: #5cb815;
+    background: rgba(163, 255, 63, 0.12);
+    color: #22c55e;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -569,19 +644,20 @@
 
 .successEmail {
     background: #f9fafb;
+    border: 1px solid #e5e7eb;
     padding: 12px;
-    border-radius: 20px;
+    border-radius: 12px;
     margin-bottom: 24px;
 }
 
-/* Responsive for 5 cards */
+/* ── Responsive ── */
 @media (max-width: 1400px) {
     .plansGrid {
         gap: 12px;
     }
 
     .planCard {
-        padding: 20px;
+        padding: 22px;
     }
 }
 
@@ -591,14 +667,6 @@
         max-width: 900px;
         margin-left: auto;
         margin-right: auto;
-    }
-
-    .planCard.popular {
-        transform: scale(1);
-    }
-
-    .planCard.popular:hover {
-        transform: translateY(-6px);
     }
 }
 
@@ -611,7 +679,7 @@
 
 @media (max-width: 640px) {
     .pricing {
-        padding: 60px 0;
+        padding: 70px 0 60px;
     }
 
     .title {
@@ -621,10 +689,6 @@
     .plansGrid {
         grid-template-columns: 1fr;
         max-width: 380px;
-    }
-
-    .planCard.popular {
-        transform: none;
     }
 
     .faqGrid {
