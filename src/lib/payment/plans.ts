@@ -8,6 +8,8 @@ export interface PlanFeatures {
     checkInterval: number // in minutes (fractional allowed: 0.5 = 30 seconds)
     maxPagesPerCrawl: number
     crawlFrequency: CrawlFrequency
+    manualScanLimit: number // max manual scans per window (-1 = unlimited)
+    manualScanWindowHours: number // time window in hours for manual scan limit
     dataRetention: number // in days
     emailLimit: number // max emails per day per user
     alertTypes: AlertType[] // which alert types are allowed
@@ -23,6 +25,8 @@ export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
         checkInterval: 5,
         maxPagesPerCrawl: 0,
         crawlFrequency: 'weekly',
+        manualScanLimit: 0,
+        manualScanWindowHours: 0,
         dataRetention: 1,
         emailLimit: 0,
         alertTypes: [],
@@ -34,6 +38,8 @@ export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
         checkInterval: 5,
         maxPagesPerCrawl: 50,
         crawlFrequency: 'weekly',
+        manualScanLimit: 1,
+        manualScanWindowHours: 720, // 30 days
         dataRetention: 30,
         emailLimit: 1,
         alertTypes: ['digest'],
@@ -46,6 +52,8 @@ export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
         checkInterval: 5,
         maxPagesPerCrawl: 25,
         crawlFrequency: 'weekly',
+        manualScanLimit: 1,
+        manualScanWindowHours: 720, // 30 days
         dataRetention: 7,
         emailLimit: 1,
         alertTypes: ['digest'],
@@ -59,6 +67,8 @@ export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
         checkInterval: 5, // Every 5 min
         maxPagesPerCrawl: 25,
         crawlFrequency: 'weekly',
+        manualScanLimit: 1,
+        manualScanWindowHours: 720, // 1 per month
         dataRetention: 14,
         emailLimit: 2,
         alertTypes: ['downtime', 'digest'],
@@ -70,6 +80,8 @@ export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
         checkInterval: 1, // Every 1 min
         maxPagesPerCrawl: 50,
         crawlFrequency: 'weekly',
+        manualScanLimit: 2,
+        manualScanWindowHours: 24, // 2 per day
         dataRetention: 30,
         emailLimit: 4,
         alertTypes: ['downtime', 'recovery', 'slow_response', 'broken_links'],
@@ -81,6 +93,8 @@ export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
         checkInterval: 1, // Every 1 min
         maxPagesPerCrawl: 100,
         crawlFrequency: 'weekly',
+        manualScanLimit: 2,
+        manualScanWindowHours: 1, // 2 per hour
         dataRetention: 90,
         emailLimit: 6,
         alertTypes: ['downtime', 'recovery', 'slow_response', 'broken_links', 'digest'],
@@ -92,6 +106,8 @@ export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
         checkInterval: 0.5, // Every 30 sec
         maxPagesPerCrawl: 150,
         crawlFrequency: 'biweekly',
+        manualScanLimit: -1, // Unlimited
+        manualScanWindowHours: 24,
         dataRetention: 180,
         emailLimit: 8,
         alertTypes: ['downtime', 'recovery', 'slow_response', 'broken_links', 'digest'],
@@ -103,6 +119,8 @@ export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
         checkInterval: 0.5, // Every 30 sec
         maxPagesPerCrawl: 250,
         crawlFrequency: 'monthly',
+        manualScanLimit: -1, // Unlimited
+        manualScanWindowHours: 24,
         dataRetention: 365,
         emailLimit: 10,
         alertTypes: ['downtime', 'recovery', 'slow_response', 'broken_links', 'digest'],

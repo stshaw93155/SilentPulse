@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/database'
 import { getSession } from '@/lib/auth'
 import { runDeepScan } from '@/lib/monitoring/monitor-engine'
-import { PLAN_LIMITS, CRAWL_FREQUENCY_HOURS } from '@/lib/payment/plans'
+import { PLAN_LIMITS } from '@/lib/payment/plans'
 
 // POST /api/websites/[id]/crawl - Manually trigger broken link crawl
 export async function POST(
@@ -42,36 +42,72 @@ export async function POST(
             )
         }
 
-        // Check frequency limit - get last successful crawl
-        const lastCrawl = await prisma.crawlJob.findFirst({
-            where: {
-                websiteId: website.id,
-                status: 'COMPLETED',
-            },
-            orderBy: { finishedAt: 'desc' },
-        })
+        // Check manual scan limit (-1 = unlimited, 0 = not allowed)
+        if (planLimits.manualScanLimit === 0) {
+            return NextResponse.json(
+                {
+                    error: 'Manual scans not available on your plan',
+                    upgrade: true,
+                    message: 'Upgrade your plan to use manual link scanning'
+                },
+                { status: 403 }
+            )
+        }
 
-        if (lastCrawl && lastCrawl.finishedAt) {
-            const crawlFrequencyHours = CRAWL_FREQUENCY_HOURS[planLimits.crawlFrequency]
-            const hoursSinceLastCrawl = (Date.now() - lastCrawl.finishedAt.getTime()) / (1000 * 60 * 60)
+        // Enforce scan rate limits (skip for unlimited plans)
+        if (planLimits.manualScanLimit > 0) {
+            const windowMs = planLimits.manualScanWindowHours * 60 * 60 * 1000
+            const windowStart = new Date(Date.now() - windowMs)
 
-            if (hoursSinceLastCrawl < crawlFrequencyHours) {
-                const hoursRemaining = Math.ceil(crawlFrequencyHours - hoursSinceLastCrawl)
-                const daysRemaining = Math.floor(hoursRemaining / 24)
+            // Count completed scans (by this user, across all their sites) within the window
+            const scansInWindow = await prisma.crawlJob.count({
+                where: {
+                    website: { userId: session.userId },
+                    status: 'COMPLETED',
+                    finishedAt: { gte: windowStart },
+                },
+            })
+
+            if (scansInWindow >= planLimits.manualScanLimit) {
+                // Find the oldest scan in the window to calc when the next slot opens
+                const oldestScanInWindow = await prisma.crawlJob.findFirst({
+                    where: {
+                        website: { userId: session.userId },
+                        status: 'COMPLETED',
+                        finishedAt: { gte: windowStart },
+                    },
+                    orderBy: { finishedAt: 'asc' },
+                })
 
                 let timeRemaining = ''
-                if (daysRemaining > 0) {
-                    timeRemaining = `${daysRemaining} day${daysRemaining > 1 ? 's' : ''}`
-                } else {
-                    timeRemaining = `${hoursRemaining} hour${hoursRemaining > 1 ? 's' : ''}`
+                if (oldestScanInWindow?.finishedAt) {
+                    const nextSlotAt = new Date(oldestScanInWindow.finishedAt.getTime() + windowMs)
+                    const msRemaining = nextSlotAt.getTime() - Date.now()
+                    const hoursRemaining = Math.ceil(msRemaining / (1000 * 60 * 60))
+                    const daysRemaining = Math.floor(hoursRemaining / 24)
+                    const minutesRemaining = Math.ceil(msRemaining / (1000 * 60))
+
+                    if (daysRemaining > 0) {
+                        timeRemaining = `${daysRemaining} day${daysRemaining > 1 ? 's' : ''}`
+                    } else if (hoursRemaining > 1) {
+                        timeRemaining = `${hoursRemaining} hour${hoursRemaining > 1 ? 's' : ''}`
+                    } else {
+                        timeRemaining = `${minutesRemaining} minute${minutesRemaining > 1 ? 's' : ''}`
+                    }
                 }
+
+                // Build a human-readable limit description
+                const windowLabel = planLimits.manualScanWindowHours >= 720 ? 'month'
+                    : planLimits.manualScanWindowHours >= 24 ? 'day'
+                        : 'hour'
 
                 return NextResponse.json(
                     {
-                        error: 'Scan frequency limit reached',
-                        message: `Your ${website.user.planTier} plan allows ${planLimits.crawlFrequency} scans. Next scan available in ${timeRemaining}.`,
-                        nextScanAvailable: new Date(lastCrawl.finishedAt.getTime() + crawlFrequencyHours * 60 * 60 * 1000),
-                        planFrequency: planLimits.crawlFrequency,
+                        error: 'Manual scan limit reached',
+                        message: `Your ${website.user.planTier} plan allows ${planLimits.manualScanLimit} scan${planLimits.manualScanLimit > 1 ? 's' : ''} per ${windowLabel}. Next scan available in ${timeRemaining}.`,
+                        scansUsed: scansInWindow,
+                        scanLimit: planLimits.manualScanLimit,
+                        upgrade: true,
                     },
                     { status: 429 }
                 )
