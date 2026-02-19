@@ -31,7 +31,7 @@ export async function checkUptime(url: string, timeout: number = 15000): Promise
             timeout,
             validateStatus: () => true,
             headers: {
-                'User-Agent': 'BrokFinder/1.0 (+https://brokfinder.com/bot)',
+                'User-Agent': 'SilentPulse/1.0 (+https://SilentPulse.com/bot)',
             },
             maxRedirects: 3, // Reduced from 5
         })
@@ -82,7 +82,7 @@ export async function discoverLinks(url: string, baseUrl: string): Promise<LinkI
         const response = await axios.get(url, {
             timeout: 8000, // Reduced from 10000
             headers: {
-                'User-Agent': 'BrokFinder/1.0 (+https://brokfinder.com/bot)',
+                'User-Agent': 'SilentPulse/1.0 (+https://SilentPulse.com/bot)',
             },
             maxContentLength: 5 * 1024 * 1024, // Max 5MB to prevent huge pages
         })
@@ -176,7 +176,7 @@ export async function checkLink(link: LinkInfo): Promise<LinkCheckResult> {
             timeout: 5000, // Reduced from 10000
             validateStatus: () => true,
             headers: {
-                'User-Agent': 'BrokFinder/1.0 (+https://brokfinder.com/bot)',
+                'User-Agent': 'SilentPulse/1.0 (+https://SilentPulse.com/bot)',
             },
             maxRedirects: 3, // Reduced from 5
         })

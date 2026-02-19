@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     }
 
     return {
-        title: `${post.title} | BrokFinder Blog`,
+        title: `${post.title} | SilentPulse Blog`,
         description: post.excerpt,
     }
 }
@@ -62,28 +62,14 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
                         </div>
                     </header>
 
-                    <div className={styles.content}>
-                        <h2>How to Monitor Your Website Uptime Effectively</h2>
-                        <p>Your website is your digital storefront. Learn how to keep it running smoothly with effective monitoring practices.</p>
-
-                        <h2>Why Monitoring Matters</h2>
-                        <p>Website downtime means lost revenue, damaged reputation, and frustrated customers. A proper monitoring system alerts you before problems become critical.</p>
-
-                        <h2>Best Practices</h2>
-                        <ul>
-                            <li><strong>Monitor frequently:</strong> Check every 1-5 minutes</li>
-                            <li><strong>Multiple locations:</strong> Test from 3-5 geographic regions</li>
-                            <li><strong>Set smart alerts:</strong> Configure escalation policies</li>
-                            <li><strong>Track metrics:</strong> Response time, uptime %, error rates</li>
-                        </ul>
-
-                        <h2>Get Started</h2>
-                        <p>Ready to monitor your website? <Link href="/signup">Start your free trial</Link> and get peace of mind that your site is always online.</p>
-                    </div>
+                    <div
+                        className={styles.content}
+                        dangerouslySetInnerHTML={{ __html: post!.content }}
+                    />
 
                     <div className={styles.cta}>
                         <h3>Start Monitoring Your Website Today</h3>
-                        <p>Get instant alerts when your website goes down. Try BrokFinder free for 14 days.</p>
+                        <p>Get instant alerts when your website goes down. Try SilentPulse free for 14 days.</p>
                         <Link href="/signup" className={styles.ctaButton}>
                             Start Free Trial
                         </Link>

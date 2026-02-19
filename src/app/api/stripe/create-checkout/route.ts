@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
-import { stripe, getPriceId } from '@/lib/stripe'
+import { stripe, getPriceId } from '@/lib/payment/stripe'
 
 export async function POST(req: NextRequest) {
     try {

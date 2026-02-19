@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
+import prisma from '@/lib/database'
 import { getSession } from '@/lib/auth'
-import { PLAN_LIMITS } from '@/lib/plans'
-import { checkUptime } from '@/lib/monitoring'
-import { sendMarketingEmail } from '@/lib/marketing'
+import { PLAN_LIMITS } from '@/lib/payment/plans'
 
 // GET /api/websites - List user's websites
 export async function GET() {
@@ -95,29 +93,13 @@ export async function POST(req: NextRequest) {
         if (user.websites.length === 0) {
             // Import and trigger async - don't await to avoid blocking response
             import('@/lib/email-marketing').then(({ sendFirstWebsiteEmail }) => {
-                sendFirstWebsiteEmail(user.email, user.name, name).catch(err => {
+                sendFirstWebsiteEmail(user.email, user.name, name).catch((err: Error) => {
                     console.error('Failed to send first website email:', err)
                 })
             })
         }
 
-        // Trigger immediate uptime check (don't await - run in background)
-        checkUptime(url).then(async (result) => {
-            try {
-                await prisma.uptimeCheck.create({
-                    data: {
-                        websiteId: website.id,
-                        isUp: result.isUp,
-                        statusCode: result.statusCode,
-                        responseTime: result.responseTime,
-                        errorMessage: result.errorMessage,
-                    },
-                })
-                console.log(`Initial uptime check for ${url}: ${result.isUp ? 'UP' : 'DOWN'}`)
-            } catch (error) {
-                console.error('Error saving initial uptime check:', error)
-            }
-        })
+        // Website will be monitored by cron jobs automatically
 
         return NextResponse.json({ website }, { status: 201 })
     } catch (error) {

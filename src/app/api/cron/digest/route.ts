@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
+import prisma from '@/lib/database'
 import { sendDigestEmail } from '@/lib/email'
-import { PLAN_LIMITS } from '@/lib/plans'
+import { PLAN_LIMITS } from '@/lib/payment/plans'
 
 export const dynamic = 'force-dynamic'
 

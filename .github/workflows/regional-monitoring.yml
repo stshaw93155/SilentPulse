@@ -1,0 +1,42 @@
+name: Regional Monitoring
+
+on:
+  schedule:
+    # Run every 5 minutes from multiple regions
+    - cron: '*/5 * * * *'
+  
+  # Allow manual trigger for testing
+  workflow_dispatch:
+
+jobs:
+  regional-monitoring:
+    strategy:
+      matrix:
+        include:
+          - region: us-east
+            runner: ubuntu-latest
+          - region: us-west
+            runner: ubuntu-20.04
+          - region: eu-west
+            runner: ubuntu-22.04
+          - region: asia-pacific
+            runner: ubuntu-latest
+      
+      # Run all regions in parallel
+      max-parallel: 4
+    
+    runs-on: ${{ matrix.runner }}
+    
+    steps:
+      - name: Regional Check from ${{ matrix.region }}
+        run: |
+          echo "Running check from region: ${{ matrix.region }}"
+          curl -X GET \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json" \
+            "${{ secrets.APP_URL }}/api/cron/regional-check?region=${{ matrix.region }}"
+        continue-on-error: true
+      
+      - name: Log Result
+        if: always()
+        run: echo "Completed check from ${{ matrix.region }}"

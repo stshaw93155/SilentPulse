@@ -30,7 +30,7 @@
 
 .kpiIconBlue {
     background: var(--primary-100);
-    color: var(--primary-600);
+    color: #8de82a;
     padding: var(--space-2);
     border-radius: var(--radius-lg);
 }

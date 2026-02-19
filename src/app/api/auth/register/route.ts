@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PlanTier } from '@prisma/client'
-import prisma from '@/lib/prisma'
+import prisma from '@/lib/database'
 import { hashPassword, generateToken, setAuthCookie } from '@/lib/auth'
 import { sendOtpEmail, generateOtp, sendVerificationLinkEmail, generateVerificationToken } from '@/lib/email'
 

@@ -3,8 +3,8 @@ import { ArrowLeft, Mail, MessageSquare, Book, ExternalLink } from 'lucide-react
 import styles from './support.module.css'
 
 export const metadata = {
-    title: 'Support | BrokFinder',
-    description: 'Get help with BrokFinder - Contact support, view documentation, and find answers',
+    title: 'Support | SilentPulse',
+    description: 'Get help with SilentPulse - Contact support, view documentation, and find answers',
 }
 
 export default function SupportPage() {
@@ -21,7 +21,7 @@ export default function SupportPage() {
                 <header className={styles.header}>
                     <h1>Support & <span>Help Center</span></h1>
                     <p className={styles.subtitle}>
-                        Get assistance with BrokFinder. We're here to help!
+                        Get assistance with SilentPulse. We're here to help!
                     </p>
                 </header>
 
@@ -47,7 +47,7 @@ export default function SupportPage() {
                         </div>
                         <h2>Documentation</h2>
                         <p>
-                            Browse our comprehensive guides and tutorials to get the most out of BrokFinder.
+                            Browse our comprehensive guides and tutorials to get the most out of SilentPulse.
                         </p>
                         <Link href="/docs" className={styles.button}>
                             <Book size={16} />
@@ -63,7 +63,7 @@ export default function SupportPage() {
                         <p>
                             Join our community to discuss features, share tips, and connect with other users.
                         </p>
-                        <a href="https://github.com/brokfinder/discussions" target="_blank" rel="noopener noreferrer" className={styles.button}>
+                        <a href="https://github.com/SilentPulse/discussions" target="_blank" rel="noopener noreferrer" className={styles.button}>
                             <ExternalLink size={16} />
                             Join Community
                         </a>
@@ -74,7 +74,7 @@ export default function SupportPage() {
                     <h2>Frequently Asked Questions</h2>
 
                     <div className={styles.faqItem}>
-                        <h3>How often does BrokFinder check my websites?</h3>
+                        <h3>How often does SilentPulse check my websites?</h3>
                         <p>
                             Check frequency depends on your plan:
                         </p>
@@ -142,7 +142,7 @@ export default function SupportPage() {
                             <li>Check your spam/junk folder</li>
                             <li>Verify your email address in Settings</li>
                             <li>Ensure notifications are enabled for your website</li>
-                            <li>Add alerts@brokfinder.com to your contacts</li>
+                            <li>Add alerts@SilentPulse.com to your contacts</li>
                         </ul>
                         <p>
                             Still not working? <a href="mailto:sumitshaw.design@gmail.com">Contact us</a> and we'll investigate.

@@ -3,8 +3,8 @@ import { ArrowLeft, Zap, Calendar, CheckCircle, Sparkles } from 'lucide-react'
 import styles from './changelog.module.css'
 
 export const metadata = {
-    title: 'Changelog | BrokFinder',
-    description: 'Latest updates and improvements to BrokFinder',
+    title: 'Changelog | SilentPulse',
+    description: 'Latest updates and improvements to SilentPulse',
 }
 
 export default function ChangelogPage() {
@@ -147,7 +147,7 @@ export default function ChangelogPage() {
                     <Zap size={32} />
                     <h2>Stay Updated</h2>
                     <p>
-                        We're constantly improving BrokFinder. Check back regularly for the latest updates!
+                        We're constantly improving SilentPulse. Check back regularly for the latest updates!
                     </p>
                     <Link href="/" className={styles.primaryButton}>
                         Get Started Free

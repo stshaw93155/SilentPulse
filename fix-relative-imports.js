@@ -1,0 +1,39 @@
+const fs = require('fs');
+const path = require('path');
+
+const replacements = [
+    { from: "from '@/lib/prisma'", to: "from '@/lib/database'" },
+    { from: "from '../prisma'", to: "from '../database'" },
+    { from: "from './prisma'", to: "from './database'" },
+];
+
+function walkDir(dir) {
+    const files = fs.readdirSync(dir);
+    files.forEach(file => {
+        const filePath = path.join(dir, file);
+        const stat = fs.statSync(filePath);
+
+        if (stat.isDirectory() && file !== 'node_modules' && file !== '.next') {
+            walkDir(filePath);
+        } else if (file.endsWith('.ts') || file.endsWith('.tsx')) {
+            let content = fs.readFileSync(filePath, 'utf8');
+            let modified = false;
+
+            replacements.forEach(({ from, to }) => {
+                if (content.includes(from)) {
+                    content = content.replace(new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), to);
+                    modified = true;
+                }
+            });
+
+            if (modified) {
+                fs.writeFileSync(filePath, content, 'utf8');
+                console.log(`✓ Updated: ${filePath}`);
+            }
+        }
+    });
+}
+
+console.log('🔄 Fixing relative import paths...\n');
+walkDir('./src/lib');
+console.log('\n✅ All relative imports updated!');

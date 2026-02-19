@@ -3,8 +3,8 @@ import { ArrowLeft } from 'lucide-react'
 import styles from '../privacy/privacy.module.css'
 
 export const metadata = {
-    title: 'Terms of Service | BrokFinder',
-    description: 'BrokFinder Terms of Service - Legal agreement for using our website monitoring service',
+    title: 'Terms of Service | SilentPulse',
+    description: 'SilentPulse Terms of Service - Legal agreement for using our website monitoring service',
 }
 
 export default function TermsOfService() {
@@ -27,7 +27,7 @@ export default function TermsOfService() {
                     <section className={styles.section}>
                         <h2>1. Acceptance of Terms</h2>
                         <p>
-                            By accessing or using BrokFinder ("Service"), you agree to be bound by these Terms of Service
+                            By accessing or using SilentPulse ("Service"), you agree to be bound by these Terms of Service
                             ("Terms"). If you disagree with any part of these terms, you may not access the Service.
                         </p>
                         <p>
@@ -38,7 +38,7 @@ export default function TermsOfService() {
                     <section className={styles.section}>
                         <h2>2. Description of Service</h2>
                         <p>
-                            BrokFinder is a website monitoring service that provides:
+                            SilentPulse is a website monitoring service that provides:
                         </p>
                         <ul>
                             <li>Uptime monitoring and downtime detection</li>
@@ -196,7 +196,7 @@ export default function TermsOfService() {
 
                         <h3>8.1 Our Rights</h3>
                         <p>
-                            The Service, including its original content, features, and functionality, is owned by BrokFinder
+                            The Service, including its original content, features, and functionality, is owned by SilentPulse
                             and is protected by international copyright, trademark, and other intellectual property laws.
                         </p>
 
@@ -219,7 +219,7 @@ export default function TermsOfService() {
                         <p><strong>IMPORTANT - PLEASE READ CAREFULLY:</strong></p>
 
                         <p>
-                            TO THE MAXIMUM EXTENT PERMITTED BY LAW, BROKFINDER SHALL NOT BE LIABLE FOR ANY INDIRECT,
+                            TO THE MAXIMUM EXTENT PERMITTED BY LAW, SilentPulse SHALL NOT BE LIABLE FOR ANY INDIRECT,
                             INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS OF PROFITS OR REVENUES,
                             WHETHER INCURRED DIRECTLY OR INDIRECTLY, OR ANY LOSS OF DATA, USE, GOODWILL, OR OTHER
                             INTANGIBLE LOSSES RESULTING FROM:
@@ -257,7 +257,7 @@ export default function TermsOfService() {
                         <h2>11. Indemnification</h2>
 
                         <p>
-                            You agree to indemnify and hold harmless BrokFinder and its affiliates from any claims, losses,
+                            You agree to indemnify and hold harmless SilentPulse and its affiliates from any claims, losses,
                             damages, liabilities, and expenses (including legal fees) arising from:
                         </p>
                         <ul>

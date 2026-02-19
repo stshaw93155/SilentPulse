@@ -43,7 +43,7 @@ export function initializeCoupons() {
             isActive: true,
         },
         {
-            code: 'BROKFINDER7',
+            code: 'SilentPulse7',
             planTier: 'PRO',
             durationDays: 7,
             maxUses: 200,

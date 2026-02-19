@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Menu, X, Zap } from 'lucide-react'
+import { motion, AnimatePresence } from 'motion/react'
 import styles from './Header.module.css'
 
 export default function Header() {
@@ -18,13 +19,18 @@ export default function Header() {
     }, [])
 
     return (
-        <header className={`${styles.header} ${isScrolled ? styles.scrolled : ''}`}>
+        <motion.header
+            className={`${styles.header} ${isScrolled ? styles.scrolled : ''}`}
+            initial={{ y: -20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+        >
             <div className={styles.container}>
                 <Link href="/" className={styles.logo}>
                     <div className={styles.logoIcon}>
                         <Zap size={20} />
                     </div>
-                    <span className={styles.logoText}>BrokFinder</span>
+                    <span className={styles.logoText}>SilentPulse</span>
                 </Link>
 
                 <nav className={styles.nav}>
@@ -49,18 +55,27 @@ export default function Header() {
                 </button>
             </div>
 
-            {isMobileMenuOpen && (
-                <div className={styles.mobileMenu}>
-                    <nav className={styles.mobileNav}>
-                        <Link href="#features" className={styles.mobileNavLink} onClick={() => setIsMobileMenuOpen(false)}>Features</Link>
-                        <Link href="#pricing" className={styles.mobileNavLink} onClick={() => setIsMobileMenuOpen(false)}>Pricing</Link>
-                        <Link href="#faq" className={styles.mobileNavLink} onClick={() => setIsMobileMenuOpen(false)}>FAQ</Link>
-                        <hr className={styles.divider} />
-                        <Link href="/login" className={styles.mobileNavLink}>Log in</Link>
-                        <Link href="/signup" className={`btn btn-primary ${styles.mobileSignupBtn}`}>Start Free</Link>
-                    </nav>
-                </div>
-            )}
-        </header>
+            <AnimatePresence>
+                {isMobileMenuOpen && (
+                    <motion.div
+                        className={styles.mobileMenu}
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.25, ease: 'easeInOut' }}
+                        style={{ overflow: 'hidden' }}
+                    >
+                        <nav className={styles.mobileNav}>
+                            <Link href="#features" className={styles.mobileNavLink} onClick={() => setIsMobileMenuOpen(false)}>Features</Link>
+                            <Link href="#pricing" className={styles.mobileNavLink} onClick={() => setIsMobileMenuOpen(false)}>Pricing</Link>
+                            <Link href="#faq" className={styles.mobileNavLink} onClick={() => setIsMobileMenuOpen(false)}>FAQ</Link>
+                            <hr className={styles.divider} />
+                            <Link href="/login" className={styles.mobileNavLink}>Log in</Link>
+                            <Link href="/signup" className={`btn btn-primary ${styles.mobileSignupBtn}`}>Start Free</Link>
+                        </nav>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </motion.header>
     )
 }

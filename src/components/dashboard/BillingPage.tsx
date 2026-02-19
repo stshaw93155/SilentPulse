@@ -15,8 +15,8 @@ import {
     type CurrencyCode,
     type PlanId,
     type BillingPeriod,
-} from '@/lib/pricing'
-import { PLAN_LIMITS } from '@/lib/plans'
+} from '@/lib/payment/pricing'
+import { PLAN_LIMITS } from '@/lib/payment/plans'
 
 interface UserData {
     id: string

@@ -3,8 +3,8 @@ import { ArrowLeft, Zap, Target, Users, Heart } from 'lucide-react'
 import styles from './about.module.css'
 
 export const metadata = {
-    title: 'About Us | BrokFinder',
-    description: 'Learn about BrokFinder - Simple, affordable website monitoring for everyone',
+    title: 'About Us | SilentPulse',
+    description: 'Learn about SilentPulse - Simple, affordable website monitoring for everyone',
 }
 
 export default function AboutPage() {
@@ -24,7 +24,7 @@ export default function AboutPage() {
                             <Zap size={32} />
                         </div>
                     </div>
-                    <h1>About <span>BrokFinder</span></h1>
+                    <h1>About <span>SilentPulse</span></h1>
                     <p className={styles.tagline}>
                         Simple, affordable website monitoring. Know when your site goes down.
                     </p>
@@ -39,7 +39,7 @@ export default function AboutPage() {
                             expertise to set them up.
                         </p>
                         <p>
-                            <strong>BrokFinder was built to change that.</strong>
+                            <strong>SilentPulse was built to change that.</strong>
                         </p>
                         <p>
                             We believe that everyone deserves reliable website monitoring, regardless of their budget or
@@ -86,7 +86,7 @@ export default function AboutPage() {
                     <section className={styles.section}>
                         <h2>What We Do</h2>
                         <p>
-                            BrokFinder monitors your websites 24/7 and immediately alerts you when something goes wrong:
+                            SilentPulse monitors your websites 24/7 and immediately alerts you when something goes wrong:
                         </p>
                         <ul>
                             <li><strong>Uptime Monitoring</strong> - Get notified instantly when your site goes down</li>
@@ -105,7 +105,7 @@ export default function AboutPage() {
                             require a CS degree to set up or a corporate budget to afford.
                         </p>
                         <p>
-                            BrokFinder is the result of that mission. It's the monitoring tool we wish we'd had when we
+                            SilentPulse is the result of that mission. It's the monitoring tool we wish we'd had when we
                             were starting out.
                         </p>
                     </section>
@@ -123,7 +123,7 @@ export default function AboutPage() {
                     <section className={styles.section}>
                         <h2>Our Technology</h2>
                         <p>
-                            BrokFinder is built with modern, reliable technology:
+                            SilentPulse is built with modern, reliable technology:
                         </p>
                         <ul>
                             <li>Next.js and React for a fast, responsive interface</li>

@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
+import prisma from '@/lib/database'
 import { getSession } from '@/lib/auth'
 import { crawlForBrokenLinks } from '@/lib/monitoring'
-import { PLAN_LIMITS, CRAWL_FREQUENCY_HOURS } from '@/lib/plans'
-import { sendAlertEmail } from '@/lib/email'
+import { PLAN_LIMITS, CRAWL_FREQUENCY_HOURS } from '@/lib/payment/plans'
+import { dispatchAlerts } from '@/lib/alerts/dispatcher'
 
 // POST /api/websites/[id]/crawl - Manually trigger broken link crawl
 export async function POST(
@@ -129,35 +129,22 @@ export async function POST(
                         })
                     }
 
-                    // ✅ ALWAYS send scan completion email (moved outside if block)
-                    if (website.user.email) {
-                        // Import email quota functions
-                        const { canSendEmail } = await import('@/lib/email-quota')
+                    // ✅ Dispatch alerts through AlertConfig system
+                    await dispatchAlerts(website.userId, {
+                        type: 'broken_links',
+                        websiteName: website.name,
+                        websiteUrl: website.url,
+                        websiteId: website.id,
+                        details: {
+                            brokenLinks: brokenLinks.map(link => ({
+                                url: link.brokenUrl,
+                                errorType: link.errorType,
+                            })),
+                            timestamp: new Date(),
+                        },
+                    }).catch((err: any) => console.error('Failed to dispatch broken links alerts:', err))
 
-                        // Check if user can receive emails and hasn't opted out
-                        const canSend = await canSendEmail(website.userId, 'broken_links')
-
-                        if (canSend) {
-                            await sendAlertEmail({
-                                type: 'broken_links',
-                                websiteName: website.name,
-                                websiteUrl: website.url,
-                                userEmail: website.user.email,
-                                details: {
-                                    brokenLinks: brokenLinks.map(link => ({
-                                        url: link.brokenUrl,
-                                        errorType: link.errorType,
-                                    })),
-                                    timestamp: new Date(),
-                                },
-                                dashboardLink: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/dashboard/websites/${website.id}`,
-                            }).catch(err => console.error('Failed to send broken links email:', err))
-
-                            console.log(`✅ Scan completion email sent to ${website.user.email}: ${brokenLinks.length} broken links found`)
-                        } else {
-                            console.log(`❌ Email quota exceeded or user opted out - skipping notification`)
-                        }
-                    }
+                    console.log(`✅ Alerts dispatched for ${website.url}: ${brokenLinks.length} broken links found`)
 
                     // Update crawl job as completed
                     await prisma.crawlJob.update({

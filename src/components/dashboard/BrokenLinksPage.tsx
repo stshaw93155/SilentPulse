@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Link2, CheckCircle, ExternalLink, ChevronDown, ChevronRight, AlertTriangle } from 'lucide-react'
+import { Link2, ExternalLink, AlertCircle, XCircle, CheckCircle, ChevronDown, ChevronRight, AlertTriangle } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import styles from './BrokenLinksPage.module.css'
+import { getErrorExplanation, formatErrorType } from '@/lib/utils/error-messages'
 
 interface BrokenLinksData {
     totalBrokenLinks: number
@@ -90,9 +91,13 @@ export default function BrokenLinksPage({ data }: { data: BrokenLinksData }) {
                                     {group.links.map(link => (
                                         <div key={link.id} className={styles.linkItem}>
                                             <div className={styles.linkMain}>
-                                                <div className={styles.linkBadge}>
-                                                    <AlertTriangle size={12} />
-                                                    {link.errorType}
+                                                <div className={styles.errorBadgeContainer}>
+                                                    <span className={`${styles.errorBadge} ${link.statusCode ? styles.httpError : styles.networkError}`}>
+                                                        {formatErrorType(link.statusCode, link.errorType)}
+                                                    </span>
+                                                    <span className={styles.errorExplanation}>
+                                                        {getErrorExplanation(link.statusCode, link.errorType)}
+                                                    </span>
                                                 </div>
                                                 <div className={styles.linkInfo}>
                                                     <a

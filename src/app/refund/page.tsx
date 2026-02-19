@@ -3,8 +3,8 @@ import { ArrowLeft, RefreshCw } from 'lucide-react'
 import styles from '../privacy/privacy.module.css'
 
 export const metadata = {
-    title: 'Refund Policy | BrokFinder',
-    description: 'BrokFinder Refund and Cancellation Policy',
+    title: 'Refund Policy | SilentPulse',
+    description: 'SilentPulse Refund and Cancellation Policy',
 }
 
 export default function RefundPolicy() {
@@ -29,7 +29,7 @@ export default function RefundPolicy() {
 
                         <h3>1.1 How to Cancel</h3>
                         <p>
-                            You can cancel your BrokFinder subscription at any time from your account dashboard:
+                            You can cancel your SilentPulse subscription at any time from your account dashboard:
                         </p>
                         <ol>
                             <li>Log in to your account</li>
@@ -55,7 +55,7 @@ export default function RefundPolicy() {
                         </p>
                         <ul>
                             <li>Your account will automatically downgrade to the Free tier</li>
-                            <li>You can continue using BrokFinder with Free tier limitations (1 website, basic features)</li>
+                            <li>You can continue using SilentPulse with Free tier limitations (1 website, basic features)</li>
                             <li>Your monitoring data will be retained according to the Free tier limits (30 days of history)</li>
                         </ul>
                     </section>
@@ -157,7 +157,7 @@ export default function RefundPolicy() {
 
                         <h3>5.1 Deleting Your Account</h3>
                         <p>
-                            If you want to completely remove your BrokFinder account:
+                            If you want to completely remove your SilentPulse account:
                         </p>
                         <ol>
                             <li>Cancel your subscription (if you have a paid plan)</li>
@@ -206,7 +206,7 @@ export default function RefundPolicy() {
                         <h2>7. Service Disruptions</h2>
 
                         <p>
-                            If BrokFinder experiences significant downtime or service disruptions:
+                            If SilentPulse experiences significant downtime or service disruptions:
                         </p>
                         <ul>
                             <li>We may provide pro-rated credits or refunds at our discretion</li>

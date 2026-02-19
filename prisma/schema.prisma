@@ -41,20 +41,31 @@ model User {
   otpCodes        OtpCode[]
   emailCampaigns  EmailCampaign[]
   alertConfigs    AlertConfig[]
+  alertSubscribers AlertSubscriber[]
 }
 
 model Website {
-  id               String   @id @default(cuid())
+  id               String   @id @default(uuid())
   userId           String
   name             String
   url              String
-  checkInterval    Int      @default(30)
+  checkInterval    Int      @default(5)
   isActive         Boolean  @default(true)
+  statusPageSlug   String?  @unique
   isUp             Boolean  @default(true)
   lastCheck        DateTime?
   responseTime     Int?
   uptime24h        Float    @default(100)
   brokenLinksCount Int      @default(0)
+  lastJobId        String?        // BullMQ job ID for latest scheduled check
+  nextCheckAt      DateTime?      // When the next check is scheduled
+  avgCheckTime     Int?           // Average execution time in milliseconds
+  status           String   @default("ACTIVE") // ACTIVE, DOWN, PAUSED
+  lastChecked      DateTime?      // Last successful check time
+  lastScanTotal    Int      @default(0)        // Total links in last scan
+  lastScanWorking  Int      @default(0)        // Working links in last scan
+  lastScanBroken   Int      @default(0)        // Broken links in last scan
+  lastScanAt       DateTime?                   // When last scan completed
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
@@ -68,16 +79,25 @@ model Website {
   emailCampaigns EmailCampaign[]
   pageViews     PageView[]
   alertConfigs  AlertConfig[]
+  alertIncidents AlertIncident[]
+  deployments   Deployment[]
+  trafficSnapshots TrafficSnapshot[]
+  alertSubscribers AlertSubscriber[]
+  regionalHealth RegionalHealth[]
 }
 
 model UptimeCheck {
-  id           String   @id @default(cuid())
-  websiteId    String
-  isUp         Boolean
-  responseTime Int
-  statusCode   Int?
-  errorMessage String?
-  checkedAt    DateTime @default(now())
+  id             String   @id @default(cuid())
+  websiteId      String
+  isUp           Boolean
+  responseTime   Int
+  statusCode     Int?
+  errorMessage   String?
+  checkedAt      DateTime @default(now())
+  jobId          String?          // BullMQ job ID for traceability
+  executionTime  Int?             // How long the check took (ms)
+  status         String   @default("UP") // UP, DOWN
+  region         String   @default("global") // us-east, us-west, eu-west, asia-pacific, global
 
   website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
 }
@@ -92,8 +112,17 @@ model BrokenLink {
   discoveredAt  DateTime @default(now())
   lastCheckedAt DateTime @default(now())
   isResolved    Boolean  @default(false)
+  
+  // Link Intelligence Context (JSON)
+  context       String?  // { sourcePages, trafficImpact, seoImportance, firstBrokenAt, revenuePage, linkText }
+  
+  firstBrokenAt DateTime @default(now())
+  checkCount    Int      @default(1)
 
   website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  
+  @@index([websiteId, isResolved])
+  @@index([url])
 }
 
 model Incident {
@@ -234,3 +263,141 @@ model PageView {
   @@index([websiteId, createdAt])
   @@index([ipHash])
 }
+
+//===========================================
+// EXPLAINABILITY INFRASTRUCTURE
+//===========================================
+
+model AlertIncident {
+  id          String @id @default(cuid())
+  websiteId   String
+  
+  // Classification
+  incidentType String // DOWNTIME, DEGRADATION, BROKEN_LINK, SSL_EXPIRY, CONTENT_CHANGE
+  severity     String // CRITICAL, HIGH, MEDIUM, LOW
+  
+  // Detection Timeline
+  detectedAt   DateTime @default(now())
+  firstSeenAt  DateTime?
+  lastSeenAt   DateTime?
+  
+  // Error Details
+  errorCode     Int?
+  errorMessage  String?
+  affectedUrl   String?
+  responseTime  Int?
+  
+  // Explainability (JSON strings)
+  rootCauseHints       String? // JSON
+  impactAssessment     String? // JSON
+  similarIncidentsCount Int @default(0)
+  
+  // Resolution
+  resolvedAt            DateTime?
+  resolutionTimeSeconds Int?
+  autoResolved          Boolean @default(false)
+  resolutionNotes       String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+model Deployment {
+  id            String @id @default(cuid())
+  websiteId     String
+  
+  deployedAt        DateTime @default(now())
+  version           String?
+  deploymentMethod  String? // MANUAL, CI_CD, AUTO, ROLLBACK
+  triggeredBy       String? // User email or system
+  environment       String @default("production")
+  notes             String?
+  
+  createdAt DateTime @default(now())
+  
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+model TrafficSnapshot {
+  id        String @id @default(cuid())
+  websiteId String
+  
+  pageUrl     String
+  recordedAt  DateTime @default(now())
+  
+  // Traffic Metrics
+  trafficPercentage     Float?
+  pageViewsCount        Int @default(0)
+  uniqueVisitorsCount   Int @default(0)
+  
+  // Importance
+  isRevenuePage Boolean @default(false)
+  seoImportance String? // HIGH, MEDIUM, LOW
+  
+  // Revenue
+  estimatedRevenuePerDay Float?
+  conversionRate         Float?
+  
+  createdAt DateTime @default(now())
+  
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+model AlertSubscriber {
+  id         String @id @default(cuid())
+  websiteId  String
+  userId     String
+  
+  // Subscription Preferences
+  incidentTypes String? // JSON array
+  minSeverity   String @default("MEDIUM")
+  
+  // Channels
+  emailEnabled Boolean @default(true)
+  smsEnabled   Boolean @default(false)
+  slackEnabled Boolean @default(false)
+  
+  // Contact
+  emailAddress     String?
+  phoneNumber      String?
+  slackWebhookUrl  String?
+  
+  // Filtering
+  quietHoursStart String?
+  quietHoursEnd   String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RegionalHealth {
+  id        String @id @default(cuid())
+  websiteId String
+  region    String // us-east, us-west, eu-west, asia-pacific
+  
+  // Health Status
+  isHealthy           Boolean   @default(true)
+  lastCheckAt         DateTime?
+  lastSuccessAt       DateTime?
+  lastFailureAt       DateTime?
+  
+  // Metrics
+  consecutiveFailures  Int @default(0)
+  consecutiveSuccesses Int @default(0)
+  avgResponseTime      Int?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  
+  @@unique([websiteId, region])
+  @@index([websiteId])
+  @@index([region])
+}
+

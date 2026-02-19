@@ -1,7 +1,11 @@
+'use client'
+
 import {
     Zap, Link2, Bell, Shield, Clock, BarChart3,
-    Globe, FileText, Smartphone, Users, Code, Gauge
+    Globe, FileText, Code
 } from 'lucide-react'
+import { motion } from 'motion/react'
+import { CardContainer, CardBody, CardItem } from '@/components/ui/3d-card'
 import styles from './Features.module.css'
 
 const features = [
@@ -65,7 +69,13 @@ export default function Features() {
     return (
         <section id="features" className={styles.features}>
             <div className={styles.container}>
-                <div className={styles.header}>
+                <motion.div
+                    className={styles.header}
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-80px' }}
+                    transition={{ duration: 0.5 }}
+                >
                     <span className={styles.badge}>Features</span>
                     <h2 className={styles.title}>
                         Everything you need to
@@ -74,22 +84,37 @@ export default function Features() {
                     <p className={styles.subtitle}>
                         Powerful features that are simple to use. Set up in under 5 minutes and get peace of mind.
                     </p>
-                </div>
+                </motion.div>
 
                 <div className={styles.grid}>
                     {features.map((feature, index) => {
                         const Icon = feature.icon
                         return (
-                            <div
+                            <motion.div
                                 key={index}
-                                className={`${styles.card} ${feature.highlight ? styles.cardHighlight : ''}`}
+                                initial={{ opacity: 0, y: 28 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, margin: '-60px' }}
+                                transition={{ duration: 0.45, delay: index * 0.06, ease: 'easeOut' }}
                             >
-                                <div className={`${styles.iconWrapper} ${feature.highlight ? styles.iconHighlight : ''}`}>
-                                    <Icon size={24} />
-                                </div>
-                                <h3 className={styles.cardTitle}>{feature.title}</h3>
-                                <p className={styles.cardDescription}>{feature.description}</p>
-                            </div>
+                                <CardContainer
+                                    className={`${styles.card} ${feature.highlight ? styles.cardHighlight : ''}`}
+                                >
+                                    <CardBody>
+                                        <CardItem translateZ={60}>
+                                            <div className={`${styles.iconWrapper} ${feature.highlight ? styles.iconHighlight : ''}`}>
+                                                <Icon size={24} />
+                                            </div>
+                                        </CardItem>
+                                        <CardItem translateZ={40}>
+                                            <h3 className={styles.cardTitle}>{feature.title}</h3>
+                                        </CardItem>
+                                        <CardItem translateZ={20}>
+                                            <p className={styles.cardDescription}>{feature.description}</p>
+                                        </CardItem>
+                                    </CardBody>
+                                </CardContainer>
+                            </motion.div>
                         )
                     })}
                 </div>

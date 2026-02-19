@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers'
 import { jwtVerify, SignJWT } from 'jose'
 import bcrypt from 'bcryptjs'
-import prisma from './prisma'
+import prisma from '../database'
 
 const JWT_SECRET = new TextEncoder().encode(
     process.env.JWT_SECRET || 'your-secret-key-change-in-production'

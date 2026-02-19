@@ -1,7 +1,7 @@
-# BrokFinder SaaS Documentation
+# SilentPulse SaaS Documentation
 
 ## 1. Overview & Purpose
-**BrokFinder** is a SaaS (Software as a Service) platform designed to help website owners, freelancers, and agencies monitor the health and performance of their websites. 
+**SilentPulse** is a SaaS (Software as a Service) platform designed to help website owners, freelancers, and agencies monitor the health and performance of their websites. 
 
 **Core Purpose:**
 - To automatically detect **broken links** which harm SEO and user experience.
@@ -10,7 +10,7 @@
 - To generate professional **reports** for clients (useful for agencies).
 
 ## 2. Key Features
-BrokFinder provides a comprehensive suite of monitoring tools:
+SilentPulse provides a comprehensive suite of monitoring tools:
 
 ### 🛡️ Monitoring & Health
 - **Uptime Monitoring**: Checks website availability every 30 seconds to 5 minutes (depending on plan) from multiple global locations.
@@ -49,7 +49,7 @@ BrokFinder provides a comprehensive suite of monitoring tools:
 - **Settings**: Account management, billing, and API keys.
 
 ## 4. Technology Stack
-BrokFinder is built using a modern, scalable web stack:
+SilentPulse is built using a modern, scalable web stack:
 
 | Category | Technology | Purpose |
 |----------|------------|---------|
@@ -66,7 +66,7 @@ BrokFinder is built using a modern, scalable web stack:
 | **Icons** | **Lucide React** | Consistent and beautiful icon set. |
 
 ## 5. Pricing Plans
-BrokFinder offers tiered pricing to suit different needs:
+SilentPulse offers tiered pricing to suit different needs:
 
 | Plan | Target Audience | Key Limits |
 |------|-----------------|------------|

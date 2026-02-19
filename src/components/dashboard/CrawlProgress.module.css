@@ -1,0 +1,446 @@
+/* CrawlProgress — Fintech Premium Style */
+
+.container {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 28px;
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ── Header ── */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.titleRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.icon {
+    color: #8B5CF6;
+    flex-shrink: 0;
+}
+
+.title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #111111;
+    letter-spacing: -0.03em;
+    margin: 0;
+}
+
+.scanningBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    background: rgba(163, 255, 63, 0.15);
+    color: #3a7d00;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.refreshButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: #f5f5f5;
+    color: #8B8B8B;
+    border-radius: 9999px;
+    border: none;
+    cursor: pointer;
+    transition: all 150ms ease;
+}
+
+.refreshButton:hover {
+    background: #ebebeb;
+    color: #111111;
+}
+
+/* ── Progress Section ── */
+.progressSection {
+    background: #f8f8f8;
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.progressLabel {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #8B8B8B;
+}
+
+.progressBar {
+    height: 8px;
+    background: #ebebeb;
+    border-radius: 9999px;
+    overflow: hidden;
+    position: relative;
+}
+
+.progressFill {
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #A3FF3F, #8B5CF6);
+    transition: width 500ms ease;
+    position: relative;
+}
+
+/* Flash solid green when scan hits 100% before resetting */
+.progressComplete {
+    background: #A3FF3F;
+    transition: width 300ms ease;
+}
+
+.progressShine {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.4), transparent);
+    border-radius: 9999px;
+}
+
+/* ── Stats Grid ── */
+.statsGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.statCard {
+    background: #f8f8f8;
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: background 150ms ease;
+}
+
+.statCard:hover {
+    background: #f0f0f0;
+}
+
+.statIcon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Icon colors per card type */
+.totalCard .statIcon {
+    background: rgba(139, 92, 246, 0.12);
+    color: #8B5CF6;
+}
+
+.workingCard .statIcon {
+    background: rgba(163, 255, 63, 0.18);
+    color: #3a7d00;
+}
+
+.brokenCard .statIcon {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+.statContent {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.statValue {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #111111;
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+.statLabel {
+    font-size: 0.68rem;
+    color: #a0a0a0;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.percentage {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #8B5CF6;
+    margin-top: 2px;
+}
+
+/* ── Health Score ── */
+.healthScore {
+    background: #f8f8f8;
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.healthHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.healthLabel {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #111111;
+}
+
+.trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 9999px;
+}
+
+.trendup {
+    background: rgba(163, 255, 63, 0.15);
+    color: #3a7d00;
+}
+
+.trenddown {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+.trendstable {
+    background: rgba(139, 92, 246, 0.1);
+    color: #8B5CF6;
+}
+
+.healthBarContainer {
+    position: relative;
+    height: 10px;
+    background: #e5e5e5;
+    border-radius: 9999px;
+    overflow: hidden;
+}
+
+.healthBar {
+    height: 100%;
+    border-radius: 9999px;
+    background: #e5e5e5;
+}
+
+.healthFill {
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #A3FF3F, #7de020);
+    transition: width 600ms cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 6px;
+}
+
+.healthPercentage {
+    font-size: 0.6rem;
+    font-weight: 800;
+    color: #111111;
+    white-space: nowrap;
+}
+
+.healthShine {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.35), transparent);
+    border-radius: 9999px;
+}
+
+/* Health status colors */
+.healthexcellent .healthFill {
+    background: linear-gradient(90deg, #A3FF3F, #7de020);
+}
+
+.healthgood .healthFill {
+    background: linear-gradient(90deg, #60efb0, #22c55e);
+}
+
+.healthfair .healthFill {
+    background: linear-gradient(90deg, #fbbf24, #f59e0b);
+}
+
+.healthpoor .healthFill {
+    background: linear-gradient(90deg, #f87171, #ef4444);
+}
+
+.healthStatus {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #8B8B8B;
+}
+
+/* ── Footer ── */
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 4px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.lastUpdated {
+    font-size: 0.72rem;
+    color: #b0b0b0;
+}
+
+.autoRefreshToggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: #8B8B8B;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.autoRefreshToggle input[type="checkbox"] {
+    accent-color: #A3FF3F;
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+}
+
+/* ── Loading ── */
+.loadingState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    gap: 16px;
+    color: #8B8B8B;
+    font-size: 0.875rem;
+}
+
+.spinner {
+    animation: spin 1s linear infinite;
+    color: #A3FF3F;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ── Misc ── */
+.tabs {
+    display: flex;
+    gap: 4px;
+    background: #f0f0f0;
+    border-radius: 12px;
+    padding: 4px;
+}
+
+.tab {
+    flex: 1;
+    padding: 8px 16px;
+    border-radius: 9px;
+    border: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #8B8B8B;
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 150ms ease;
+}
+
+.tab.active {
+    background: #ffffff;
+    color: #111111;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.tabContent {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.testBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #111111;
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-radius: 9999px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 150ms ease;
+}
+
+.testBtn:hover {
+    background: #A3FF3F;
+    color: #111111;
+}
+
+.textError {
+    color: #ef4444;
+    font-size: 0.82rem;
+}
+
+.success {
+    color: #3a7d00;
+    font-size: 0.82rem;
+}
+
+@media (max-width: 900px) {
+    .statsGrid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 16px;
+    }
+
+    .statsGrid {
+        grid-template-columns: 1fr;
+    }
+}

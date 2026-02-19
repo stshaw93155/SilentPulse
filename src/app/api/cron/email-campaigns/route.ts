@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
+import prisma from '@/lib/database'
 import {
     sendFirstWebsiteEmail,
     sendPerfectWeekEmail,
     sendReengagementEmail,
     sendUpgradeNudgeEmail,
     sendProTipsEmail
-} from '@/lib/email-marketing'
+} from '@/lib/email/marketing'
 import { isEmailCampaignsEnabled } from '@/lib/feature-flags'
 
 export const dynamic = 'force-dynamic'

@@ -1,5 +1,5 @@
-import prisma from './prisma'
-import { PLAN_LIMITS } from './plans'
+import prisma from './database'
+import { PLAN_LIMITS } from './payment/plans'
 
 // Maximum number of total users allowed during beta launch
 export const BETA_LAUNCH_USER_LIMIT = 25

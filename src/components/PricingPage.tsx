@@ -14,7 +14,7 @@ import {
     type CurrencyCode,
     type PlanId,
     type BillingPeriod,
-} from '@/lib/pricing'
+} from '@/lib/payment/pricing'
 
 const planIcons = {
     FREE: Zap,
@@ -318,7 +318,7 @@ function PaymentModal({
 
                         <div className={styles.qrContainer}>
                             <img
-                                src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=${upiId}%26pn=BrokFinder%26am=${priceINR}%26cu=INR`}
+                                src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=${upiId}%26pn=SilentPulse%26am=${priceINR}%26cu=INR`}
                                 alt="UPI QR Code"
                                 className={styles.qrCode}
                             />
@@ -369,7 +369,7 @@ function PaymentModal({
                         </div>
                         <h3>Payment Submitted!</h3>
                         <p>
-                            Thank you for subscribing to BrokFinder {planName}!
+                            Thank you for subscribing to SilentPulse {planName}!
                             We'll verify your payment and activate your account within 2-4 hours.
                         </p>
                         <p className={styles.successEmail}>

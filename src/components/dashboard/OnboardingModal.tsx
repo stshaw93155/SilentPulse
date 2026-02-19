@@ -56,12 +56,12 @@ export default function OnboardingModal({ isOpen, onClose }: OnboardingModalProp
     }
 
     const handleSkip = () => {
-        localStorage.setItem('brokfinder_onboarding_complete', 'true')
+        localStorage.setItem('SilentPulse_onboarding_complete', 'true')
         onClose()
     }
 
     const handleGetStarted = () => {
-        localStorage.setItem('brokfinder_onboarding_complete', 'true')
+        localStorage.setItem('SilentPulse_onboarding_complete', 'true')
         onClose()
     }
 
@@ -78,7 +78,7 @@ export default function OnboardingModal({ isOpen, onClose }: OnboardingModalProp
                     <div className={styles.sparkle}>
                         <Sparkles size={24} />
                     </div>
-                    <h2 className={styles.title}>Welcome to BrokFinder!</h2>
+                    <h2 className={styles.title}>Welcome to SilentPulse!</h2>
                     <p className={styles.subtitle}>Let's get you started with monitoring your websites</p>
                 </div>
 

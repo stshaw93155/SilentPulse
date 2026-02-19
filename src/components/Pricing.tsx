@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Check, ArrowRight } from 'lucide-react'
+import { motion } from 'motion/react'
 import styles from './Pricing.module.css'
 import {
     PLAN_PRICING,
@@ -13,7 +14,7 @@ import {
     type CurrencyCode,
     type PlanId,
     type BillingPeriod,
-} from '@/lib/pricing'
+} from '@/lib/payment/pricing'
 
 // Plan display configuration (features are from centralized pricing.ts)
 const planDisplayConfig: Record<PlanId, { cta: string; popular: boolean }> = {
@@ -47,7 +48,13 @@ export default function Pricing() {
     return (
         <section id="pricing" className={styles.pricing}>
             <div className={styles.container}>
-                <div className={styles.header}>
+                <motion.div
+                    className={styles.header}
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-80px' }}
+                    transition={{ duration: 0.5 }}
+                >
                     <span className={styles.badge}>Pricing</span>
                     <h2 className={styles.title}>
                         Simple, transparent
@@ -72,10 +79,10 @@ export default function Pricing() {
                             <span className={styles.toggleSave}>Save 17%</span>
                         </button>
                     </div>
-                </div>
+                </motion.div>
 
                 <div className={styles.grid}>
-                    {displayedPlans.map((planId) => {
+                    {displayedPlans.map((planId, index) => {
                         const plan = PLAN_FEATURES[planId]
                         const config = planDisplayConfig[planId]
                         // Access via plan -> currency -> period
@@ -84,9 +91,18 @@ export default function Pricing() {
                         const monthlyEquivalent = isYearly ? Math.floor(yearlyPrice / 12) : price
 
                         return (
-                            <div
+                            <motion.div
                                 key={planId}
                                 className={`${styles.plan} ${config.popular ? styles.planPopular : ''}`}
+                                initial={{ opacity: 0, y: 30 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, margin: '-50px' }}
+                                transition={{
+                                    duration: 0.45,
+                                    delay: index * 0.07,
+                                    ease: 'easeOut',
+                                }}
+                                whileHover={{ y: -4, transition: { duration: 0.2 } }}
                             >
                                 {config.popular && (
                                     <div className={styles.popularBadge}>Most Popular</div>
@@ -126,23 +142,30 @@ export default function Pricing() {
                                     ))}
                                 </ul>
 
-                                <Link
-                                    href={price === 0 ? '/signup' : '/signup?plan=' + plan.name.toLowerCase()}
-                                    className={`${styles.planCta} ${config.popular ? styles.planCtaPopular : ''}`}
-                                >
-                                    {config.cta}
-                                    <ArrowRight size={16} />
-                                </Link>
-                            </div>
+                                <motion.div whileTap={{ scale: 0.97 }}>
+                                    <Link
+                                        href={price === 0 ? '/signup' : '/signup?plan=' + plan.name.toLowerCase()}
+                                        className={`${styles.planCta} ${config.popular ? styles.planCtaPopular : ''}`}
+                                    >
+                                        {config.cta}
+                                        <ArrowRight size={16} />
+                                    </Link>
+                                </motion.div>
+                            </motion.div>
                         )
                     })}
                 </div>
 
-                <p className={styles.guarantee}>
+                <motion.p
+                    className={styles.guarantee}
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: 0.3 }}
+                >
                     ✨ 14-day money-back guarantee • No credit card required for beta access
-                </p>
+                </motion.p>
             </div>
         </section>
     )
 }
-

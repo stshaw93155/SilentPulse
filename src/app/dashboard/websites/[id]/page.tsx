@@ -1,5 +1,5 @@
 import { getSession } from '@/lib/auth'
-import prisma from '@/lib/prisma'
+import prisma from '@/lib/database'
 import WebsiteDetail from '@/components/dashboard/WebsiteDetail'
 import { notFound } from 'next/navigation'
 

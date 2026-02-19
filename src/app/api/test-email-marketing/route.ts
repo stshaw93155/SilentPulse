@@ -6,7 +6,7 @@ import {
     sendUpgradeNudgeEmail,
     sendProTipsEmail,
     sendFriendlyDowntimeAlert
-} from '@/lib/email-marketing'
+} from '@/lib/email/marketing'
 
 export async function GET(req: Request) {
     const { searchParams } = new URL(req.url)

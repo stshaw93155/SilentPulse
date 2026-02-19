@@ -3,8 +3,8 @@ import { ArrowLeft } from 'lucide-react'
 import styles from './privacy.module.css'
 
 export const metadata = {
-    title: 'Privacy Policy | BrokFinder',
-    description: 'BrokFinder Privacy Policy - Learn how we collect, use, and protect your data',
+    title: 'Privacy Policy | SilentPulse',
+    description: 'SilentPulse Privacy Policy - Learn how we collect, use, and protect your data',
 }
 
 export default function PrivacyPolicy() {
@@ -27,12 +27,12 @@ export default function PrivacyPolicy() {
                     <section className={styles.section}>
                         <h2>1. Introduction</h2>
                         <p>
-                            Welcome to BrokFinder. We respect your privacy and are committed to protecting your personal data.
+                            Welcome to SilentPulse. We respect your privacy and are committed to protecting your personal data.
                             This privacy policy explains how we collect, use, disclose, and safeguard your information when you
                             use our website monitoring service.
                         </p>
                         <p>
-                            BrokFinder is a website uptime monitoring and broken link detection service that helps you keep your
+                            SilentPulse is a website uptime monitoring and broken link detection service that helps you keep your
                             websites healthy and operational.
                         </p>
                     </section>
@@ -156,7 +156,7 @@ export default function PrivacyPolicy() {
                         <p>You have the following rights regarding your personal data:</p>
 
                         <h3>6.1 Right to Access</h3>
-                        <p>You can view all your data in your dashboard. For a complete data export, contact us at <a href="mailto:privacy@brokfinder.com">privacy@brokfinder.com</a>.</p>
+                        <p>You can view all your data in your dashboard. For a complete data export, contact us at <a href="mailto:privacy@SilentPulse.com">privacy@SilentPulse.com</a>.</p>
 
                         <h3>6.2 Right to Rectification</h3>
                         <p>You can update your account information in your dashboard settings at any time.</p>
@@ -201,7 +201,7 @@ export default function PrivacyPolicy() {
                     <section className={styles.section}>
                         <h2>9. Children's Privacy</h2>
                         <p>
-                            BrokFinder is not intended for children under 13 years of age. We do not knowingly collect personal
+                            SilentPulse is not intended for children under 13 years of age. We do not knowingly collect personal
                             information from children under 13. If you believe we have inadvertently collected such information,
                             please contact us immediately.
                         </p>
@@ -220,7 +220,7 @@ export default function PrivacyPolicy() {
                         <h2>11. Contact Us</h2>
                         <p>If you have questions about this privacy policy or our data practices, please contact us:</p>
                         <div className={styles.contact}>
-                            <p><strong>Email:</strong> <a href="mailto:privacy@brokfinder.com">privacy@brokfinder.com</a></p>
+                            <p><strong>Email:</strong> <a href="mailto:privacy@SilentPulse.com">privacy@SilentPulse.com</a></p>
                             <p><strong>Support:</strong> <Link href="/support">Contact Support</Link></p>
                             <p><strong>Address:</strong> [Your Company Address - UPDATE THIS]</p>
                         </div>

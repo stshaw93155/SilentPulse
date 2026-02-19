@@ -3,8 +3,8 @@ import { ArrowLeft, Cookie } from 'lucide-react'
 import styles from '../privacy/privacy.module.css'
 
 export const metadata = {
-    title: 'Cookie Policy | BrokFinder',
-    description: 'BrokFinder Cookie Policy - Learn about how we use cookies',
+    title: 'Cookie Policy | SilentPulse',
+    description: 'SilentPulse Cookie Policy - Learn about how we use cookies',
 }
 
 export default function CookiePolicy() {
@@ -32,7 +32,7 @@ export default function CookiePolicy() {
                             the website owners.
                         </p>
                         <p>
-                            BrokFinder uses cookies to enhance your experience, keep you logged in, and understand how you
+                            SilentPulse uses cookies to enhance your experience, keep you logged in, and understand how you
                             use our service.
                         </p>
                     </section>
@@ -151,7 +151,7 @@ export default function CookiePolicy() {
                         <h3>5.2 Impact of Blocking Cookies</h3>
                         <p>
                             <strong>Important:</strong> If you block or delete essential cookies, you will not be able to use
-                            BrokFinder. Specifically:
+                            SilentPulse. Specifically:
                         </p>
                         <ul>
                             <li>You will not be able to stay logged in</li>
@@ -168,7 +168,7 @@ export default function CookiePolicy() {
                             Not Track signals.
                         </p>
                         <p>
-                            BrokFinder does not engage in tracking across third-party websites for advertising purposes, so
+                            SilentPulse does not engage in tracking across third-party websites for advertising purposes, so
                             Do Not Track settings do not affect our service.
                         </p>
                     </section>

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
+import prisma from '@/lib/database'
 import { getSession } from '@/lib/auth'
 
 // POST /api/payments - Submit a payment request

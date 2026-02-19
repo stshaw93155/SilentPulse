@@ -1,98 +1,98 @@
 .pricing {
     padding: 100px 0;
-    background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+    background: linear-gradient(180deg, #f9fafb 0%, #ffffff 100%);
     min-height: 100vh;
 }
 
 .container {
     max-width: 1440px;
     margin: 0 auto;
-    padding: 0 var(--space-6);
+    padding: 0 24px;
 }
 
 .header {
     text-align: center;
-    margin-bottom: var(--space-12);
+    margin-bottom: 48px;
 }
 
 .badge {
     display: inline-block;
     padding: 6px 16px;
-    background: var(--primary-100);
-    color: var(--primary-600);
-    font-size: var(--text-sm);
+    background: rgba(168,255,62,0.12);
+    color: #7de020;
+    font-size: 0.875rem;
     font-weight: 600;
-    border-radius: var(--radius-full);
-    margin-bottom: var(--space-4);
+    border-radius: 9999px;
+    margin-bottom: 16px;
 }
 
 .title {
-    font-size: var(--text-4xl);
+    font-size: 2.25rem;
     font-weight: 800;
-    color: var(--text-primary);
-    margin-bottom: var(--space-4);
+    color: #0f0f0f;
+    margin-bottom: 16px;
 }
 
 .subtitle {
-    font-size: var(--text-lg);
-    color: var(--text-secondary);
+    font-size: 1.125rem;
+    color: #6b7280;
     max-width: 600px;
-    margin: 0 auto var(--space-8);
+    margin: 0 auto 32px;
 }
 
 .billingToggle {
     display: inline-flex;
-    background: var(--bg-primary);
-    border-radius: var(--radius-full);
+    background: #ffffff;
+    border-radius: 9999px;
     padding: 4px;
-    box-shadow: var(--shadow-sm), inset 0 1px 2px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05), inset 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
 .toggleBtn {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-5);
+    gap: 8px;
+    padding: 12px 20px;
     background: none;
     border: none;
-    border-radius: var(--radius-full);
-    font-size: var(--text-sm);
+    border-radius: 9999px;
+    font-size: 0.875rem;
     font-weight: 600;
-    color: var(--text-secondary);
+    color: #6b7280;
     cursor: pointer;
-    transition: all var(--transition-fast);
+    transition: all 150ms ease;
 }
 
 .toggleBtn.active {
-    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    background: linear-gradient(135deg, #A3FF3F, #7de020);
     color: white;
     box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
 }
 
 .saveBadge {
-    font-size: var(--text-xs);
+    font-size: 0.75rem;
     padding: 2px 8px;
-    background: var(--success-500);
+    background: #A3FF3F;
     color: white;
-    border-radius: var(--radius-full);
+    border-radius: 9999px;
 }
 
 /* 5-card pricing grid */
 .plansGrid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: var(--space-4);
-    margin-bottom: var(--space-16);
+    gap: 16px;
+    margin-bottom: 64px;
     align-items: stretch;
 }
 
 .planCard {
     position: relative;
-    background: var(--bg-primary);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-xl);
-    padding: var(--space-6);
-    transition: all var(--transition-base);
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 24px;
+    transition: all 200ms ease;
     display: flex;
     flex-direction: column;
 }
@@ -100,12 +100,12 @@
 .planCard:hover {
     transform: translateY(-6px);
     box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.15);
-    border-color: var(--border-medium);
+    border-color: #d1d5db;
 }
 
 .planCard.popular {
-    border: 2px solid var(--primary-500);
-    background: linear-gradient(180deg, var(--bg-primary) 0%, rgba(79, 70, 229, 0.03) 100%);
+    border: 2px solid #A3FF3F;
+    background: linear-gradient(180deg, #ffffff 0%, rgba(79, 70, 229, 0.03) 100%);
     transform: scale(1.02);
     box-shadow: 0 25px 50px -12px rgba(79, 70, 229, 0.25);
     z-index: 2;
@@ -120,8 +120,8 @@
     content: '';
     position: absolute;
     inset: -2px;
-    background: linear-gradient(135deg, var(--primary-400), var(--primary-600));
-    border-radius: calc(var(--radius-xl) + 2px);
+    background: linear-gradient(135deg, #A3FF3F, #7de020);
+    border-radius: calc(16px + 2px);
     z-index: -1;
     opacity: 0.2;
     filter: blur(12px);
@@ -133,51 +133,51 @@
     left: 50%;
     transform: translate(-50%, -50%);
     padding: 6px 16px;
-    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    background: linear-gradient(135deg, #A3FF3F, #7de020);
     color: white;
-    font-size: var(--text-xs);
+    font-size: 0.75rem;
     font-weight: 700;
-    border-radius: var(--radius-full);
+    border-radius: 9999px;
     white-space: nowrap;
     box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
 }
 
 .planHeader {
     text-align: center;
-    margin-bottom: var(--space-4);
+    margin-bottom: 16px;
 }
 
 .planIcon {
     width: 48px;
     height: 48px;
-    margin: 0 auto var(--space-3);
-    background: var(--primary-100);
-    color: var(--primary-600);
-    border-radius: var(--radius-lg);
+    margin: 0 auto 12px;
+    background: rgba(168,255,62,0.12);
+    color: #7de020;
+    border-radius: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .planName {
-    font-size: var(--text-lg);
+    font-size: 1.125rem;
     font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: var(--space-1);
+    color: #0f0f0f;
+    margin-bottom: 4px;
 }
 
 .planDescription {
-    font-size: var(--text-xs);
-    color: var(--text-tertiary);
+    font-size: 0.75rem;
+    color: #9ca3af;
     line-height: 1.4;
 }
 
 .planPrice {
     text-align: center;
-    padding: var(--space-4) 0;
-    margin-bottom: var(--space-4);
-    border-top: 1px solid var(--border-light);
-    border-bottom: 1px solid var(--border-light);
+    padding: 16px 0;
+    margin-bottom: 16px;
+    border-top: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
     min-height: 80px;
     display: flex;
     flex-direction: column;
@@ -185,45 +185,45 @@
 }
 
 .currency {
-    font-size: var(--text-lg);
+    font-size: 1.125rem;
     font-weight: 600;
-    color: var(--text-primary);
+    color: #0f0f0f;
     vertical-align: top;
 }
 
 .priceAmount {
-    font-size: var(--text-3xl);
+    font-size: 1.875rem;
     font-weight: 800;
-    color: var(--text-primary);
+    color: #0f0f0f;
     letter-spacing: -0.02em;
 }
 
 .pricePeriod {
-    font-size: var(--text-xs);
-    color: var(--text-tertiary);
+    font-size: 0.75rem;
+    color: #9ca3af;
 }
 
 .planBtn {
     width: 100%;
-    padding: var(--space-3) var(--space-4);
-    background: var(--bg-tertiary);
-    color: var(--text-primary);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-lg);
-    font-size: var(--text-sm);
+    padding: 12px 16px;
+    background: #f3f4f6;
+    color: #0f0f0f;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all var(--transition-fast);
-    margin-bottom: var(--space-4);
+    transition: all 150ms ease;
+    margin-bottom: 16px;
 }
 
 .planBtn:hover {
-    background: var(--bg-secondary);
-    border-color: var(--border-medium);
+    background: #f9fafb;
+    border-color: #d1d5db;
 }
 
 .planBtn.primaryBtn {
-    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    background: linear-gradient(135deg, #A3FF3F, #7de020);
     color: white;
     border: none;
     box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
@@ -243,21 +243,21 @@
 .featureItem {
     display: flex;
     align-items: flex-start;
-    gap: var(--space-2);
-    font-size: var(--text-xs);
-    color: var(--text-secondary);
-    padding: var(--space-2) 0;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: #6b7280;
+    padding: 8px 0;
     line-height: 1.4;
 }
 
 .featureItem.notIncluded {
-    color: var(--text-tertiary);
+    color: #9ca3af;
     text-decoration: line-through;
 }
 
 .checkIcon {
     flex-shrink: 0;
-    color: var(--success-500);
+    color: #A3FF3F;
     margin-top: 1px;
     width: 14px;
     height: 14px;
@@ -265,7 +265,7 @@
 
 .xIcon {
     flex-shrink: 0;
-    color: var(--text-tertiary);
+    color: #9ca3af;
     margin-top: 1px;
     width: 14px;
     height: 14px;
@@ -279,40 +279,40 @@
 
 .faqTitle {
     text-align: center;
-    font-size: var(--text-2xl);
+    font-size: 1.5rem;
     font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: var(--space-8);
+    color: #0f0f0f;
+    margin-bottom: 32px;
 }
 
 .faqGrid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-5);
+    gap: 20px;
 }
 
 .faqItem {
-    background: var(--bg-primary);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-xl);
-    padding: var(--space-6);
-    transition: all var(--transition-fast);
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 24px;
+    transition: all 150ms ease;
 }
 
 .faqItem:hover {
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
 }
 
 .faqItem h4 {
-    font-size: var(--text-base);
+    font-size: 1rem;
     font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: var(--space-2);
+    color: #0f0f0f;
+    margin-bottom: 8px;
 }
 
 .faqItem p {
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
+    font-size: 0.875rem;
+    color: #6b7280;
     line-height: 1.6;
 }
 
@@ -329,13 +329,13 @@
     align-items: center;
     justify-content: center;
     z-index: 1000;
-    padding: var(--space-4);
+    padding: 16px;
 }
 
 .modal {
-    background: var(--bg-primary);
-    border-radius: var(--radius-2xl);
-    padding: var(--space-8);
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 32px;
     max-width: 480px;
     width: 100%;
     position: relative;
@@ -345,92 +345,92 @@
 
 .closeBtn {
     position: absolute;
-    top: var(--space-4);
-    right: var(--space-4);
+    top: 16px;
+    right: 16px;
     background: none;
     border: none;
-    color: var(--text-tertiary);
+    color: #9ca3af;
     cursor: pointer;
-    padding: var(--space-2);
-    border-radius: var(--radius-md);
+    padding: 8px;
+    border-radius: 8px;
 }
 
 .closeBtn:hover {
-    background: var(--bg-secondary);
-    color: var(--text-primary);
+    background: #f9fafb;
+    color: #0f0f0f;
 }
 
 .modalHeader {
     text-align: center;
-    margin-bottom: var(--space-6);
+    margin-bottom: 24px;
 }
 
 .modalHeader h2 {
-    font-size: var(--text-xl);
+    font-size: 1.25rem;
     font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: var(--space-2);
+    color: #0f0f0f;
+    margin-bottom: 8px;
 }
 
 .modalPrice {
-    font-size: var(--text-2xl);
+    font-size: 1.5rem;
     font-weight: 700;
-    color: var(--primary-500);
+    color: #A3FF3F;
 }
 
 .modalPriceNote {
-    font-size: var(--text-sm);
-    color: var(--text-tertiary);
-    margin-top: var(--space-1);
+    font-size: 0.875rem;
+    color: #9ca3af;
+    margin-top: 4px;
 }
 
 .modalForm {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: 16px;
 }
 
 .inputGroup {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: 8px;
 }
 
 .inputGroup label {
-    font-size: var(--text-sm);
+    font-size: 0.875rem;
     font-weight: 600;
-    color: var(--text-primary);
+    color: #0f0f0f;
 }
 
 .inputGroup input {
-    padding: var(--space-3) var(--space-4);
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-lg);
-    font-size: var(--text-base);
-    color: var(--text-primary);
+    padding: 12px 16px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    font-size: 1rem;
+    color: #0f0f0f;
 }
 
 .inputGroup input:focus {
     outline: none;
-    border-color: var(--primary-500);
+    border-color: #A3FF3F;
 }
 
 .hint {
-    font-size: var(--text-xs);
-    color: var(--text-tertiary);
+    font-size: 0.75rem;
+    color: #9ca3af;
 }
 
 .submitBtn {
-    padding: var(--space-4);
-    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    padding: 16px;
+    background: linear-gradient(135deg, #A3FF3F, #7de020);
     color: white;
     border: none;
-    border-radius: var(--radius-lg);
-    font-size: var(--text-base);
+    border-radius: 20px;
+    font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all var(--transition-fast);
+    transition: all 150ms ease;
 }
 
 .submitBtn:hover {
@@ -439,17 +439,17 @@
 
 .backBtn {
     width: 100%;
-    padding: var(--space-3);
+    padding: 12px;
     background: none;
     border: none;
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
+    font-size: 0.875rem;
+    color: #6b7280;
     cursor: pointer;
-    margin-top: var(--space-4);
+    margin-top: 16px;
 }
 
 .backBtn:hover {
-    color: var(--text-primary);
+    color: #0f0f0f;
 }
 
 /* Payment Step */
@@ -458,82 +458,82 @@
 }
 
 .paymentInstructions {
-    margin-bottom: var(--space-6);
+    margin-bottom: 24px;
 }
 
 .paymentInstructions h3 {
-    font-size: var(--text-lg);
+    font-size: 1.125rem;
     font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: var(--space-2);
+    color: #0f0f0f;
+    margin-bottom: 8px;
 }
 
 .paymentInstructions p {
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
+    font-size: 0.875rem;
+    color: #6b7280;
 }
 
 .qrContainer {
-    margin-bottom: var(--space-6);
+    margin-bottom: 24px;
 }
 
 .qrCode {
     width: 200px;
     height: 200px;
-    border-radius: var(--radius-lg);
-    border: 2px solid var(--border-light);
+    border-radius: 20px;
+    border: 2px solid #e5e7eb;
 }
 
 .upiDetails {
-    background: var(--bg-secondary);
-    border-radius: var(--radius-lg);
-    padding: var(--space-4);
-    margin-bottom: var(--space-6);
+    background: #f9fafb;
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 24px;
 }
 
 .upiLabel {
-    font-size: var(--text-xs);
-    color: var(--text-tertiary);
-    margin-bottom: var(--space-2);
+    font-size: 0.75rem;
+    color: #9ca3af;
+    margin-bottom: 8px;
 }
 
 .upiId {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-3);
-    margin-bottom: var(--space-2);
+    gap: 12px;
+    margin-bottom: 8px;
 }
 
 .upiId span {
-    font-size: var(--text-lg);
+    font-size: 1.125rem;
     font-weight: 600;
-    color: var(--text-primary);
+    color: #0f0f0f;
     font-family: var(--font-mono);
 }
 
 .copyBtn {
     padding: 4px 12px;
-    background: var(--primary-100);
-    color: var(--primary-600);
+    background: rgba(168,255,62,0.12);
+    color: #7de020;
     border: none;
-    border-radius: var(--radius-md);
-    font-size: var(--text-xs);
+    border-radius: 8px;
+    font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
 }
 
 .copyBtn:hover {
-    background: var(--primary-200);
+    background: rgba(168,255,62,0.25);
 }
 
 .amountLabel {
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
+    font-size: 0.875rem;
+    color: #6b7280;
 }
 
 .amountLabel strong {
-    color: var(--text-primary);
+    color: #0f0f0f;
 }
 
 /* Success Step */
@@ -544,44 +544,44 @@
 .successIcon {
     width: 80px;
     height: 80px;
-    background: var(--success-100);
-    color: var(--success-600);
+    background: rgba(163,255,63,0.15);
+    color: #5cb815;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto var(--space-6);
+    margin: 0 auto 24px;
 }
 
 .successStep h3 {
-    font-size: var(--text-xl);
+    font-size: 1.25rem;
     font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: var(--space-4);
+    color: #0f0f0f;
+    margin-bottom: 16px;
 }
 
 .successStep p {
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
+    font-size: 0.875rem;
+    color: #6b7280;
     line-height: 1.6;
-    margin-bottom: var(--space-4);
+    margin-bottom: 16px;
 }
 
 .successEmail {
-    background: var(--bg-secondary);
-    padding: var(--space-3);
-    border-radius: var(--radius-lg);
-    margin-bottom: var(--space-6);
+    background: #f9fafb;
+    padding: 12px;
+    border-radius: 20px;
+    margin-bottom: 24px;
 }
 
 /* Responsive for 5 cards */
 @media (max-width: 1400px) {
     .plansGrid {
-        gap: var(--space-3);
+        gap: 12px;
     }
 
     .planCard {
-        padding: var(--space-5);
+        padding: 20px;
     }
 }
 
@@ -615,7 +615,7 @@
     }
 
     .title {
-        font-size: var(--text-2xl);
+        font-size: 1.5rem;
     }
 
     .plansGrid {
@@ -632,6 +632,6 @@
     }
 
     .featureItem {
-        font-size: var(--text-sm);
+        font-size: 0.875rem;
     }
 }

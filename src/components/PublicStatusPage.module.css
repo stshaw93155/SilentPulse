@@ -2,56 +2,56 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    background: var(--bg-secondary);
+    background: #f9fafb;
 }
 
 .container {
     max-width: 900px;
     margin: 0 auto;
-    padding: 0 var(--space-6);
+    padding: 0 24px;
     width: 100%;
 }
 
 .header {
-    padding: var(--space-8) 0;
-    background: var(--bg-primary);
-    border-bottom: 1px solid var(--border-light);
+    padding: 32px 0;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
 }
 
 .title {
-    font-size: var(--text-2xl);
+    font-size: 1.5rem;
     font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: var(--space-1);
+    color: #0f0f0f;
+    margin-bottom: 4px;
 }
 
 .url {
-    font-size: var(--text-sm);
-    color: var(--text-tertiary);
+    font-size: 0.875rem;
+    color: #9ca3af;
     text-decoration: none;
 }
 
 .url:hover {
-    color: var(--primary-500);
+    color: #A3FF3F;
 }
 
 .main {
     flex: 1;
-    padding: var(--space-8) 0;
+    padding: 32px 0;
 }
 
 /* Status Banner */
 .statusBanner {
     display: flex;
     align-items: center;
-    gap: var(--space-4);
-    padding: var(--space-6);
-    border-radius: var(--radius-xl);
-    margin-bottom: var(--space-8);
+    gap: 16px;
+    padding: 24px;
+    border-radius: 20px;
+    margin-bottom: 32px;
 }
 
 .statusBanner.up {
-    background: linear-gradient(135deg, var(--success-500), var(--success-600));
+    background: linear-gradient(135deg, #A3FF3F, #5cb815);
 }
 
 .statusBanner.down {
@@ -68,13 +68,13 @@
 }
 
 .statusText {
-    font-size: var(--text-xl);
+    font-size: 1.25rem;
     font-weight: 700;
     color: white;
 }
 
 .lastUpdate {
-    font-size: var(--text-sm);
+    font-size: 0.875rem;
     color: rgba(255, 255, 255, 0.85);
 }
 
@@ -82,36 +82,36 @@
 .statsGrid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-4);
-    margin-bottom: var(--space-8);
+    gap: 16px;
+    margin-bottom: 32px;
 }
 
 .statCard {
-    background: var(--bg-primary);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-xl);
-    padding: var(--space-5);
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 20px;
     text-align: center;
 }
 
 .statLabel {
     display: block;
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
-    margin-bottom: var(--space-2);
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-bottom: 8px;
 }
 
 .statValue {
-    font-size: var(--text-2xl);
+    font-size: 1.5rem;
     font-weight: 700;
 }
 
 .statValue.excellent {
-    color: var(--success-500);
+    color: #A3FF3F;
 }
 
 .statValue.good {
-    color: var(--success-600);
+    color: #5cb815;
 }
 
 .statValue.fair {
@@ -124,18 +124,18 @@
 
 /* Card */
 .card {
-    background: var(--bg-primary);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-xl);
-    padding: var(--space-6);
-    margin-bottom: var(--space-6);
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 24px;
 }
 
 .cardTitle {
-    font-size: var(--text-lg);
+    font-size: 1.125rem;
     font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: var(--space-5);
+    color: #0f0f0f;
+    margin-bottom: 20px;
 }
 
 /* Uptime Graph */
@@ -143,13 +143,13 @@
     display: flex;
     gap: 2px;
     height: 40px;
-    margin-bottom: var(--space-2);
+    margin-bottom: 8px;
 }
 
 .uptimeBar {
     flex: 1;
     border-radius: 2px;
-    transition: opacity var(--transition-fast);
+    transition: opacity 150ms ease;
     cursor: pointer;
 }
 
@@ -162,7 +162,7 @@
 }
 
 .uptimeGood {
-    background: var(--success-500);
+    background: #A3FF3F;
 }
 
 .uptimePartial {
@@ -176,8 +176,8 @@
 .uptimeLegend {
     display: flex;
     justify-content: space-between;
-    font-size: var(--text-xs);
-    color: var(--text-tertiary);
+    font-size: 0.75rem;
+    color: #9ca3af;
 }
 
 /* Incidents */
@@ -185,34 +185,34 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: var(--space-8);
-    color: var(--success-500);
+    padding: 32px;
+    color: #A3FF3F;
     text-align: center;
 }
 
 .noIncidents p {
-    margin-top: var(--space-3);
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
+    margin-top: 12px;
+    font-size: 0.875rem;
+    color: #6b7280;
 }
 
 .incidentList {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: 16px;
 }
 
 .incident {
-    padding: var(--space-4);
-    background: var(--bg-secondary);
-    border-radius: var(--radius-lg);
+    padding: 16px;
+    background: #f9fafb;
+    border-radius: 20px;
 }
 
 .incidentHeader {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
-    margin-bottom: var(--space-2);
+    gap: 12px;
+    margin-bottom: 8px;
 }
 
 .incidentIcon {
@@ -220,42 +220,42 @@
 }
 
 .incidentType {
-    font-size: var(--text-sm);
+    font-size: 0.875rem;
     font-weight: 600;
-    color: var(--text-primary);
+    color: #0f0f0f;
 }
 
 .incidentDate {
-    font-size: var(--text-xs);
-    color: var(--text-tertiary);
+    font-size: 0.75rem;
+    color: #9ca3af;
     margin-left: auto;
 }
 
 .incidentDetails {
     display: flex;
-    gap: var(--space-4);
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
+    gap: 16px;
+    font-size: 0.875rem;
+    color: #6b7280;
 }
 
 .resolved {
-    color: var(--success-500);
+    color: #A3FF3F;
 }
 
 /* Footer */
 .footer {
-    padding: var(--space-6) 0;
-    border-top: 1px solid var(--border-light);
+    padding: 24px 0;
+    border-top: 1px solid #e5e7eb;
     text-align: center;
 }
 
 .footer p {
-    font-size: var(--text-sm);
-    color: var(--text-tertiary);
+    font-size: 0.875rem;
+    color: #9ca3af;
 }
 
 .footer a {
-    color: var(--primary-500);
+    color: #A3FF3F;
     text-decoration: none;
 }
 

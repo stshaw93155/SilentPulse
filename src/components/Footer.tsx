@@ -12,7 +12,7 @@ export default function Footer() {
                             <div className={styles.logoIcon}>
                                 <Zap size={18} />
                             </div>
-                            <span className={styles.logoText}>BrokFinder</span>
+                            <span className={styles.logoText}>SilentPulse</span>
                         </Link>
                         <p className={styles.tagline}>
                             Simple, affordable website monitoring. Know when your site goes down.
@@ -27,7 +27,7 @@ export default function Footer() {
                             <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className={styles.socialLink}>
                                 <Linkedin size={18} />
                             </a>
-                            <a href="mailto:hello@brokfinder.com" className={styles.socialLink}>
+                            <a href="mailto:hello@SilentPulse.com" className={styles.socialLink}>
                                 <Mail size={18} />
                             </a>
                         </div>
@@ -65,7 +65,7 @@ export default function Footer() {
 
                 <div className={styles.bottom}>
                     <p className={styles.copyright}>
-                        © {new Date().getFullYear()} BrokFinder. All rights reserved.
+                        © {new Date().getFullYear()} SilentPulse. All rights reserved.
                     </p>
                     <p className={styles.built}>
                         Built with ❤️ for small businesses & creators

@@ -1,8 +1,8 @@
 
 import { Resend } from 'resend'
-import prisma from './prisma'
-import { MARKETING_TEMPLATES, MarketingEmailState } from './marketing-templates'
-import { trackEmailSent } from './email-quota'
+import prisma from './database'
+import { MARKETING_TEMPLATES, MarketingEmailState } from './email/marketing-templates'
+import { trackEmailSent } from './email/quota'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
@@ -81,7 +81,7 @@ export async function sendMarketingEmail(
 
         // 5. Send email
         const { error } = await resend.emails.send({
-            from: `Sumit Shaw (BrokFinder) <${FROM_EMAIL}>`,
+            from: `Sumit Shaw (SilentPulse) <${FROM_EMAIL}>`,
             to: user.email,
             replyTo: REPLY_TO,
             subject,

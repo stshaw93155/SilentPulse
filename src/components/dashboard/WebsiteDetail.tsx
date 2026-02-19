@@ -13,6 +13,7 @@ import { ResponseTimeChart } from './analytics/ResponseTimeChart'
 import { UptimeGauge } from './analytics/UptimeGauge'
 import { TrafficOverview } from './analytics/TrafficOverview'
 import { TrackingSnippet } from './analytics/TrackingSnippet'
+import CrawlProgress from './CrawlProgress'
 
 
 interface WebsiteData {
@@ -225,35 +226,30 @@ export default function WebsiteDetail({ website, initialTab = 'overview' }: { we
                         <div className={styles.status}>
                             <div className={`${styles.pulseDot} ${website.isUp ? styles.pulseUp : styles.pulseDown}`} />
                             {website.isUp ? (
-                                <CheckCircle size={24} className={styles.statusUp} />
+                                <CheckCircle size={20} className={styles.statusUp} />
                             ) : (
-                                <XCircle size={24} className={styles.statusDown} />
+                                <XCircle size={20} className={styles.statusDown} />
                             )}
                         </div>
-                        <div>
-                            <h1 className={styles.title}>{website.name}</h1>
-                            <a href={website.url} target="_blank" rel="noopener noreferrer" className={styles.url}>
-                                {website.url.replace(/^https?:\/\//, '')}
-                                <ExternalLink size={14} />
-                            </a>
-                        </div>
+                        <h1 className={styles.title}>{website.name}</h1>
+                        <a href={website.url} target="_blank" rel="noopener noreferrer" className={styles.url}>
+                            {website.url.replace(/^https?:\/\//, '')}
+                            <ExternalLink size={12} />
+                        </a>
                     </div>
 
                     <div className={styles.headerActions}>
                         <button onClick={handleCheckNow} className={styles.checkBtn} disabled={isChecking}>
-                            {isChecking ? <Loader2 size={16} className={styles.spinner} /> : <Play size={16} />}
+                            {isChecking ? <Loader2 size={14} className={styles.spinner} /> : <Play size={14} />}
                             Check Now
                         </button>
                         <button onClick={handleScanLinks} className={styles.scanBtn} disabled={isScanning}>
-                            {isScanning ? <Loader2 size={16} className={styles.spinner} /> : <Link2 size={16} />}
+                            {isScanning ? <Loader2 size={14} className={styles.spinner} /> : <Link2 size={14} />}
                             Scan Links
                         </button>
-                        <Link href={`/dashboard/websites/${website.id}/settings`} className={styles.settingsBtn}>
-                            <Settings size={16} />
-                        </Link>
                         {website.statusPageSlug && (
                             <Link href={`/status/${website.statusPageSlug}`} className={styles.shareBtn} target="_blank">
-                                <Share2 size={16} />
+                                <Share2 size={14} />
                             </Link>
                         )}
                     </div>
@@ -333,7 +329,7 @@ export default function WebsiteDetail({ website, initialTab = 'overview' }: { we
                             <ResponseTimeChart data={responseTimeData} />
                         </div>
 
-                        {/* Uptime Gauge */}
+                        {/* Uptime Gauge + Breakdown */}
                         <div className={`${styles.card} ${styles.gaugeCard}`}>
                             <div className={styles.cardHeader}>
                                 <h2 className={styles.cardTitle}>
@@ -342,6 +338,34 @@ export default function WebsiteDetail({ website, initialTab = 'overview' }: { we
                                 </h2>
                             </div>
                             <UptimeGauge value={website.stats.uptime30d} />
+                            {/* Uptime breakdown bars */}
+                            <div className={styles.uptimeBreakdown}>
+                                <div className={styles.uptimeRow}>
+                                    <span className={styles.uptimeRowLabel}>24h</span>
+                                    <div className={styles.uptimeBarTrack}>
+                                        <div className={styles.uptimeBarFill} style={{ width: `${website.stats.uptime24h}%`, background: website.stats.uptime24h >= 99 ? '#A3FF3F' : website.stats.uptime24h >= 95 ? '#eab308' : '#ef4444' }} />
+                                    </div>
+                                    <span className={styles.uptimeRowVal}>{website.stats.uptime24h}%</span>
+                                </div>
+                                <div className={styles.uptimeRow}>
+                                    <span className={styles.uptimeRowLabel}>7d</span>
+                                    <div className={styles.uptimeBarTrack}>
+                                        <div className={styles.uptimeBarFill} style={{ width: `${website.stats.uptime7d}%`, background: website.stats.uptime7d >= 99 ? '#A3FF3F' : website.stats.uptime7d >= 95 ? '#eab308' : '#ef4444' }} />
+                                    </div>
+                                    <span className={styles.uptimeRowVal}>{website.stats.uptime7d}%</span>
+                                </div>
+                                <div className={styles.uptimeRow}>
+                                    <span className={styles.uptimeRowLabel}>30d</span>
+                                    <div className={styles.uptimeBarTrack}>
+                                        <div className={styles.uptimeBarFill} style={{ width: `${website.stats.uptime30d}%`, background: website.stats.uptime30d >= 99 ? '#A3FF3F' : website.stats.uptime30d >= 95 ? '#eab308' : '#ef4444' }} />
+                                    </div>
+                                    <span className={styles.uptimeRowVal}>{website.stats.uptime30d}%</span>
+                                </div>
+                            </div>
+                            <div className={styles.uptimeStatus}>
+                                <span className={`${styles.uptimeDot} ${website.isUp ? styles.pulseUp : styles.pulseDown}`} />
+                                <span className={styles.uptimeStatusLabel}>{website.isUp ? 'Currently Online' : 'Currently Offline'}</span>
+                            </div>
                         </div>
 
                         {/* Quick Stats */}
@@ -351,26 +375,71 @@ export default function WebsiteDetail({ website, initialTab = 'overview' }: { we
                             </div>
                             <div className={styles.quickStatsGrid}>
                                 <div className={styles.quickStat}>
-                                    <span className={styles.quickStatLabel}>Avg Response</span>
-                                    <span className={styles.quickStatValue}>{website.stats.avgResponse24h || '-'} ms</span>
+                                    <div className={styles.qsIcon} style={{ background: 'rgba(139,92,246,0.12)', color: '#8B5CF6' }}>
+                                        <TrendingUp size={16} />
+                                    </div>
+                                    <div className={styles.qsContent}>
+                                        <span className={styles.quickStatLabel}>Avg Response</span>
+                                        <span className={styles.quickStatValue}>{website.stats.avgResponse24h || '—'}ms</span>
+                                    </div>
                                 </div>
                                 <div className={styles.quickStat}>
-                                    <span className={styles.quickStatLabel}>Broken Links</span>
-                                    <span className={`${styles.quickStatValue} ${website.brokenLinks.length > 0 ? styles.textError : ''}`}>
-                                        {website.brokenLinks.length}
-                                    </span>
+                                    <div className={styles.qsIcon} style={{ background: 'rgba(59,130,246,0.12)', color: '#3b82f6' }}>
+                                        <Clock size={16} />
+                                    </div>
+                                    <div className={styles.qsContent}>
+                                        <span className={styles.quickStatLabel}>Current Response</span>
+                                        <span className={styles.quickStatValue}>{website.stats.currentResponseTime || '—'}ms</span>
+                                    </div>
                                 </div>
                                 <div className={styles.quickStat}>
-                                    <span className={styles.quickStatLabel}>Last Check</span>
-                                    <span className={styles.quickStatValue}>
-                                        {website.lastCheck
-                                            ? formatDistanceToNow(new Date(website.lastCheck), { addSuffix: true })
-                                            : 'Never'}
-                                    </span>
+                                    <div className={styles.qsIcon} style={{ background: website.brokenLinks.length > 0 ? 'rgba(239,68,68,0.12)' : 'rgba(163,255,63,0.15)', color: website.brokenLinks.length > 0 ? '#ef4444' : '#3a7d00' }}>
+                                        <Link2 size={16} />
+                                    </div>
+                                    <div className={styles.qsContent}>
+                                        <span className={styles.quickStatLabel}>Broken Links</span>
+                                        <span className={`${styles.quickStatValue} ${website.brokenLinks.length > 0 ? styles.textError : ''}`}>
+                                            {website.brokenLinks.length}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className={styles.quickStat}>
+                                    <div className={styles.qsIcon} style={{ background: 'rgba(245,158,11,0.12)', color: '#f59e0b' }}>
+                                        <AlertTriangle size={16} />
+                                    </div>
+                                    <div className={styles.qsContent}>
+                                        <span className={styles.quickStatLabel}>Incidents</span>
+                                        <span className={styles.quickStatValue}>{website.incidents.length}</span>
+                                    </div>
+                                </div>
+                                <div className={styles.quickStat}>
+                                    <div className={styles.qsIcon} style={{ background: 'rgba(16,185,129,0.12)', color: '#10b981' }}>
+                                        <CheckCircle size={16} />
+                                    </div>
+                                    <div className={styles.qsContent}>
+                                        <span className={styles.quickStatLabel}>Last Check</span>
+                                        <span className={styles.quickStatValue}>
+                                            {website.lastCheck
+                                                ? formatDistanceToNow(new Date(website.lastCheck), { addSuffix: true })
+                                                : 'Never'}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className={styles.quickStat}>
+                                    <div className={styles.qsIcon} style={{ background: 'rgba(107,114,128,0.12)', color: '#6b7280' }}>
+                                        <Settings size={16} />
+                                    </div>
+                                    <div className={styles.qsContent}>
+                                        <span className={styles.quickStatLabel}>Check Interval</span>
+                                        <span className={styles.quickStatValue}>Every {website.checkInterval}m</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+
+                    {/* Crawl Progress Visualization */}
+                    <CrawlProgress websiteId={website.id} />
 
                     <div className={styles.mainGrid}>
                         {/* Recent Checks */}
@@ -422,11 +491,16 @@ export default function WebsiteDetail({ website, initialTab = 'overview' }: { we
                                     {website.brokenLinks.slice(0, 10).map(link => (
                                         <div key={link.id} className={styles.brokenLinkItem}>
                                             <div className={styles.brokenLinkBadge}>
-                                                {link.errorType}
+                                                {link.statusCode
+                                                    ? `HTTP ${link.statusCode}`
+                                                    : (link.errorType || 'Error').replace(/_/g, ' ')}
                                             </div>
                                             <div className={styles.brokenLinkInfo}>
                                                 <span className={styles.brokenUrl}>{link.brokenUrl}</span>
-                                                <span className={styles.sourceUrl}>Found on: {link.sourceUrl}</span>
+                                                <span className={styles.sourceUrl}>
+                                                    Found on: {link.sourceUrl}
+                                                    {link.linkText ? ` • "${link.linkText}"` : ''}
+                                                </span>
                                             </div>
                                         </div>
                                     ))}

@@ -1,14 +1,44 @@
+'use client'
+
 import Link from 'next/link'
-import { ArrowLeft, Calendar, User, Clock, ArrowRight } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowLeft, Calendar, User, Clock, ArrowRight, CheckCircle } from 'lucide-react'
 import styles from './blog.module.css'
 import { blogPosts } from '@/lib/blogPosts'
 
-export const metadata = {
-    title: 'Blog | BrokFinder',
-    description: 'Latest articles, guides, and updates from the BrokFinder team',
-}
-
 export default function BlogPage() {
+    const [email, setEmail] = useState('')
+    const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+    const [message, setMessage] = useState('')
+
+    const handleSubscribe = async () => {
+        if (!email || !email.includes('@')) {
+            setStatus('error')
+            setMessage('Please enter a valid email address.')
+            return
+        }
+        setStatus('loading')
+        try {
+            const res = await fetch('/api/notifications/subscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email }),
+            })
+            const data = await res.json()
+            if (res.ok) {
+                setStatus('success')
+                setMessage(data.message || 'Subscribed successfully!')
+                setEmail('')
+            } else {
+                setStatus('error')
+                setMessage(data.error || 'Something went wrong. Please try again.')
+            }
+        } catch {
+            setStatus('error')
+            setMessage('Network error. Please try again.')
+        }
+    }
+
     return (
         <div className={styles.page}>
             <div className={styles.bgOrb1}></div>
@@ -20,7 +50,7 @@ export default function BlogPage() {
                 </Link>
 
                 <header className={styles.header}>
-                    <h1>The BrokFinder <span>Blog</span></h1>
+                    <h1>The SilentPulse <span>Blog</span></h1>
                     <p className={styles.subtitle}>
                         Insights, guides, and best practices for website monitoring and uptime management
                     </p>
@@ -59,14 +89,34 @@ export default function BlogPage() {
                     <p>
                         Subscribe to our newsletter to get the latest articles and monitoring tips delivered to your inbox.
                     </p>
-                    <div className={styles.newsletter}>
-                        <input
-                            type="email"
-                            placeholder="Enter your email"
-                            className={styles.emailInput}
-                        />
-                        <button className={styles.subscribeBtn}>Subscribe</button>
-                    </div>
+                    {status === 'success' ? (
+                        <div className={styles.successMsg}>
+                            <CheckCircle size={20} />
+                            {message}
+                        </div>
+                    ) : (
+                        <div className={styles.newsletter}>
+                            <input
+                                type="email"
+                                placeholder="Enter your email"
+                                className={styles.emailInput}
+                                value={email}
+                                onChange={(e) => { setEmail(e.target.value); setStatus('idle') }}
+                                onKeyDown={(e) => e.key === 'Enter' && handleSubscribe()}
+                                disabled={status === 'loading'}
+                            />
+                            <button
+                                className={styles.subscribeBtn}
+                                onClick={handleSubscribe}
+                                disabled={status === 'loading'}
+                            >
+                                {status === 'loading' ? 'Subscribing…' : 'Subscribe'}
+                            </button>
+                        </div>
+                    )}
+                    {status === 'error' && (
+                        <p className={styles.errorMsg}>{message}</p>
+                    )}
                 </section>
             </div>
         </div>

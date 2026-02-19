@@ -1,5 +1,5 @@
 import { getSession } from '@/lib/auth'
-import prisma from '@/lib/prisma'
+import prisma from '@/lib/database'
 import BrokenLinksPage from '@/components/dashboard/BrokenLinksPage'
 
 async function getBrokenLinks(userId: string) {

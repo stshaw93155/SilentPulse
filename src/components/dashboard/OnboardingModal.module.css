@@ -1,37 +1,25 @@
+/* OnboardingModal — Fintech Premium Style */
+
 .overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 1000;
-    animation: fadeIn 0.2s ease-out;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
+    padding: 16px;
+    backdrop-filter: blur(4px);
 }
 
 .modal {
-    background: var(--surface);
-    border-radius: 20px;
-    padding: 2.5rem;
-    max-width: 480px;
-    width: 90%;
-    position: relative;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-    animation: slideUp 0.3s ease-out;
+    background: #ffffff;
+    border-radius: 28px;
+    width: 100%;
+    max-width: 520px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    animation: slideUp 300ms ease;
 }
 
 @keyframes slideUp {
@@ -46,176 +34,167 @@
     }
 }
 
-.closeBtn {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    background: none;
-    border: none;
-    color: var(--text-tertiary);
-    cursor: pointer;
-    padding: 0.5rem;
-    border-radius: 8px;
-    transition: all 0.2s;
-}
-
-.closeBtn:hover {
-    background: var(--surface-hover);
-    color: var(--text-secondary);
-}
-
+/* ── Header ── */
 .header {
-    text-align: center;
-    margin-bottom: 2rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 28px 28px 0;
 }
 
-.sparkle {
-    display: inline-flex;
+.closeBtn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: none;
+    background: #f0f0f0;
+    color: #8B8B8B;
+    display: flex;
     align-items: center;
     justify-content: center;
-    width: 48px;
-    height: 48px;
-    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
-    border-radius: 12px;
-    color: white;
-    margin-bottom: 1rem;
+    cursor: pointer;
+    flex-shrink: 0;
 }
 
-.title {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: 0.5rem;
-}
-
-.subtitle {
-    font-size: 0.95rem;
-    color: var(--text-secondary);
-}
-
+/* ── Content ── */
 .content {
-    text-align: center;
-    padding: 1.5rem 0;
-    min-height: 180px;
+    padding: 24px 28px 28px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    gap: 20px;
 }
 
 .iconWrapper {
-    display: inline-flex;
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: rgba(163, 255, 63, 0.15);
+    color: #5cb815;
+    display: flex;
     align-items: center;
     justify-content: center;
-    width: 80px;
-    height: 80px;
-    background: var(--primary-100);
-    border-radius: 20px;
-    color: var(--primary-600);
-    margin-bottom: 1.5rem;
+    margin-bottom: 4px;
+}
+
+.sparkle {
+    color: #A3FF3F;
+}
+
+.title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #111111;
+    letter-spacing: -0.03em;
+    margin: 0 0 6px;
+}
+
+.subtitle {
+    font-size: 0.875rem;
+    color: #8B8B8B;
+    margin: 0;
+    line-height: 1.6;
 }
 
 .stepTitle {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #111111;
+    margin: 0 0 6px;
 }
 
 .stepDescription {
-    font-size: 0.95rem;
-    color: var(--text-secondary);
+    font-size: 0.875rem;
+    color: #8B8B8B;
+    margin: 0;
     line-height: 1.6;
-    max-width: 360px;
 }
 
+/* ── Dots ── */
 .dots {
     display: flex;
+    align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    margin: 1.5rem 0;
+    gap: 8px;
 }
 
 .dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--border);
-    border: none;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.dot:hover {
-    background: var(--text-tertiary);
+    background: #e5e5e5;
+    transition: all 200ms ease;
 }
 
 .dot.active {
+    background: #A3FF3F;
     width: 24px;
     border-radius: 4px;
-    background: var(--primary-500);
 }
 
+/* ── Actions ── */
 .actions {
     display: flex;
-    justify-content: center;
-    gap: 1rem;
-    margin-top: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
 
 .skipBtn {
-    padding: 0.75rem 1.5rem;
-    background: none;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: var(--text-secondary);
+    padding: 10px 20px;
+    background: transparent;
+    color: #8B8B8B;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 9999px;
+    border: none;
     cursor: pointer;
-    transition: all 0.2s;
+    font-family: inherit;
+    transition: color 150ms ease;
 }
 
 .skipBtn:hover {
-    background: var(--surface-hover);
-    border-color: var(--text-tertiary);
+    color: #111111;
 }
 
 .nextBtn {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    background: var(--primary-500);
+    gap: 8px;
+    padding: 10px 24px;
+    background: #111111;
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 700;
+    border-radius: 9999px;
     border: none;
-    border-radius: 10px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: white;
     cursor: pointer;
-    transition: all 0.2s;
+    font-family: inherit;
+    transition: all 150ms ease;
 }
 
 .nextBtn:hover {
-    background: var(--primary-600);
+    background: #A3FF3F;
+    color: #111111;
 }
 
 .getStartedBtn {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.875rem 2rem;
-    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    gap: 8px;
+    padding: 12px 28px;
+    background: #A3FF3F;
+    color: #111111;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border-radius: 9999px;
     border: none;
-    border-radius: 12px;
-    font-size: 1rem;
-    font-weight: 600;
-    color: white;
     cursor: pointer;
-    transition: all 0.2s;
-    text-decoration: none;
+    font-family: inherit;
+    transition: all 150ms ease;
+    box-shadow: 0 4px 16px rgba(163, 255, 63, 0.35);
 }
 
 .getStartedBtn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px -4px rgba(var(--primary-rgb), 0.4);
+    background: #8de82e;
+    transform: translateY(-1px);
 }

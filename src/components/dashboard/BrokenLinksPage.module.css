@@ -1,133 +1,138 @@
+/* ============================================
+   BrokenLinksPage — Fintech Premium Style
+   ============================================ */
+
 .container {
-    max-width: 1200px;
-    margin: 0 auto;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }
 
 .header {
-    margin-bottom: var(--space-8);
+    margin-bottom: 4px;
 }
 
 .title {
-    font-size: var(--text-2xl);
-    font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: var(--space-1);
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #111111;
+    letter-spacing: -0.03em;
+    margin: 0 0 4px;
 }
 
 .subtitle {
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
+    font-size: 0.875rem;
+    color: #8B8B8B;
+    margin: 0;
 }
 
-/* Empty State */
+/* ── Empty State ───────────────────────────── */
 .emptyState {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: var(--space-16);
-    background: var(--bg-primary);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-xl);
+    padding: 80px 24px;
     text-align: center;
+    gap: 16px;
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
 }
 
 .emptyIcon {
-    color: var(--success-400);
-    margin-bottom: var(--space-6);
+    color: #A3FF3F;
 }
 
-.emptyState h2 {
-    font-size: var(--text-xl);
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: var(--space-2);
+.emptyState h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #111111;
+    margin: 0;
 }
 
 .emptyState p {
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
+    font-size: 0.875rem;
+    color: #8B8B8B;
+    margin: 0;
 }
 
-/* Groups */
+/* ── Groups ────────────────────────────────── */
 .groups {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: 16px;
 }
 
 .group {
-    background: var(--bg-primary);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-xl);
+    background: #ffffff;
+    border-radius: 24px;
     overflow: hidden;
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
 }
 
 .groupHeader {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    width: 100%;
-    padding: var(--space-4) var(--space-5);
-    background: transparent;
-    border: none;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid #f0f0f0;
     cursor: pointer;
-    text-align: left;
-    transition: background var(--transition-fast);
+    transition: background 150ms ease;
 }
 
 .groupHeader:hover {
-    background: var(--bg-secondary);
+    background: #fafafa;
 }
 
 .groupLeft {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
-    color: var(--text-secondary);
+    gap: 12px;
 }
 
 .groupName {
-    font-size: var(--text-base);
-    font-weight: 600;
-    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #111111;
 }
 
 .groupCount {
-    padding: 2px 8px;
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--error-600);
-    background: var(--error-100);
-    border-radius: var(--radius-full);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 8px;
+    background: rgba(239, 68, 68, 0.10);
+    color: #b91c1c;
+    font-size: 0.72rem;
+    font-weight: 800;
+    border-radius: 9999px;
 }
 
-.viewLink {
-    font-size: var(--text-sm);
-    color: var(--primary-500);
-    text-decoration: none;
-}
-
-.viewLink:hover {
-    text-decoration: underline;
-}
-
-/* Links List */
+/* ── Links List ────────────────────────────── */
 .linksList {
-    border-top: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
 }
 
 .linkItem {
     display: flex;
-    justify-content: space-between;
     align-items: flex-start;
-    gap: var(--space-4);
-    padding: var(--space-4) var(--space-5);
-    border-bottom: 1px solid var(--border-light);
+    gap: 16px;
+    padding: 16px 24px;
+    border-bottom: 1px solid #f5f5f5;
+    transition: background 150ms ease;
 }
 
 .linkItem:last-child {
     border-bottom: none;
+}
+
+.linkItem:hover {
+    background: #fafafa;
 }
 
 .linkMain {
@@ -135,72 +140,112 @@
     min-width: 0;
 }
 
-.linkBadge {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    padding: 2px 8px;
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--error-600);
-    background: var(--error-100);
-    border-radius: var(--radius-sm);
-    margin-bottom: var(--space-2);
-}
-
 .linkInfo {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
 }
 
 .brokenUrl {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    font-size: var(--text-sm);
-    font-weight: 500;
-    color: var(--text-primary);
-    text-decoration: none;
-    word-break: break-all;
-}
-
-.brokenUrl:hover {
-    color: var(--primary-500);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #111111;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 400px;
 }
 
 .linkMeta {
     display: flex;
+    align-items: center;
+    gap: 8px;
     flex-wrap: wrap;
-    gap: var(--space-2);
-    font-size: var(--text-xs);
-    color: var(--text-tertiary);
+}
+
+.viewLink {
+    font-size: 0.75rem;
+    color: #8B5CF6;
+    text-decoration: none;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.viewLink:hover {
+    text-decoration: underline;
+}
+
+/* ── Error Badges ──────────────────────────── */
+.errorBadgeContainer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.errorBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.httpError {
+    background: rgba(239, 68, 68, 0.10);
+    color: #b91c1c;
+}
+
+.networkError {
+    background: rgba(245, 158, 11, 0.12);
+    color: #92400e;
+}
+
+.errorExplanation {
+    font-size: 0.75rem;
+    color: #8B8B8B;
+    margin-top: 4px;
+    line-height: 1.5;
 }
 
 .resolveBtn {
-    flex-shrink: 0;
-    padding: var(--space-2) var(--space-3);
-    font-size: var(--text-xs);
-    font-weight: 500;
-    color: var(--success-600);
-    background: var(--success-50);
-    border: 1px solid var(--success-200);
-    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    background: #f0f0f0;
+    color: #111111;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 9999px;
+    border: none;
     cursor: pointer;
-    transition: all var(--transition-fast);
+    font-family: inherit;
+    flex-shrink: 0;
+    transition: all 150ms ease;
 }
 
 .resolveBtn:hover {
-    background: var(--success-100);
+    background: #A3FF3F;
 }
 
 @media (max-width: 768px) {
-    .linkItem {
-        flex-direction: column;
-        gap: var(--space-3);
+    .container {
+        padding: 16px;
     }
 
-    .resolveBtn {
-        align-self: flex-start;
+    .linkItem {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .brokenUrl {
+        max-width: 100%;
     }
 }

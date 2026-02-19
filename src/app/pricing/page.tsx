@@ -3,7 +3,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 
 export const metadata = {
-    title: 'Pricing - BrokFinder',
+    title: 'Pricing - SilentPulse',
     description: 'Choose the right plan for your website monitoring needs',
 }
 

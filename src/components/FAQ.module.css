@@ -1,156 +1,137 @@
+/* FAQ — clean accordion */
+
 .faq {
-    padding: var(--space-24) 0;
-    background: var(--bg-secondary);
+    padding: 96px 0;
+    background: #f8f9fb;
+    position: relative;
 }
 
 .container {
-    max-width: 800px;
+    max-width: 760px;
     margin: 0 auto;
-    padding: 0 var(--space-6);
+    padding: 0 24px;
 }
 
 .header {
     text-align: center;
-    margin-bottom: var(--space-12);
+    margin-bottom: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
 }
 
 .badge {
-    display: inline-block;
-    padding: var(--space-1) var(--space-3);
-    background: var(--primary-100);
-    color: var(--primary-600);
-    font-size: var(--text-xs);
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 14px;
+    background: #faf5ff;
+    color: #7e22ce;
+    border: 1px solid #e9d5ff;
+    font-size: 0.75rem;
     font-weight: 600;
+    border-radius: 9999px;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    border-radius: var(--radius-full);
-    margin-bottom: var(--space-4);
 }
 
 .title {
-    font-size: var(--text-4xl);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
     font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--text-primary);
-    margin-bottom: var(--space-4);
+    color: #0f0f0f;
+    letter-spacing: -0.03em;
 }
 
 .titleGradient {
-    background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+    background: linear-gradient(135deg, #a8ff3e 0%, #c084fc 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
 }
 
 .subtitle {
-    font-size: var(--text-lg);
-    color: var(--text-secondary);
-    line-height: 1.7;
+    font-size: 1rem;
+    color: #6b7280;
 }
 
-.contactLink {
-    color: var(--primary-500);
-    text-decoration: none;
-    font-weight: 500;
-}
-
-.contactLink:hover {
-    text-decoration: underline;
-}
-
+/* List */
 .list {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: 8px;
 }
 
+/* Item */
 .item {
-    background: var(--bg-primary);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-xl);
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
     overflow: hidden;
-    transition: all var(--transition-base);
+    transition: all 200ms ease;
 }
 
 .item:hover {
-    border-color: var(--border-medium);
+    border-color: #d1d5db;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
 }
 
 .itemOpen {
-    box-shadow: var(--shadow-md);
+    border-color: #a8ff3e;
+    box-shadow: 0 0 0 1px rgba(168, 255, 62, 0.3);
 }
 
 .question {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     width: 100%;
-    padding: var(--space-5) var(--space-6);
-    font-size: var(--text-base);
-    font-weight: 600;
-    color: var(--text-primary);
-    text-align: left;
-    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    background: none;
     border: none;
     cursor: pointer;
-    transition: color var(--transition-fast);
+    text-align: left;
+    gap: 16px;
+    transition: all 150ms ease;
 }
 
-.question:hover {
-    color: var(--primary-600);
+.questionText {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #0f0f0f;
+    line-height: 1.4;
 }
 
 .icon {
     flex-shrink: 0;
-    color: var(--text-tertiary);
-    transition: transform var(--transition-base);
+    width: 28px;
+    height: 28px;
+    background: #f3f4f6;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    transition: all 200ms ease;
 }
 
-.iconRotate {
+.itemOpen .icon {
+    background: #a8ff3e;
+    color: #0f0f0f;
     transform: rotate(180deg);
-    color: var(--primary-500);
 }
 
 .answer {
-    padding: 0 var(--space-6) var(--space-5);
-    animation: fadeIn var(--transition-fast) ease-out;
-}
-
-.answer p {
-    font-size: var(--text-base);
-    color: var(--text-secondary);
+    padding: 0 20px 18px;
+    font-size: 0.9rem;
+    color: #6b7280;
     line-height: 1.7;
+    border-top: 1px solid #f3f4f6;
+    padding-top: 14px;
 }
 
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-@media (max-width: 768px) {
+/* Responsive */
+@media (max-width: 640px) {
     .faq {
-        padding: var(--space-16) 0;
-    }
-
-    .title {
-        font-size: var(--text-3xl);
-    }
-
-    .question {
-        padding: var(--space-4) var(--space-5);
-        font-size: var(--text-sm);
-    }
-
-    .answer {
-        padding: 0 var(--space-5) var(--space-4);
-    }
-
-    .answer p {
-        font-size: var(--text-sm);
+        padding: 64px 0;
     }
 }

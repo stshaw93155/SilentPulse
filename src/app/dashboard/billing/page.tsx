@@ -1,5 +1,5 @@
 import { getSession } from '@/lib/auth'
-import prisma from '@/lib/prisma'
+import prisma from '@/lib/database'
 import BillingPage from '@/components/dashboard/BillingPage'
 
 export default async function Billing() {

@@ -1,11 +1,11 @@
 
 import { NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
+import prisma from '@/lib/database'
 import { hash } from 'bcryptjs'
 
 export async function GET() {
     try {
-        const email = 'test@brokfinder.com'
+        const email = 'test@SilentPulse.com'
         const passwordHash = await hash('Test@123', 10)
 
         const user = await prisma.user.upsert({

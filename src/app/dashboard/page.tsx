@@ -1,5 +1,5 @@
 import { getSession } from '@/lib/auth'
-import prisma from '@/lib/prisma'
+import prisma from '@/lib/database'
 import DashboardOverview from '@/components/dashboard/Overview'
 
 async function getDashboardData(userId: string) {
@@ -9,7 +9,7 @@ async function getDashboardData(userId: string) {
         include: {
             uptimeChecks: {
                 orderBy: { checkedAt: 'desc' },
-                take: 100,
+                take: 200,
             },
             brokenLinks: {
                 where: { isResolved: false },
@@ -54,18 +54,38 @@ async function getDashboardData(userId: string) {
     const activeIncidents = websites.reduce((sum, w) => sum + w.incidents.length, 0)
 
     // Calculate overall uptime (last 24h)
-    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000)
+    const now = Date.now()
+    const oneDayAgo = new Date(now - 24 * 60 * 60 * 1000)
     let totalChecks = 0
     let upChecks = 0
 
+    // Build hourly uptime array (index 0 = 23h ago, index 23 = current hour)
+    // For each hour slot, determine if the majority of checks were UP
+    const hourlyBuckets: { up: number; total: number }[] = Array.from({ length: 24 }, () => ({ up: 0, total: 0 }))
+
     websites.forEach(w => {
         w.uptimeChecks.forEach(c => {
-            if (new Date(c.checkedAt) >= oneDayAgo) {
+            const checkedAt = new Date(c.checkedAt)
+            if (checkedAt >= oneDayAgo) {
                 totalChecks++
                 if (c.isUp) upChecks++
+
+                // Which hour bucket does this check fall into?
+                const msAgo = now - checkedAt.getTime()
+                const hoursAgo = Math.floor(msAgo / (60 * 60 * 1000))
+                if (hoursAgo >= 0 && hoursAgo < 24) {
+                    const bucketIndex = 23 - hoursAgo
+                    hourlyBuckets[bucketIndex].total++
+                    if (c.isUp) hourlyBuckets[bucketIndex].up++
+                }
             }
         })
     })
+
+    // Convert buckets to boolean: true = up (or no data = assume up)
+    const hourlyUptime: boolean[] = hourlyBuckets.map(b =>
+        b.total === 0 ? true : b.up / b.total >= 0.5
+    )
 
     const overallUptime = totalChecks > 0 ? Math.round((upChecks / totalChecks) * 10000) / 100 : 100
 
@@ -78,6 +98,7 @@ async function getDashboardData(userId: string) {
             activeIncidents,
             overallUptime,
         },
+        hourlyUptime,
         websites: websites.map(w => ({
             id: w.id,
             name: w.name,

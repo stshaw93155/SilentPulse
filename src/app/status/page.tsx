@@ -3,8 +3,8 @@ import { ArrowLeft, Zap, CheckCircle, XCircle, Clock, Activity } from 'lucide-re
 import styles from './status.module.css'
 
 export const metadata = {
-    title: 'Status Page | BrokFinder',
-    description: 'Current system status and uptime for BrokFinder services',
+    title: 'Status Page | SilentPulse',
+    description: 'Current system status and uptime for SilentPulse services',
 }
 
 export default function StatusPage() {
@@ -25,7 +25,7 @@ export default function StatusPage() {
                     </div>
                     <h1>System <span>Status</span></h1>
                     <p className={styles.subtitle}>
-                        Real-time status and uptime monitoring for all BrokFinder services
+                        Real-time status and uptime monitoring for all SilentPulse services
                     </p>
                 </header>
 

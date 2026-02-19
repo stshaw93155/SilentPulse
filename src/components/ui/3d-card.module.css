@@ -1,0 +1,36 @@
+/* 3D Card — perspective + tilt + glare */
+
+.perspective {
+    perspective: 1000px;
+    width: 100%;
+    height: 100%;
+}
+
+.body {
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.35s cubic-bezier(0.03, 0.98, 0.52, 0.99);
+    will-change: transform;
+    border-radius: 16px;
+    overflow: hidden;
+    height: 100%;
+}
+
+.glare {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    pointer-events: none;
+    z-index: 2;
+    transition: background 0.15s ease-out;
+}
+
+.content {
+    position: relative;
+    transform-style: preserve-3d;
+}
+
+.item {
+    transition: transform 0.35s cubic-bezier(0.03, 0.98, 0.52, 0.99);
+    will-change: transform;
+}

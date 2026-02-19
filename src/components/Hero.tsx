@@ -3,7 +3,16 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { ArrowRight, CheckCircle, XCircle, AlertTriangle, Clock, Link2, Zap, Shield, Bell } from 'lucide-react'
+import { motion, AnimatePresence } from 'motion/react'
 import styles from './Hero.module.css'
+
+const rotatingPhrases = [
+    'Goes Down',
+    'Has Broken Links',
+    'Is Running Slow',
+    'Loses Visitors',
+    'Needs You',
+]
 
 // Animated status indicator
 function StatusIndicator() {
@@ -62,7 +71,13 @@ function StatusIndicator() {
             </div>
             <div className={styles.statusList}>
                 {sites.map((site, i) => (
-                    <div key={i} className={`${styles.statusItem} ${getStatusClass(site.status)}`}>
+                    <motion.div
+                        key={i}
+                        className={`${styles.statusItem} ${getStatusClass(site.status)}`}
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.6 + i * 0.08, type: 'spring', stiffness: 200, damping: 20 }}
+                    >
                         <div className={styles.statusItemLeft}>
                             {getStatusIcon(site.status)}
                             <span className={styles.siteName}>{site.name}</span>
@@ -78,7 +93,7 @@ function StatusIndicator() {
                                 {site.status === 'up' ? 'Operational' : site.status === 'down' ? 'Down' : 'Slow'}
                             </span>
                         </div>
-                    </div>
+                    </motion.div>
                 ))}
             </div>
             <div className={styles.statusFooter}>
@@ -90,6 +105,15 @@ function StatusIndicator() {
 }
 
 export default function Hero() {
+    const [phraseIndex, setPhraseIndex] = useState(0)
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setPhraseIndex(prev => (prev + 1) % rotatingPhrases.length)
+        }, 2500)
+        return () => clearInterval(interval)
+    }, [])
+
     return (
         <section className={styles.hero}>
             {/* Background Effects */}
@@ -100,21 +124,54 @@ export default function Hero() {
 
             <div className={styles.container}>
                 <div className={styles.content}>
-                    <div className={styles.badge}>
+                    <motion.div
+                        className={styles.badge}
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5, ease: 'easeOut' }}
+                    >
                         <Zap size={14} />
                         Trusted by 2,000+ websites
-                    </div>
+                    </motion.div>
 
-                    <h1 className={styles.title}>
+                    <motion.h1
+                        className={styles.title}
+                        initial={{ opacity: 0, y: 24 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
+                    >
                         Know When Your Site
-                        <span className={styles.titleGradient}> Goes Down</span>
-                    </h1>
+                        <span className={styles.rotatingWrapper}>
+                            <AnimatePresence mode="wait">
+                                <motion.span
+                                    key={phraseIndex}
+                                    className={styles.titleGradient}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -20 }}
+                                    transition={{ duration: 0.35, ease: 'easeInOut' }}
+                                >
+                                    {rotatingPhrases[phraseIndex]}
+                                </motion.span>
+                            </AnimatePresence>
+                        </span>
+                    </motion.h1>
 
-                    <p className={styles.subtitle}>
+                    <motion.p
+                        className={styles.subtitle}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, delay: 0.2, ease: 'easeOut' }}
+                    >
                         Simple, affordable website monitoring. Get instant alerts when your site is down and find broken links before your visitors do.
-                    </p>
+                    </motion.p>
 
-                    <div className={styles.cta}>
+                    <motion.div
+                        className={styles.cta}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, delay: 0.3, ease: 'easeOut' }}
+                    >
                         <Link href="/signup" className={`btn btn-primary btn-lg ${styles.ctaBtn}`}>
                             Start Monitoring Free
                             <ArrowRight size={18} />
@@ -122,31 +179,42 @@ export default function Hero() {
                         <p className={styles.ctaNote}>
                             No credit card required • 1 website free forever
                         </p>
-                    </div>
+                    </motion.div>
 
-                    <div className={styles.features}>
-                        <div className={styles.feature}>
-                            <CheckCircle size={18} className={styles.featureIcon} />
-                            <span>5-minute checks</span>
-                        </div>
-                        <div className={styles.feature}>
-                            <Link2 size={18} className={styles.featureIcon} />
-                            <span>Broken link detection</span>
-                        </div>
-                        <div className={styles.feature}>
-                            <Bell size={18} className={styles.featureIcon} />
-                            <span>Instant alerts</span>
-                        </div>
-                        <div className={styles.feature}>
-                            <Shield size={18} className={styles.featureIcon} />
-                            <span>SSL monitoring</span>
-                        </div>
-                    </div>
+                    <motion.div
+                        className={styles.features}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.5, delay: 0.45 }}
+                    >
+                        {[
+                            { icon: CheckCircle, label: '5-minute checks' },
+                            { icon: Link2, label: 'Broken link detection' },
+                            { icon: Bell, label: 'Instant alerts' },
+                            { icon: Shield, label: 'SSL monitoring' },
+                        ].map((item, i) => (
+                            <motion.div
+                                key={i}
+                                className={styles.feature}
+                                initial={{ opacity: 0, y: 12 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.5 + i * 0.07, duration: 0.4 }}
+                            >
+                                <item.icon size={18} className={styles.featureIcon} />
+                                <span>{item.label}</span>
+                            </motion.div>
+                        ))}
+                    </motion.div>
                 </div>
 
-                <div className={styles.visual}>
+                <motion.div
+                    className={styles.visual}
+                    initial={{ opacity: 0, x: 40, scale: 0.96 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    transition={{ duration: 0.7, delay: 0.3, type: 'spring', stiffness: 120, damping: 20 }}
+                >
                     <StatusIndicator />
-                </div>
+                </motion.div>
             </div>
         </section>
     )

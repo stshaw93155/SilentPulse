@@ -12,10 +12,10 @@ const sections = [
         content: `
 ## Quick Start Guide
 
-Welcome to BrokFinder! Follow these steps to start monitoring your websites:
+Welcome to SilentPulse! Follow these steps to start monitoring your websites:
 
 ### 1. Create an Account
-Sign up for a free account at [brokfinder.com/signup](/signup). No credit card required.
+Sign up for a free account at [SilentPulse.com/signup](/signup). No credit card required.
 
 ### 2. Add Your First Website
 1. Go to your Dashboard
@@ -39,7 +39,7 @@ After adding a website, you'll see:
         content: `
 ## How Uptime Monitoring Works
 
-BrokFinder checks your website at regular intervals to ensure it's accessible.
+SilentPulse checks your website at regular intervals to ensure it's accessible.
 
 ### Check Intervals
 - **Free Plan**: Every 30 minutes
@@ -74,7 +74,7 @@ Uptime % = (Total checks - Failed checks) / Total checks × 100
         content: `
 ## Finding Broken Links
 
-BrokFinder crawls your website to find broken links that hurt your SEO and user experience.
+SilentPulse crawls your website to find broken links that hurt your SEO and user experience.
 
 ### How It Works
 1. We start from your homepage
@@ -98,7 +98,7 @@ BrokFinder crawls your website to find broken links that hurt your SEO and user 
 1. Go to Dashboard → Broken Links
 2. View the source page and broken URL
 3. Fix or remove the link on your site
-4. Mark as resolved in BrokFinder
+4. Mark as resolved in SilentPulse
         `,
     },
     {
@@ -146,7 +146,7 @@ Get notified instantly when something goes wrong.
         content: `
 ## API Documentation
 
-Access BrokFinder programmatically with our REST API (Agency plan only).
+Access SilentPulse programmatically with our REST API (Agency plan only).
 
 ### Authentication
 Include your API key in the header:

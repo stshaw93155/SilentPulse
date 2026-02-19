@@ -17,8 +17,8 @@ interface SettingsData {
     } | null
 }
 
-import { PLAN_LIMITS } from '@/lib/plans'
-import { PLAN_PRICING, formatPrice } from '@/lib/pricing'
+import { PLAN_LIMITS } from '@/lib/payment/plans'
+import { PLAN_PRICING, formatPrice } from '@/lib/payment/pricing'
 
 export default function SettingsPage({ data }: { data: SettingsData }) {
     const [isLoading, setIsLoading] = useState(false)
@@ -234,215 +234,217 @@ export default function SettingsPage({ data }: { data: SettingsData }) {
                 </div>
             )}
 
-            {/* Profile Section */}
-            <div className={styles.section}>
-                <div className={styles.sectionHeader}>
-                    <User size={20} />
-                    <h2>Profile</h2>
-                </div>
-                <form onSubmit={handleProfileUpdate} className={styles.form}>
-                    <div className={styles.inputGroup}>
-                        <label>Name</label>
-                        <input
-                            type="text"
-                            value={profile.name}
-                            onChange={e => setProfile({ ...profile, name: e.target.value })}
-                            placeholder="Your name"
-                        />
+            <div className={styles.grid}>
+                {/* ── Main Column ── */}
+                <div className={styles.mainColumn}>
+                    {/* Profile Section */}
+                    <div className={styles.section}>
+                        <div className={styles.sectionHeader}>
+                            <User size={20} />
+                            <h2>Profile</h2>
+                        </div>
+                        <form onSubmit={handleProfileUpdate} className={styles.form}>
+                            <div className={styles.inputGroup}>
+                                <label>Name</label>
+                                <input
+                                    type="text"
+                                    value={profile.name}
+                                    onChange={e => setProfile({ ...profile, name: e.target.value })}
+                                    placeholder="Your name"
+                                />
+                            </div>
+                            <div className={styles.inputGroup}>
+                                <label>Email</label>
+                                <input
+                                    type="email"
+                                    value={profile.email}
+                                    onChange={e => setProfile({ ...profile, email: e.target.value })}
+                                />
+                            </div>
+                            <button type="submit" className={styles.saveBtn} disabled={isLoading}>
+                                {isLoading ? <Loader2 size={16} className={styles.spinner} /> : <Check size={16} />}
+                                Save Changes
+                            </button>
+                        </form>
                     </div>
-                    <div className={styles.inputGroup}>
-                        <label>Email</label>
-                        <input
-                            type="email"
-                            value={profile.email}
-                            onChange={e => setProfile({ ...profile, email: e.target.value })}
-                        />
+
+                    {/* Security Section (Password + 2FA) */}
+                    <div className={styles.section}>
+                        <div className={styles.sectionHeader}>
+                            <Shield size={20} />
+                            <h2>Security</h2>
+                        </div>
+
+                        <div className={styles.subSection}>
+                            <h3 className={styles.subTitle}>Two-Factor Authentication</h3>
+                            <p className={styles.subDesc}>
+                                Add an extra layer of security to your account by using Google Authenticator or Authy.
+                            </p>
+
+                            {twoFactorEnabled ? (
+                                <div className={styles.twoFactorActive}>
+                                    <div className={styles.statusBadge}>
+                                        <Check size={14} />
+                                        2FA Enabled
+                                    </div>
+                                    <button
+                                        onClick={disable2FA}
+                                        className={`${styles.saveBtn} ${styles.dangerBtn}`}
+                                        disabled={isLoading}
+                                    >
+                                        Disable 2FA
+                                    </button>
+                                </div>
+                            ) : isSetup2FA ? (
+                                <div className={styles.setup2FA}>
+                                    <div className={styles.qrContainer}>
+                                        {qrCode && <img src={qrCode} alt="2FA QR Code" className={styles.qrCode} />}
+                                    </div>
+
+                                    <div className={styles.setupSteps}>
+                                        <ol>
+                                            <li>Scan the QR code with your authenticator app (Google Authenticator, Authy, etc.)</li>
+                                            <li>Enter the 6-digit code below to verify</li>
+                                        </ol>
+
+                                        <div className={styles.inputGroup}>
+                                            <label>Verification Code</label>
+                                            <input
+                                                type="text"
+                                                placeholder="123456"
+                                                value={verificationCode}
+                                                onChange={e => setVerificationCode(e.target.value)}
+                                                maxLength={6}
+                                                className={styles.codeInput}
+                                            />
+                                        </div>
+                                        <div className={styles.setupActions}>
+                                            <button onClick={verifyAndEnable2FA} className={styles.saveBtn} disabled={isLoading || verificationCode.length !== 6}>
+                                                Verify & Enable
+                                            </button>
+                                            <button onClick={() => setIsSetup2FA(false)} className={styles.cancelBtn}>
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : (
+                                <button onClick={start2FASetup} className={styles.saveBtn} disabled={isLoading}>
+                                    <Smartphone size={16} />
+                                    Enable 2FA
+                                </button>
+                            )}
+                        </div>
+
+                        <div className={styles.divider}></div>
+
+                        <h3 className={styles.subTitle}>Change Password</h3>
+                        <form onSubmit={handlePasswordChange} className={styles.form}>
+                            <div className={styles.inputGroup}>
+                                <label>Current Password</label>
+                                <input
+                                    type="password"
+                                    value={passwords.current}
+                                    onChange={e => setPasswords({ ...passwords, current: e.target.value })}
+                                />
+                            </div>
+                            <div className={styles.inputGroup}>
+                                <label>New Password</label>
+                                <input
+                                    type="password"
+                                    value={passwords.new}
+                                    onChange={e => setPasswords({ ...passwords, new: e.target.value })}
+                                    minLength={8}
+                                />
+                            </div>
+                            <div className={styles.inputGroup}>
+                                <label>Confirm New Password</label>
+                                <input
+                                    type="password"
+                                    value={passwords.confirm}
+                                    onChange={e => setPasswords({ ...passwords, confirm: e.target.value })}
+                                />
+                            </div>
+                            <button type="submit" className={styles.saveBtn} disabled={isLoading}>
+                                Update Password
+                            </button>
+                        </form>
                     </div>
-                    <button type="submit" className={styles.saveBtn} disabled={isLoading}>
-                        {isLoading ? <Loader2 size={16} className={styles.spinner} /> : <Check size={16} />}
-                        Save Changes
-                    </button>
-                </form>
-            </div>
 
-            {/* Security Section (Password + 2FA) */}
-            <div className={styles.section}>
-                <div className={styles.sectionHeader}>
-                    <Shield size={20} />
-                    <h2>Security</h2>
-                </div>
+                    {/* Coupon Code Section */}
+                    <div className={styles.section}>
+                        <div className={styles.sectionHeader}>
+                            <CreditCard size={20} />
+                            <h2>Redeem Coupon</h2>
+                        </div>
+                        <p className={styles.subDesc}>
+                            Have a promotional code? Redeem it here to unlock premium features!
+                        </p>
 
-                <div className={styles.subSection}>
-                    <h3 className={styles.subTitle}>Two-Factor Authentication</h3>
-                    <p className={styles.subDesc}>
-                        Add an extra layer of security to your account by using Google Authenticator or Authy.
-                    </p>
+                        {couponMessage && (
+                            <div className={`${styles.message} ${couponMessage.includes('success') || couponMessage.includes('redeemed') ? styles.success : styles.error}`}>
+                                {couponMessage}
+                            </div>
+                        )}
 
-                    {twoFactorEnabled ? (
-                        <div className={styles.twoFactorActive}>
-                            <div className={styles.statusBadge}>
-                                <Check size={14} />
-                                2FA Enabled
+                        <form onSubmit={handleCouponRedeem} className={styles.form}>
+                            <div className={styles.inputGroup}>
+                                <label>Coupon Code</label>
+                                <input
+                                    type="text"
+                                    value={couponCode}
+                                    onChange={e => setCouponCode(e.target.value.toUpperCase())}
+                                    placeholder="ENTER-YOUR-CODE"
+                                    className={styles.couponInput}
+                                    disabled={couponLoading}
+                                />
                             </div>
                             <button
-                                onClick={disable2FA}
-                                className={`${styles.saveBtn} ${styles.dangerBtn}`}
-                                disabled={isLoading}
+                                type="submit"
+                                className={styles.saveBtn}
+                                disabled={couponLoading || !couponCode.trim()}
                             >
-                                Disable 2FA
+                                {couponLoading ? <Loader2 size={16} className={styles.spinner} /> : <Check size={16} />}
+                                Redeem Code
                             </button>
+                        </form>
+                    </div>
+                </div>
+
+                {/* ── Side Column ── */}
+                <div className={styles.sideColumn}>
+                    {/* Plan Section */}
+                    <div className={styles.planCard}>
+                        <div className={styles.planInfo}>
+                            <span className={styles.planName}>{data.user?.planTier}</span>
+                            <span className={styles.planPrice}>
+                                {formatPrice(planPrice, 'INR')}/month
+                            </span>
                         </div>
-                    ) : isSetup2FA ? (
-                        <div className={styles.setup2FA}>
-                            <div className={styles.qrContainer}>
-                                {qrCode && <img src={qrCode} alt="2FA QR Code" className={styles.qrCode} />}
-                            </div>
-
-                            <div className={styles.setupSteps}>
-                                <ol>
-                                    <li>Scan the QR code with your authenticator app (Google Authenticator, Authy, etc.)</li>
-                                    <li>Enter the 6-digit code below to verify</li>
-                                </ol>
-
-                                <div className={styles.inputGroup}>
-                                    <label>Verification Code</label>
-                                    <input
-                                        type="text"
-                                        placeholder="123456"
-                                        value={verificationCode}
-                                        onChange={e => setVerificationCode(e.target.value)}
-                                        maxLength={6}
-                                        className={styles.codeInput}
-                                    />
-                                </div>
-                                <div className={styles.setupActions}>
-                                    <button onClick={verifyAndEnable2FA} className={styles.saveBtn} disabled={isLoading || verificationCode.length !== 6}>
-                                        Verify & Enable
-                                    </button>
-                                    <button onClick={() => setIsSetup2FA(false)} className={styles.cancelBtn}>
-                                        Cancel
-                                    </button>
-                                </div>
-                            </div>
+                        <div className={styles.planDetails}>
+                            <p><strong>{data.user?.websiteCount}</strong> of <strong>{planLimits.maxWebsites}</strong> websites used</p>
+                            <p>Check interval: Every <strong>{planLimits.checkInterval}</strong> minutes</p>
+                            <p>Data retention: <strong>{planLimits.dataRetention}</strong> days</p>
+                            <p>Member since: <strong>{data.user ? format(new Date(data.user.createdAt), 'MMM d, yyyy') : '-'}</strong></p>
                         </div>
-                    ) : (
-                        <button onClick={start2FASetup} className={styles.saveBtn} disabled={isLoading}>
-                            <Smartphone size={16} />
-                            Enable 2FA
-                        </button>
-                    )}
+                        {data.user?.planTier !== 'AGENCY' && (
+                            <a href="/pricing" className={styles.upgradeBtn}>
+                                Upgrade Plan
+                            </a>
+                        )}
+                    </div>
+
+                    {/* Danger Zone */}
+                    <div className={`${styles.section} ${styles.danger}`}>
+                        <div className={styles.sectionHeader}>
+                            <h2>Danger Zone</h2>
+                        </div>
+                        <p className={styles.dangerText}>
+                            Once you delete your account, there is no going back. All your data will be permanently deleted.
+                        </p>
+                        <button className={styles.deleteBtn}>Delete Account</button>
+                    </div>
                 </div>
-
-                <div className={styles.divider}></div>
-
-                <h3 className={styles.subTitle}>Change Password</h3>
-                <form onSubmit={handlePasswordChange} className={styles.form}>
-                    <div className={styles.inputGroup}>
-                        <label>Current Password</label>
-                        <input
-                            type="password"
-                            value={passwords.current}
-                            onChange={e => setPasswords({ ...passwords, current: e.target.value })}
-                        />
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>New Password</label>
-                        <input
-                            type="password"
-                            value={passwords.new}
-                            onChange={e => setPasswords({ ...passwords, new: e.target.value })}
-                            minLength={8}
-                        />
-                    </div>
-                    <div className={styles.inputGroup}>
-                        <label>Confirm New Password</label>
-                        <input
-                            type="password"
-                            value={passwords.confirm}
-                            onChange={e => setPasswords({ ...passwords, confirm: e.target.value })}
-                        />
-                    </div>
-                    <button type="submit" className={styles.saveBtn} disabled={isLoading}>
-                        Update Password
-                    </button>
-                </form>
-            </div>
-
-            {/* Coupon Code Section */}
-            <div className={styles.section}>
-                <div className={styles.sectionHeader}>
-                    <CreditCard size={20} />
-                    <h2>Redeem Coupon</h2>
-                </div>
-                <p className={styles.subDesc}>
-                    Have a promotional code? Redeem it here to unlock premium features!
-                </p>
-
-                {couponMessage && (
-                    <div className={`${styles.message} ${couponMessage.includes('success') || couponMessage.includes('redeemed') ? styles.success : styles.error}`}>
-                        {couponMessage}
-                    </div>
-                )}
-
-                <form onSubmit={handleCouponRedeem} className={styles.form}>
-                    <div className={styles.inputGroup}>
-                        <label>Coupon Code</label>
-                        <input
-                            type="text"
-                            value={couponCode}
-                            onChange={e => setCouponCode(e.target.value.toUpperCase())}
-                            placeholder="ENTER-YOUR-CODE"
-                            className={styles.couponInput}
-                            disabled={couponLoading}
-                        />
-                    </div>
-                    <button
-                        type="submit"
-                        className={styles.saveBtn}
-                        disabled={couponLoading || !couponCode.trim()}
-                    >
-                        {couponLoading ? <Loader2 size={16} className={styles.spinner} /> : <Check size={16} />}
-                        Redeem Code
-                    </button>
-                </form>
-            </div>
-
-            {/* Plan Section */}
-            <div className={styles.section}>
-                <div className={styles.sectionHeader}>
-                    <CreditCard size={20} />
-                    <h2>Your Plan</h2>
-                </div>
-                <div className={styles.planCard}>
-                    <div className={styles.planInfo}>
-                        <span className={styles.planName}>{data.user?.planTier}</span>
-                        <span className={styles.planPrice}>
-                            {formatPrice(planPrice, 'INR')}/month
-                        </span>
-                    </div>
-                    <div className={styles.planDetails}>
-                        <p><strong>{data.user?.websiteCount}</strong> of <strong>{planLimits.maxWebsites}</strong> websites used</p>
-                        <p>Check interval: Every <strong>{planLimits.checkInterval}</strong> minutes</p>
-                        <p>Data retention: <strong>{planLimits.dataRetention}</strong> days</p>
-                        <p>Member since: <strong>{data.user ? format(new Date(data.user.createdAt), 'MMM d, yyyy') : '-'}</strong></p>
-                    </div>
-                    {data.user?.planTier !== 'AGENCY' && (
-                        <a href="/pricing" className={styles.upgradeBtn}>
-                            Upgrade Plan
-                        </a>
-                    )}
-                </div>
-            </div>
-
-            {/* Danger Zone */}
-            <div className={`${styles.section} ${styles.danger}`}>
-                <div className={styles.sectionHeader}>
-                    <h2>Danger Zone</h2>
-                </div>
-                <p className={styles.dangerText}>
-                    Once you delete your account, there is no going back. All your data will be permanently deleted.
-                </p>
-                <button className={styles.deleteBtn}>Delete Account</button>
             </div>
         </div>
     )

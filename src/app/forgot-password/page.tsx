@@ -92,7 +92,7 @@ export default function ForgotPasswordPage() {
                         <div className={styles.brandIcon}>
                             <Zap size={24} />
                         </div>
-                        <span className={styles.brandName}>BrokFinder</span>
+                        <span className={styles.brandName}>SilentPulse</span>
                     </div>
 
                     <h1 className={styles.headline}>
@@ -117,7 +117,7 @@ export default function ForgotPasswordPage() {
                         <div className={styles.mobileLogoIcon}>
                             <Zap size={20} />
                         </div>
-                        <span className={styles.mobileLogoText}>BrokFinder</span>
+                        <span className={styles.mobileLogoText}>SilentPulse</span>
                     </Link>
 
                     <div className={styles.formHeader}>

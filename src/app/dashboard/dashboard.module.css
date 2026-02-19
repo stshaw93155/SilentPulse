@@ -1,38 +1,45 @@
+/* ============================================
+   Dashboard Layout — Fintech Premium Style
+   Sidebar fixed at 240px, main content offset
+   ============================================ */
+
+/* ── Root Layout ───────────────────────────── */
 .dashboardLayout {
     display: flex;
     min-height: 100vh;
-    background: var(--bg-secondary);
+    background: #f0f0f0;
+    font-family: "Inter", sans-serif;
 }
 
+/* ── Main Area (shifts with sidebar) ───────── */
 .main {
     flex: 1;
+    margin-left: 240px;
     display: flex;
     flex-direction: column;
-    margin-left: 260px;
     min-height: 100vh;
-    transition: margin-left 300ms ease;
+    min-width: 0;
+    transition: margin-left 280ms ease;
 }
 
 .mainCollapsed {
-    margin-left: 88px;
+    margin-left: 72px;
 }
 
+/* ── Page Content ──────────────────────────── */
 .content {
     flex: 1;
-    padding: var(--space-3) var(--space-4);
     overflow-y: auto;
+    min-width: 0;
 }
 
-@media (max-width: 1024px) {
-
-    .main,
-    .mainCollapsed {
+/* ── Responsive ────────────────────────────── */
+@media (max-width: 900px) {
+    .main {
         margin-left: 0;
     }
-}
 
-@media (max-width: 768px) {
-    .content {
-        padding: var(--space-3);
+    .mainCollapsed {
+        margin-left: 0;
     }
 }

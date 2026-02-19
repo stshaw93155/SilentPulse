@@ -1,0 +1,201 @@
+/* RegionalHealth — Fintech Premium Style */
+
+.container {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.header {
+    margin-bottom: 4px;
+}
+
+.titleRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+
+.title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #111111;
+    letter-spacing: -0.03em;
+    margin: 0;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #A3FF3F;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(163, 255, 63, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 6px rgba(163, 255, 63, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(163, 255, 63, 0);
+    }
+}
+
+/* ── Summary Row ── */
+.summary {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 80px;
+}
+
+.statValue {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #111111;
+    letter-spacing: -0.03em;
+}
+
+.statLabel {
+    font-size: 0.72rem;
+    color: #8B8B8B;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* ── Region Grid ── */
+.regionGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.regionCard {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    transition: box-shadow 200ms ease, transform 200ms ease;
+}
+
+.regionCard:hover {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.09);
+    transform: translateY(-2px);
+}
+
+.regionHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.regionEmoji {
+    font-size: 1.5rem;
+}
+
+.regionName {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #111111;
+    margin: 0 0 4px;
+}
+
+.regionStatus {
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.statusUp {
+    color: #3a7d00;
+}
+
+.statusDown {
+    color: #b91c1c;
+}
+
+.down {
+    border-left: 3px solid #ef4444;
+}
+
+.healthy {
+    border-left: 3px solid #A3FF3F;
+}
+
+.responseTime {
+    font-size: 0.78rem;
+    color: #8B8B8B;
+    margin-top: 4px;
+}
+
+.icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.trendUp {
+    color: #3a7d00;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.trendDown {
+    color: #b91c1c;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.trendStable {
+    color: #8B8B8B;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 16px;
+    }
+
+    .regionGrid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .regionGrid {
+        grid-template-columns: 1fr;
+    }
+}

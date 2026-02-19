@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
+import prisma from '@/lib/database'
 import { verifyPassword, generateToken, setAuthCookie } from '@/lib/auth'
 import { sendOtpEmail, generateOtp } from '@/lib/email'
 

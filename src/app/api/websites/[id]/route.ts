@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import prisma from '@/lib/prisma'
+import prisma from '@/lib/database'
 import { getSession } from '@/lib/auth'
 
 // GET /api/websites/[id] - Get website details
@@ -80,6 +80,8 @@ export async function PUT(
             },
         })
 
+        // Cron jobs will automatically pick up the new interval
+
         return NextResponse.json({ website })
     } catch (error) {
         console.error('Error updating website:', error)
@@ -108,6 +110,8 @@ export async function DELETE(
         if (!existing) {
             return NextResponse.json({ error: 'Website not found' }, { status: 404 })
         }
+
+        // Delete website (cascade handles cleanup)
 
         await prisma.website.delete({
             where: { id },

@@ -1,36 +1,156 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ⚡ SilentPulse
 
-## Getting Started
+**Real-time website uptime monitoring and broken link detection for modern websites.**
 
-First, run the development server:
+SilentPulse is a SaaS application that helps website owners monitor uptime, detect broken links, and receive instant alerts when something breaks.
+
+---
+
+## 🚀 Features
+
+- **24/7 Uptime Monitoring** — Continuous checks with instant downtime/recovery alerts
+- **Broken Link Detection** — Crawls websites and identifies dead links
+- **Email Alerts** — Real-time notifications via email (powered by Resend)
+- **Performance Analytics** — Response time tracking with charts (Recharts)
+- **Daily Digest Emails** — Summarized daily reports of all monitored sites
+- **Multi-Plan Billing** — Stripe-powered subscriptions (Free, Starter, Beta, Solo, Freelancer, Agency, Pro Agency, Enterprise)
+- **2FA / OTP Authentication** — Secure login with email OTP and TOTP support
+- **Dashboard** — Rich analytics dashboard with website management
+- **Public Status Pages** — Share uptime status with your users
+- **Blog & Docs** — Built-in content pages
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Framework** | Next.js 16 (App Router, Turbopack) |
+| **Language** | TypeScript |
+| **Frontend** | React 19, CSS Modules, Tailwind CSS 4 |
+| **Database** | PostgreSQL (via Prisma ORM) |
+| **Auth** | JWT (jose), bcryptjs, OTP (otpauth, speakeasy) |
+| **Payments** | Stripe |
+| **Email** | Resend |
+| **Charts** | Recharts |
+| **Icons** | Lucide React |
+| **Crawling** | Cheerio, Axios |
+| **Queue** | Bull (Redis-backed) |
+| **Scheduling** | node-cron |
+
+---
+
+## 📦 Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- PostgreSQL database
+- Redis (for job queues)
+- Stripe account
+- Resend account (for emails)
+
+### Installation
 
 ```bash
+# Clone the repo
+git clone https://github.com/stshaw93155/brokefinder.git
+cd brokefinder
+
+# Install dependencies
+npm install
+
+# Set up environment variables
+cp .env.example .env
+# Edit .env with your database URL, API keys, etc.
+
+# Generate Prisma client
+npx prisma generate
+
+# Run database migrations
+npx prisma db push
+
+# Start development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Environment Variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `RESEND_API_KEY` | Resend API key for emails |
+| `NEXT_PUBLIC_APP_URL` | Public app URL |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key |
+| `STRIPE_SECRET_KEY` | Stripe secret key |
+| `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret |
+| `JWT_SECRET` | Secret for JWT token signing |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 📜 Scripts
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run dev      # Start development server
+npm run build    # Generate Prisma client & build for production
+npm run start    # Start production server
+npm run lint     # Run ESLint
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 📁 Project Structure
 
-## Deploy on Vercel
+```
+SilentPulse/
+├── prisma/              # Database schema & migrations
+├── migrations/          # SQL migration scripts
+├── src/
+│   ├── app/             # Next.js App Router pages & API routes
+│   │   ├── api/         # REST API endpoints
+│   │   ├── dashboard/   # Dashboard pages
+│   │   ├── login/       # Auth pages
+│   │   ├── signup/
+│   │   └── ...
+│   ├── components/      # React components
+│   ├── lib/             # Utilities, services, configs
+│   │   ├── prisma.ts    # Database client
+│   │   ├── email.ts     # Email sending
+│   │   ├── pricing.ts   # Plan features & pricing
+│   │   └── ...
+│   └── middleware.ts     # Auth middleware
+└── public/              # Static assets
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 💳 Plans
+
+| Plan | Websites | Features |
+|---|---|---|
+| **Free** | 1 | Basic uptime monitoring |
+| **Starter** | 3 | + Broken link detection |
+| **Beta** | 5 | Full access (beta period) |
+| **Solo** | 10 | Email alerts, analytics |
+| **Freelancer** | 25 | Priority support |
+| **Agency** | 50 | Team features |
+| **Pro Agency** | 100 | White-label options |
+| **Enterprise** | Unlimited | Custom SLA, dedicated support |
+
+---
+
+## 🚢 Deployment
+
+Deployed on **Netlify** with automatic builds from the `master` branch.
+
+Build command: `prisma generate && next build`
+
+---
+
+## 📄 License
+
+Private — All rights reserved.
+
+---
+
+Built with ❤️ by [stshaw93155](https://github.com/stshaw93155)

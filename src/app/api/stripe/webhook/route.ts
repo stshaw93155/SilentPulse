@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PlanTier } from '@prisma/client'
-import { stripe } from '@/lib/stripe'
-import prisma from '@/lib/prisma'
+import { stripe } from '@/lib/payment/stripe'
+import prisma from '@/lib/database'
 import Stripe from 'stripe'
 
 const VALID_PLAN_TIERS: PlanTier[] = ['FREE', 'STARTER', 'BETA', 'SOLO', 'FREELANCER', 'AGENCY', 'PRO_AGENCY', 'ENTERPRISE']

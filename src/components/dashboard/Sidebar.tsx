@@ -29,7 +29,6 @@ export default function DashboardSidebar() {
     const toggleSidebar = () => {
         const newState = !isCollapsed
         setIsCollapsed(newState)
-        // Dispatch event for main content to listen
         window.dispatchEvent(new CustomEvent('sidebar-toggle', {
             detail: { collapsed: newState }
         }))
@@ -37,22 +36,24 @@ export default function DashboardSidebar() {
 
     return (
         <aside className={`${styles.sidebar} ${isCollapsed ? styles.collapsed : ''}`}>
+            {/* Logo */}
             <div className={styles.header}>
                 <Link href="/dashboard" className={styles.logo}>
                     <div className={styles.logoIcon}>
-                        <Zap size={20} />
+                        <Zap size={18} strokeWidth={2.5} />
                     </div>
-                    <span className={styles.logoText}>BrokFinder</span>
+                    <span className={styles.logoText}>SilentPulse</span>
                 </Link>
                 <button
                     className={styles.collapseBtn}
                     onClick={toggleSidebar}
                     aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                 >
-                    {isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+                    {isCollapsed ? <ChevronRight size={14} strokeWidth={2.5} /> : <ChevronLeft size={14} strokeWidth={2.5} />}
                 </button>
             </div>
 
+            {/* Navigation */}
             <nav className={styles.nav}>
                 {navItems.map((item) => {
                     const Icon = item.icon
@@ -66,27 +67,41 @@ export default function DashboardSidebar() {
                             className={`${styles.navItem} ${isActive ? styles.active : ''}`}
                             title={isCollapsed ? item.label : undefined}
                         >
-                            <span className={styles.navIcon}><Icon size={20} /></span>
+                            <span className={styles.navIcon}>
+                                <Icon size={18} strokeWidth={isActive ? 2.5 : 1.8} />
+                            </span>
                             <span className={styles.navLabel}>{item.label}</span>
                         </Link>
                     )
                 })}
             </nav>
 
+            {/* Footer */}
             <div className={styles.footer}>
+                {/* Premium Upgrade Card */}
+                <div className={styles.upgradeCard}>
+                    <div className={styles.upgradeTitle}>SilentPulse<br />Premium</div>
+                    <div className={styles.upgradeDesc}>Unlock unlimited websites &amp; real-time alerts</div>
+                    <Link href="/dashboard/billing" className={styles.upgradeBtn}>Get Now</Link>
+                </div>
+
                 <Link href="/docs" className={styles.navItem} title={isCollapsed ? 'Help' : undefined}>
-                    <span className={styles.navIcon}><HelpCircle size={20} /></span>
-                    <span className={styles.navLabel}>Help & Docs</span>
+                    <span className={styles.navIcon}>
+                        <HelpCircle size={18} strokeWidth={1.8} />
+                    </span>
+                    <span className={styles.navLabel}>Help &amp; Docs</span>
                 </Link>
                 <button
                     className={styles.logoutBtn}
                     onClick={handleLogout}
                     title={isCollapsed ? 'Logout' : undefined}
                 >
-                    <span className={styles.navIcon}><LogOut size={20} /></span>
+                    <span className={styles.navIcon}>
+                        <LogOut size={18} strokeWidth={1.8} />
+                    </span>
                     <span className={styles.logoutLabel}>Logout</span>
                 </button>
             </div>
-        </aside >
+        </aside>
     )
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { SocketProvider } from "@/contexts/SocketContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -8,12 +9,12 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "BrokFinder - Website Uptime & Broken Link Monitor",
+  title: "SilentPulse - Website Uptime & Broken Link Monitor",
   description: "Simple, affordable website monitoring. Know when your site goes down and find broken links before your visitors do.",
   keywords: ["uptime monitoring", "website monitoring", "broken link checker", "SEO tools"],
-  authors: [{ name: "BrokFinder" }],
+  authors: [{ name: "SilentPulse" }],
   openGraph: {
-    title: "BrokFinder - Website Uptime & Broken Link Monitor",
+    title: "SilentPulse - Website Uptime & Broken Link Monitor",
     description: "Simple, affordable website monitoring for small businesses and creators.",
     type: "website",
   },
@@ -27,7 +28,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.variable}`} style={{ fontFamily: 'var(--font-inter), var(--font-sans)' }}>
-        {children}
+        <SocketProvider>
+          {children}
+        </SocketProvider>
       </body>
     </html>
   );

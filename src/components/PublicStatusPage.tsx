@@ -159,7 +159,7 @@ export default function PublicStatusPage({ data }: { data: StatusData }) {
             <footer className={styles.footer}>
                 <div className={styles.container}>
                     <p>
-                        Powered by <a href="/" target="_blank">BrokFinder</a> — Website Uptime Monitoring
+                        Powered by <a href="/" target="_blank">SilentPulse</a> — Website Uptime Monitoring
                     </p>
                 </div>
             </footer>

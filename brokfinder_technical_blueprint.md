@@ -1,8 +1,8 @@
-# BrokFinder Technical Blueprint
+# SilentPulse Technical Blueprint
 
 ## 1. System Architecture
 
-BrokFinder follows a **Serverless Architecture** built on Next.js. It leverages scheduled API routes (Cron Jobs) to trigger background tasks, using the database as a persistent state manager for job queues.
+SilentPulse follows a **Serverless Architecture** built on Next.js. It leverages scheduled API routes (Cron Jobs) to trigger background tasks, using the database as a persistent state manager for job queues.
 
 ```mermaid
 graph TD

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
-import prisma from '@/lib/prisma'
+import prisma from '@/lib/database'
 import speakeasy from 'speakeasy'
 import QRCode from 'qrcode'
 
@@ -23,8 +23,8 @@ export async function GET() {
 
         // Generate secret
         const secret = speakeasy.generateSecret({
-            name: `BrokFinder (${user.email})`,
-            issuer: 'BrokFinder',
+            name: `SilentPulse (${user.email})`,
+            issuer: 'SilentPulse',
             length: 32
         })
 

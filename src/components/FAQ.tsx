@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { motion, AnimatePresence } from 'motion/react'
 import styles from './FAQ.module.css'
 
 const faqs = [
@@ -45,23 +46,33 @@ export default function FAQ() {
     return (
         <section id="faq" className={styles.faq}>
             <div className={styles.container}>
-                <div className={styles.header}>
+                <motion.div
+                    className={styles.header}
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-80px' }}
+                    transition={{ duration: 0.5 }}
+                >
                     <span className={styles.badge}>FAQ</span>
                     <h2 className={styles.title}>
                         Frequently asked
                         <span className={styles.titleGradient}> questions</span>
                     </h2>
                     <p className={styles.subtitle}>
-                        Everything you need to know about BrokFinder. Can&apos;t find what you&apos;re looking for?
-                        <a href="mailto:support@brokfinder.com" className={styles.contactLink}> Contact us</a>
+                        Everything you need to know about SilentPulse. Can&apos;t find what you&apos;re looking for?
+                        <a href="mailto:support@SilentPulse.com" className={styles.contactLink}> Contact us</a>
                     </p>
-                </div>
+                </motion.div>
 
                 <div className={styles.list}>
                     {faqs.map((faq, index) => (
-                        <div
+                        <motion.div
                             key={index}
                             className={`${styles.item} ${openIndex === index ? styles.itemOpen : ''}`}
+                            initial={{ opacity: 0, y: 16 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, margin: '-40px' }}
+                            transition={{ duration: 0.35, delay: index * 0.04 }}
                         >
                             <button
                                 className={styles.question}
@@ -69,17 +80,29 @@ export default function FAQ() {
                                 aria-expanded={openIndex === index}
                             >
                                 <span>{faq.question}</span>
-                                <ChevronDown
-                                    size={20}
-                                    className={`${styles.icon} ${openIndex === index ? styles.iconRotate : ''}`}
-                                />
+                                <motion.span
+                                    animate={{ rotate: openIndex === index ? 180 : 0 }}
+                                    transition={{ duration: 0.25 }}
+                                    style={{ display: 'inline-flex' }}
+                                >
+                                    <ChevronDown size={20} className={styles.icon} />
+                                </motion.span>
                             </button>
-                            {openIndex === index && (
-                                <div className={styles.answer}>
-                                    <p>{faq.answer}</p>
-                                </div>
-                            )}
-                        </div>
+                            <AnimatePresence initial={false}>
+                                {openIndex === index && (
+                                    <motion.div
+                                        className={styles.answer}
+                                        initial={{ height: 0, opacity: 0 }}
+                                        animate={{ height: 'auto', opacity: 1 }}
+                                        exit={{ height: 0, opacity: 0 }}
+                                        transition={{ duration: 0.3, ease: 'easeInOut' }}
+                                        style={{ overflow: 'hidden' }}
+                                    >
+                                        <p>{faq.answer}</p>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+                        </motion.div>
                     ))}
                 </div>
             </div>
