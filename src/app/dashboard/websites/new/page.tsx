@@ -102,19 +102,18 @@ export default function AddWebsitePage() {
                     </div>
 
                     <div className={styles.inputGroup}>
-                        <label className={styles.label}>Check Interval</label>
+                        <label className={styles.label}>Uptime Check Interval</label>
                         <select
                             className={styles.select}
                             value={formData.checkInterval}
                             onChange={(e) => setFormData({ ...formData, checkInterval: parseInt(e.target.value) })}
                         >
-                            <option value={1}>Every 1 minute (Pro+)</option>
-                            <option value={5}>Every 5 minutes</option>
-                            <option value={10}>Every 10 minutes</option>
-                            <option value={15}>Every 15 minutes</option>
-                            <option value={30}>Every 30 minutes</option>
+                            <option value={1}>Every 1 minute — Freelancer &amp; above</option>
+                            <option value={2}>Every 2 minutes — Starter</option>
+                            <option value={3}>Every 3 minutes — Solo</option>
+                            <option value={5}>Every 5 minutes — Beta / Free</option>
                         </select>
-                        <span className={styles.hint}>How often we&apos;ll check your website</span>
+                        <span className={styles.hint}>How often we&apos;ll check your website&apos;s uptime · Broken link scans run every 12 hours automatically</span>
                     </div>
 
                     <div className={styles.actions}>
