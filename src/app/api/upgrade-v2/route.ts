@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/database'
 import { hash } from 'bcryptjs'
+import { enforcePlanLimits } from '@/lib/payment/enforce-limits'
 
 export async function GET() {
     try {
@@ -39,6 +40,7 @@ export async function GET() {
         return NextResponse.json({
             success: true,
             message: `User ${user.email} upgraded to ENTERPRISE`,
+            enforcement: await enforcePlanLimits(user.id),
             user
         })
     } catch (error) {

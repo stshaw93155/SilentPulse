@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/database'
 import { getSession } from '@/lib/auth'
+import { enforcePlanLimits } from '@/lib/payment/enforce-limits'
 
 // POST /api/admin/payments/[id]/verify - Verify a payment request
 export async function POST(
@@ -86,6 +87,9 @@ export async function POST(
 
             // TODO: Generate receipt PDF
             // TODO: Send approval email with receipt
+
+            // Enforce new plan limits (reactivate websites, adjust intervals)
+            await enforcePlanLimits(paymentRequest.userId)
         } else {
             // TODO: Send rejection email with reason
         }

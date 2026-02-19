@@ -3,6 +3,7 @@ import { PlanTier } from '@prisma/client'
 import { stripe } from '@/lib/payment/stripe'
 import prisma from '@/lib/database'
 import Stripe from 'stripe'
+import { enforcePlanLimits } from '@/lib/payment/enforce-limits'
 
 const VALID_PLAN_TIERS: PlanTier[] = ['FREE', 'STARTER', 'BETA', 'SOLO', 'FREELANCER', 'AGENCY', 'PRO_AGENCY', 'ENTERPRISE']
 
@@ -64,6 +65,9 @@ export async function POST(req: NextRequest) {
                 })
 
                 console.log(`✅ Plan upgraded for user ${userId} to ${planId}`)
+
+                // Enforce new plan limits (reactivate websites, adjust intervals)
+                await enforcePlanLimits(userId)
                 break
             }
 
@@ -85,6 +89,9 @@ export async function POST(req: NextRequest) {
                         data: { planTier: 'FREE' },
                     })
                     console.log(`⬇️ User ${userId} downgraded to FREE (subscription cancelled)`)
+
+                    // Enforce FREE plan limits (deactivate excess websites, clamp intervals)
+                    await enforcePlanLimits(userId)
                 }
                 break
             }
