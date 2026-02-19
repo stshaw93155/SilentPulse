@@ -53,9 +53,14 @@ export async function POST(req: NextRequest) {
             },
         })
 
+        const durationLabel = redemption.expiresAt &&
+            (redemption.expiresAt.getTime() - Date.now()) > 365 * 24 * 60 * 60 * 1000 * 10
+            ? 'lifetime'
+            : `${Math.ceil((redemption.expiresAt!.getTime() - Date.now()) / (24 * 60 * 60 * 1000))} days`
+
         return NextResponse.json({
             success: true,
-            message: `Coupon redeemed successfully! You now have ${redemption.planTier} plan access for 7 days.`,
+            message: `Coupon redeemed successfully! You now have ${redemption.planTier} plan access for ${durationLabel}.`,
             user: {
                 planTier: updatedUser.planTier,
                 expiresAt: redemption.expiresAt, // For frontend display

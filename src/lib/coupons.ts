@@ -5,7 +5,7 @@
 
 export interface Coupon {
     code: string
-    planTier: 'PRO' | 'STARTER' | 'AGENCY' | 'ENTERPRISE'
+    planTier: 'STARTER' | 'FREELANCER' | 'AGENCY' | 'PRO_AGENCY' | 'ENTERPRISE'
     durationDays: number
     maxUses: number
     currentUses: number
@@ -26,7 +26,7 @@ export function initializeCoupons() {
     const defaultCoupons: Coupon[] = [
         {
             code: 'PROTRIAL7',
-            planTier: 'PRO',
+            planTier: 'FREELANCER',
             durationDays: 7,
             maxUses: 100,
             currentUses: 0,
@@ -35,7 +35,7 @@ export function initializeCoupons() {
         },
         {
             code: 'WELCOME2026',
-            planTier: 'PRO',
+            planTier: 'FREELANCER',
             durationDays: 7,
             maxUses: 50,
             currentUses: 0,
@@ -43,8 +43,8 @@ export function initializeCoupons() {
             isActive: true,
         },
         {
-            code: 'SilentPulse7',
-            planTier: 'PRO',
+            code: 'SILENTPULSE7',
+            planTier: 'FREELANCER',
             durationDays: 7,
             maxUses: 200,
             currentUses: 0,
@@ -53,9 +53,19 @@ export function initializeCoupons() {
         },
         {
             code: 'PRO-FREE-TRIAL',
-            planTier: 'PRO',
+            planTier: 'FREELANCER',
             durationDays: 7,
             maxUses: 500,
+            currentUses: 0,
+            expiresAt: null,
+            isActive: true,
+        },
+        // ── Owner lifetime promo code ──
+        {
+            code: 'BROK-LIFETIME-OWNER',
+            planTier: 'ENTERPRISE',
+            durationDays: 36500, // ~100 years = lifetime
+            maxUses: 1,
             currentUses: 0,
             expiresAt: null,
             isActive: true,
