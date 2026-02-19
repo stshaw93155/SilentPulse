@@ -84,7 +84,7 @@ export async function POST(
         })
 
         if (existingCrawl) {
-            const runningForMs = Date.now() - new Date(existingCrawl.startedAt).getTime()
+            const runningForMs = Date.now() - new Date(existingCrawl.startedAt || existingCrawl.createdAt).getTime()
             const TEN_MINUTES = 10 * 60 * 1000
 
             if (runningForMs > TEN_MINUTES) {
