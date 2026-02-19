@@ -182,8 +182,10 @@ export default function BillingPage({ user }: { user: UserData | null }) {
                                     <div className={styles.planIconSmall}>
                                         <Icon size={20} />
                                     </div>
-                                    <h3 className={styles.planName}>{plan.name}</h3>
-                                    <p className={styles.planDescription}>{plan.description}</p>
+                                    <div>
+                                        <h3 className={styles.planName}>{plan.name}</h3>
+                                        <p className={styles.planDescription}>{plan.description}</p>
+                                    </div>
                                 </div>
 
                                 <div className={styles.planPrice}>
@@ -253,7 +255,7 @@ export default function BillingPage({ user }: { user: UserData | null }) {
 
             {/* Error Display */}
             {upgradeError && (
-                <div className={styles.error} style={{ marginTop: '20px', padding: '16px', background: '#fee2e2', color: '#991b1b', borderRadius: '8px' }}>
+                <div className={styles.error}>
                     {upgradeError}
                 </div>
             )}
