@@ -6,6 +6,7 @@ import {
     Zap, LayoutDashboard, Globe, Link2, Bell,
     Settings, HelpCircle, LogOut, ChevronLeft, ChevronRight
 } from 'lucide-react'
+import { motion } from 'motion/react'
 import { useState } from 'react'
 import styles from './Sidebar.module.css'
 
@@ -55,29 +56,40 @@ export default function DashboardSidebar() {
 
             {/* Navigation */}
             <nav className={styles.nav}>
-                {navItems.map((item) => {
+                {navItems.map((item, index) => {
                     const Icon = item.icon
                     const isActive = pathname === item.href ||
                         (item.href !== '/dashboard' && pathname.startsWith(item.href))
 
                     return (
-                        <Link
+                        <motion.div
                             key={item.href}
-                            href={item.href}
-                            className={`${styles.navItem} ${isActive ? styles.active : ''}`}
-                            title={isCollapsed ? item.label : undefined}
+                            initial={{ opacity: 0, x: -16 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ duration: 0.3, delay: 0.1 + index * 0.04, ease: 'easeOut' }}
                         >
-                            <span className={styles.navIcon}>
-                                <Icon size={18} strokeWidth={isActive ? 2.5 : 1.8} />
-                            </span>
-                            <span className={styles.navLabel}>{item.label}</span>
-                        </Link>
+                            <Link
+                                href={item.href}
+                                className={`${styles.navItem} ${isActive ? styles.active : ''}`}
+                                title={isCollapsed ? item.label : undefined}
+                            >
+                                <span className={styles.navIcon}>
+                                    <Icon size={18} strokeWidth={isActive ? 2.5 : 1.8} />
+                                </span>
+                                <span className={styles.navLabel}>{item.label}</span>
+                            </Link>
+                        </motion.div>
                     )
                 })}
             </nav>
 
             {/* Footer */}
-            <div className={styles.footer}>
+            <motion.div
+                className={styles.footer}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.35, ease: 'easeOut' }}
+            >
                 {/* Premium Upgrade Card */}
                 <div className={styles.upgradeCard}>
                     <div className={styles.upgradeTitle}>SilentPulse<br />Premium</div>
@@ -101,7 +113,7 @@ export default function DashboardSidebar() {
                     </span>
                     <span className={styles.logoutLabel}>Logout</span>
                 </button>
-            </div>
+            </motion.div>
         </aside>
     )
 }

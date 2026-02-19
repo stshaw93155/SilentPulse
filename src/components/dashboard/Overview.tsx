@@ -8,6 +8,7 @@ import {
     Check, Settings, Bell, Mail,
     MessageSquare, Phone, Webhook, Power, Trash2
 } from 'lucide-react'
+import { motion } from 'motion/react'
 import { formatDistanceToNow } from 'date-fns'
 import styles from './Overview.module.css'
 import OnboardingModal from './OnboardingModal'
@@ -127,7 +128,12 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
             />
             <div className={styles.overview}>
                 {/* ── Page Header ── */}
-                <div className={styles.header}>
+                <motion.div
+                    className={styles.header}
+                    initial={{ opacity: 0, y: -12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, ease: 'easeOut' }}
+                >
                     <div>
                         <h1 className={styles.title}>Dashboard</h1>
                         <p className={styles.subtitle}>Monitor your websites at a glance</p>
@@ -138,7 +144,7 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
                             Add Website
                         </Link>
                     </div>
-                </div>
+                </motion.div>
 
                 {/* ── Two Column Layout ── */}
                 <div className={styles.columns}>
@@ -146,7 +152,11 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
                     <div className={styles.mainCol}>
 
                         {/* ── Uptime Overview (hero card) ── */}
-                        <div className={styles.card}>
+                        <motion.div className={styles.card}
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, delay: 0.1, ease: 'easeOut' }}
+                        >
                             <div className={styles.cardHead}>
                                 <div className={styles.cardHeadLeft}>
                                     <Activity size={18} className={styles.cardIcon} />
@@ -177,10 +187,14 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
                                 <span className={styles.chartLabel}>24 hours ago</span>
                                 <span className={styles.chartLabel}>Now</span>
                             </div>
-                        </div>
+                        </motion.div>
 
                         {/* ── Websites (horizontal cards) ── */}
-                        <div className={styles.card}>
+                        <motion.div className={styles.card}
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, delay: 0.18, ease: 'easeOut' }}
+                        >
                             <div className={styles.cardHead}>
                                 <div className={styles.cardHeadLeft}>
                                     <Globe size={18} className={styles.cardIcon} />
@@ -245,10 +259,14 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
                                     ))}
                                 </div>
                             )}
-                        </div>
+                        </motion.div>
 
                         {/* ── Configured Alerts ── */}
-                        <div className={styles.card}>
+                        <motion.div className={styles.card}
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, delay: 0.26, ease: 'easeOut' }}
+                        >
                             <div className={styles.cardHead}>
                                 <div className={styles.cardHeadLeft}>
                                     <Bell size={18} className={styles.cardIcon} />
@@ -301,14 +319,18 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
                                     })}
                                 </div>
                             )}
-                        </div>
+                        </motion.div>
                     </div>
 
                     {/* ════ RIGHT COLUMN ════ */}
                     <div className={styles.sideCol}>
 
                         {/* ── Recent Incidents ── */}
-                        <div className={styles.card}>
+                        <motion.div className={styles.card}
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, delay: 0.08, ease: 'easeOut' }}
+                        >
                             <div className={styles.cardHead}>
                                 <div className={styles.cardHeadLeft}>
                                     <AlertTriangle size={18} className={styles.cardIcon} />
@@ -344,10 +366,14 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
                                     ))}
                                 </div>
                             )}
-                        </div>
+                        </motion.div>
 
                         {/* ── System Summary ── */}
-                        <div className={styles.card}>
+                        <motion.div className={styles.card}
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, delay: 0.12, ease: 'easeOut' }}
+                        >
                             <div className={styles.cardHead}>
                                 <div className={styles.cardHeadLeft}>
                                     <Zap size={18} className={styles.cardIcon} />
@@ -397,10 +423,14 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
                                     <span className={styles.summaryStatLabel}>Avg</span>
                                 </div>
                             </div>
-                        </div>
+                        </motion.div>
 
                         {/* ── Quick Links ── */}
-                        <div className={styles.card}>
+                        <motion.div className={styles.card}
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4, delay: 0.2, ease: 'easeOut' }}
+                        >
                             <div className={styles.quickLinks}>
                                 <Link href="/dashboard/websites/new" className={styles.quickLink}>
                                     <div className={styles.qlIcon} style={{ background: 'rgba(139,92,246,0.12)', color: '#8B5CF6' }}>
@@ -424,10 +454,10 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
                                     <ArrowRight size={14} className={styles.qlArrow} />
                                 </Link>
                             </div>
-                        </div>
+                        </motion.div>
                     </div>
                 </div>
-            </div>
+            </div >
         </>
     )
 }

@@ -6,6 +6,7 @@ import {
     Globe, Plus, MoreVertical, CheckCircle, XCircle,
     Clock, Link2, ExternalLink, Trash2, Settings, Play, X
 } from 'lucide-react'
+import { motion } from 'motion/react'
 import { formatDistanceToNow } from 'date-fns'
 import styles from './WebsitesList.module.css'
 
@@ -109,7 +110,12 @@ export default function WebsitesList({ websites }: { websites: Website[] }) {
 
     return (
         <div className={styles.container}>
-            <div className={styles.header}>
+            <motion.div
+                className={styles.header}
+                initial={{ opacity: 0, y: -12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease: 'easeOut' }}
+            >
                 <div>
                     <h1 className={styles.title}>Websites</h1>
                     <p className={styles.subtitle}>Manage your monitored websites</p>
@@ -120,7 +126,7 @@ export default function WebsitesList({ websites }: { websites: Website[] }) {
                         Add Website
                     </Link>
                 </div>
-            </div>
+            </motion.div>
 
             {websites.length === 0 ? (
                 <div className={styles.emptyState}>
@@ -134,8 +140,14 @@ export default function WebsitesList({ websites }: { websites: Website[] }) {
                 </div>
             ) : (
                 <div className={styles.grid}>
-                    {websites.map(website => (
-                        <div key={website.id} className={styles.card}>
+                    {websites.map((website, index) => (
+                        <motion.div
+                            key={website.id}
+                            className={styles.card}
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.35, delay: index * 0.05, ease: 'easeOut' }}
+                        >
                             <div className={styles.cardHeader}>
                                 <div className={styles.status}>
                                     {website.isUp ? (
@@ -204,7 +216,7 @@ export default function WebsitesList({ websites }: { websites: Website[] }) {
                                 </span>
                                 <span className={styles.interval}>Every {website.checkInterval} min</span>
                             </div>
-                        </div>
+                        </motion.div>
                     ))}
                 </div>
             )}
