@@ -1,45 +1,537 @@
 /**
- * Monitor Engine — Automated Plan-Based Website Monitoring
+ * Monitor Engine — Two-Tier Crawl Architecture
  *
- * Runs uptime checks and broken link scans on schedule,
- * respecting each user's plan tier limits.
+ * TIER 1: Quick Checks (every 20 min)
+ *   HEAD-check all cached links. No crawling, just status verification.
+ *
+ * TIER 2: Deep Scans (on website add + every 12 hours)
+ *   Full crawl → discover all links → cache them in CachedLink table.
+ *
+ * Uptime checks remain unchanged (plan-based intervals).
  */
 
 import prisma from '@/lib/database'
-import { checkUptime, crawlForBrokenLinks } from '@/lib/monitoring'
+import { checkUptime, discoverLinks, checkLink, type LinkInfo, type BrokenLinkResult } from '@/lib/monitoring'
 import { dispatchAlerts } from '@/lib/alerts/dispatcher'
-import { PLAN_LIMITS, CRAWL_FREQUENCY_HOURS, type PlanTier } from '@/lib/payment/plans'
+import { PLAN_LIMITS, type PlanTier } from '@/lib/payment/plans'
 
 // ─── Types ───────────────────────────────────────────────
 
 interface MonitorResult {
     websiteId: string
     websiteName: string
-    action: 'uptime' | 'link_scan' | 'skipped'
+    action: 'uptime' | 'quick_check' | 'deep_scan' | 'skipped'
     status: string
     details?: Record<string, any>
 }
 
-// ─── Uptime Monitor ─────────────────────────────────────
+// ─── TIER 1: Quick Link Checks (every 20 min) ───────────
 
 /**
- * Run uptime checks for all websites that are due, based on plan intervals.
- * Returns an array of results for logging.
+ * HEAD-check all cached links for every active website.
+ * No crawling — just verify the links we already know about.
+ * Super fast because we skip page discovery entirely.
  */
-export async function runScheduledUptimeChecks(): Promise<MonitorResult[]> {
+export async function runQuickLinkChecks(): Promise<MonitorResult[]> {
     const results: MonitorResult[] = []
 
-    // Fetch all active websites with user plan info
     const websites = await prisma.website.findMany({
         where: { isActive: true },
         include: {
             user: {
-                select: {
-                    id: true,
-                    email: true,
-                    name: true,
-                    planTier: true,
+                select: { id: true, email: true, name: true, planTier: true },
+            },
+        },
+    })
+
+    console.log(`[QUICK-CHECK] Found ${websites.length} active websites`)
+
+    for (const website of websites) {
+        const planTier = (website.user.planTier || 'FREE') as PlanTier
+        const planLimits = PLAN_LIMITS[planTier] || PLAN_LIMITS.FREE
+
+        // Skip plans with no crawl access
+        if (planLimits.maxPagesPerCrawl <= 0) {
+            results.push({
+                websiteId: website.id,
+                websiteName: website.name,
+                action: 'skipped',
+                status: `${planTier} plan has no link checking`,
+            })
+            continue
+        }
+
+        // Get cached links for this website
+        const cachedLinks = await prisma.cachedLink.findMany({
+            where: { websiteId: website.id },
+        })
+
+        if (cachedLinks.length === 0) {
+            // No cached links = needs deep scan first
+            results.push({
+                websiteId: website.id,
+                websiteName: website.name,
+                action: 'skipped',
+                status: 'No cached links — needs deep scan first',
+            })
+            continue
+        }
+
+        try {
+            console.log(`[QUICK-CHECK] ⚡ Checking ${cachedLinks.length} cached links for ${website.name}`)
+
+            let brokenCount = 0
+            let fixedCount = 0
+            const BATCH_SIZE = 30
+
+            // Check links in parallel batches
+            for (let i = 0; i < cachedLinks.length; i += BATCH_SIZE) {
+                const batch = cachedLinks.slice(i, i + BATCH_SIZE)
+
+                const checkResults = await Promise.allSettled(
+                    batch.map(async (cached) => {
+                        const linkInfo: LinkInfo = {
+                            url: cached.url,
+                            text: cached.linkText || '',
+                            type: cached.linkType === 'INTERNAL' ? 'internal' :
+                                cached.linkType === 'EXTERNAL' ? 'external' :
+                                    cached.linkType.toLowerCase() as LinkInfo['type'],
+                            sourceUrl: cached.sourceUrl,
+                        }
+
+                        const result = await checkLink(linkInfo)
+
+                        // Update cached link status
+                        await prisma.cachedLink.update({
+                            where: { id: cached.id },
+                            data: {
+                                isWorking: result.isValid,
+                                statusCode: result.statusCode,
+                                errorType: result.errorType,
+                                lastCheckedAt: new Date(),
+                            },
+                        })
+
+                        return {
+                            cached,
+                            result,
+                            wasBroken: !cached.isWorking,
+                            isBroken: !result.isValid,
+                        }
+                    })
+                )
+
+                for (const settledResult of checkResults) {
+                    if (settledResult.status !== 'fulfilled') continue
+                    const { cached, result, wasBroken, isBroken } = settledResult.value
+
+                    if (isBroken && !wasBroken) {
+                        // Newly broken
+                        brokenCount++
+                    } else if (!isBroken && wasBroken) {
+                        // Fixed
+                        fixedCount++
+                    } else if (isBroken) {
+                        brokenCount++
+                    }
+                }
+            }
+
+            // Sync broken links to BrokenLink table
+            await syncBrokenLinks(website.id)
+
+            // Update website stats
+            const totalBroken = await prisma.cachedLink.count({
+                where: { websiteId: website.id, isWorking: false },
+            })
+
+            await prisma.website.update({
+                where: { id: website.id },
+                data: {
+                    brokenLinksCount: totalBroken,
+                    lastScanBroken: totalBroken,
+                    lastScanAt: new Date(),
                 },
+            })
+
+            // Dispatch broken link alerts if new broken links found
+            if (brokenCount > 0) {
+                const brokenLinks = await prisma.cachedLink.findMany({
+                    where: { websiteId: website.id, isWorking: false },
+                })
+
+                await dispatchAlerts(website.user.id, {
+                    type: 'broken_links',
+                    websiteName: website.name,
+                    websiteUrl: website.url,
+                    websiteId: website.id,
+                    details: {
+                        brokenLinks: brokenLinks.map((l: { url: string; errorType: string | null }) => ({
+                            url: l.url,
+                            errorType: l.errorType || 'unknown',
+                        })),
+                        timestamp: new Date(),
+                    },
+                }).catch(err => console.error(`[QUICK-CHECK] Dispatch error:`, err))
+            }
+
+            results.push({
+                websiteId: website.id,
+                websiteName: website.name,
+                action: 'quick_check',
+                status: `${cachedLinks.length} links checked, ${brokenCount} broken, ${fixedCount} fixed`,
+                details: {
+                    totalLinks: cachedLinks.length,
+                    brokenCount,
+                    fixedCount,
+                    plan: planTier,
+                },
+            })
+
+        } catch (error) {
+            console.error(`[QUICK-CHECK] Error checking ${website.name}:`, error)
+            results.push({
+                websiteId: website.id,
+                websiteName: website.name,
+                action: 'quick_check',
+                status: 'ERROR',
+                details: { error: error instanceof Error ? error.message : 'Unknown' },
+            })
+        }
+    }
+
+    return results
+}
+
+// ─── TIER 2: Deep Scan (on add + every 12h) ─────────────
+
+/**
+ * Full crawl of a single website to discover ALL links.
+ * Replaces old cached links with freshly discovered ones.
+ * Also checks each discovered link for broken status.
+ */
+export async function runDeepScan(websiteId: string): Promise<MonitorResult> {
+    const website = await prisma.website.findUnique({
+        where: { id: websiteId },
+        include: {
+            user: {
+                select: { id: true, email: true, name: true, planTier: true },
+            },
+        },
+    })
+
+    if (!website) {
+        return {
+            websiteId,
+            websiteName: 'Unknown',
+            action: 'deep_scan',
+            status: 'Website not found',
+        }
+    }
+
+    const planTier = (website.user.planTier || 'FREE') as PlanTier
+    const planLimits = PLAN_LIMITS[planTier] || PLAN_LIMITS.FREE
+    const maxPages = Math.max(planLimits.maxPagesPerCrawl, 10) // Allow at least 10 pages for deep scan
+
+    console.log(`[DEEP-SCAN] 🔍 Starting deep scan for ${website.name} (max ${maxPages} pages)`)
+
+    try {
+        // ── Step 1: Crawl and discover all links ──
+        const allLinks: LinkInfo[] = []
+        const visited = new Set<string>()
+        const toVisit: string[] = [website.url]
+        const baseDomain = new URL(website.url).hostname
+
+        let pagesScanned = 0
+        const CONCURRENT_PAGES = 5
+
+        while (toVisit.length > 0 && pagesScanned < maxPages) {
+            const pageBatch = toVisit.splice(0, Math.min(CONCURRENT_PAGES, maxPages - pagesScanned))
+
+            await Promise.all(pageBatch.map(async (currentUrl) => {
+                if (visited.has(currentUrl) || pagesScanned >= maxPages) return
+                visited.add(currentUrl)
+
+                try {
+                    const links = await discoverLinks(currentUrl, website.url)
+                    pagesScanned++
+
+                    console.log(`[DEEP-SCAN] 📄 Page ${pagesScanned}/${maxPages}: ${currentUrl} (${links.length} links)`)
+
+                    allLinks.push(...links)
+
+                    // Add internal links to crawl queue
+                    for (const link of links) {
+                        if (link.type === 'internal') {
+                            try {
+                                const linkDomain = new URL(link.url).hostname
+                                if (linkDomain === baseDomain && !visited.has(link.url)) {
+                                    toVisit.push(link.url)
+                                }
+                            } catch { /* invalid URL */ }
+                        }
+                    }
+                } catch (error) {
+                    console.error(`[DEEP-SCAN] Error crawling ${currentUrl}:`, error)
+                }
+            }))
+        }
+
+        // Deduplicate links
+        const uniqueLinks = new Map<string, LinkInfo>()
+        for (const link of allLinks) {
+            if (!uniqueLinks.has(link.url)) {
+                uniqueLinks.set(link.url, link)
+            }
+        }
+
+        console.log(`[DEEP-SCAN] 🔗 Discovered ${uniqueLinks.size} unique links across ${pagesScanned} pages`)
+
+        // ── Step 2: Check all discovered links ──
+        const BATCH_SIZE = 30
+        const linkArray = Array.from(uniqueLinks.values())
+        const linkResults: { link: LinkInfo; isValid: boolean; statusCode: number | null; errorType: string | null }[] = []
+
+        for (let i = 0; i < linkArray.length; i += BATCH_SIZE) {
+            const batch = linkArray.slice(i, i + BATCH_SIZE)
+            const results = await Promise.allSettled(
+                batch.map(link => checkLink(link))
+            )
+
+            for (let j = 0; j < results.length; j++) {
+                const result = results[j]
+                if (result.status === 'fulfilled') {
+                    linkResults.push({
+                        link: batch[j],
+                        isValid: result.value.isValid,
+                        statusCode: result.value.statusCode,
+                        errorType: result.value.errorType,
+                    })
+                } else {
+                    linkResults.push({
+                        link: batch[j],
+                        isValid: false,
+                        statusCode: null,
+                        errorType: 'CHECK_FAILED',
+                    })
+                }
+            }
+        }
+
+        // ── Step 3: Replace cached links with fresh data ──
+        // Delete all old cached links for this website
+        await prisma.cachedLink.deleteMany({
+            where: { websiteId: website.id },
+        })
+
+        // Insert all discovered links
+        if (linkResults.length > 0) {
+            // Use createMany with skipDuplicates to handle any edge cases
+            await prisma.cachedLink.createMany({
+                data: linkResults.map(lr => ({
+                    websiteId: website.id,
+                    url: lr.link.url,
+                    sourceUrl: lr.link.sourceUrl,
+                    linkText: lr.link.text || null,
+                    linkType: lr.link.type === 'internal' ? 'INTERNAL' :
+                        lr.link.type === 'external' ? 'EXTERNAL' :
+                            lr.link.type.toUpperCase(),
+                    isWorking: lr.isValid,
+                    statusCode: lr.statusCode,
+                    errorType: lr.errorType,
+                    lastCheckedAt: new Date(),
+                })),
+                skipDuplicates: true,
+            })
+        }
+
+        // ── Step 4: Sync broken links ──
+        await syncBrokenLinks(website.id)
+
+        // ── Step 5: Update website stats ──
+        const brokenCount = linkResults.filter(lr => !lr.isValid).length
+
+        await prisma.website.update({
+            where: { id: website.id },
+            data: {
+                lastDeepScanAt: new Date(),
+                lastScanAt: new Date(),
+                lastScanTotal: linkResults.length,
+                lastScanWorking: linkResults.length - brokenCount,
+                lastScanBroken: brokenCount,
+                brokenLinksCount: brokenCount,
+            },
+        })
+
+        // ── Step 6: Dispatch alerts if broken links found ──
+        if (brokenCount > 0) {
+            const brokenLinks = linkResults.filter(lr => !lr.isValid)
+            await dispatchAlerts(website.user.id, {
+                type: 'broken_links',
+                websiteName: website.name,
+                websiteUrl: website.url,
+                websiteId: website.id,
+                details: {
+                    brokenLinks: brokenLinks.map(bl => ({
+                        url: bl.link.url,
+                        errorType: bl.errorType || 'unknown',
+                    })),
+                    timestamp: new Date(),
+                },
+            }).catch(err => console.error(`[DEEP-SCAN] Dispatch error:`, err))
+        }
+
+        console.log(`[DEEP-SCAN] ✅ Complete: ${pagesScanned} pages, ${linkResults.length} links cached, ${brokenCount} broken`)
+
+        return {
+            websiteId: website.id,
+            websiteName: website.name,
+            action: 'deep_scan',
+            status: `${pagesScanned} pages crawled, ${linkResults.length} links cached, ${brokenCount} broken`,
+            details: {
+                pagesScanned,
+                totalLinks: linkResults.length,
+                brokenCount,
+                plan: planTier,
+            },
+        }
+
+    } catch (error) {
+        console.error(`[DEEP-SCAN] Error scanning ${website.name}:`, error)
+        return {
+            websiteId: website.id,
+            websiteName: website.name,
+            action: 'deep_scan',
+            status: 'ERROR',
+            details: { error: error instanceof Error ? error.message : 'Unknown' },
+        }
+    }
+}
+
+/**
+ * Run deep scans for all websites that are due (lastDeepScanAt > 12h ago or null).
+ */
+export async function runScheduledDeepScans(): Promise<MonitorResult[]> {
+    const results: MonitorResult[] = []
+
+    const DEEP_SCAN_INTERVAL_MS = 12 * 60 * 60 * 1000 // 12 hours
+    const cutoff = new Date(Date.now() - DEEP_SCAN_INTERVAL_MS)
+
+    // Find websites that need a deep scan
+    const websites = await prisma.website.findMany({
+        where: {
+            isActive: true,
+            OR: [
+                { lastDeepScanAt: null },
+                { lastDeepScanAt: { lt: cutoff } },
+            ],
+        },
+        include: {
+            user: {
+                select: { id: true, planTier: true },
+            },
+        },
+    })
+
+    console.log(`[DEEP-SCAN] Found ${websites.length} websites due for deep scan`)
+
+    for (const website of websites) {
+        const planTier = (website.user.planTier || 'FREE') as PlanTier
+        const planLimits = PLAN_LIMITS[planTier] || PLAN_LIMITS.FREE
+
+        // Skip plans with no crawl access
+        if (planLimits.maxPagesPerCrawl <= 0) {
+            results.push({
+                websiteId: website.id,
+                websiteName: website.name,
+                action: 'skipped',
+                status: `${planTier} plan has no crawl access`,
+            })
+            continue
+        }
+
+        const result = await runDeepScan(website.id)
+        results.push(result)
+    }
+
+    return results
+}
+
+// ─── Helper: Sync CachedLink → BrokenLink table ─────────
+
+/**
+ * Sync broken status from CachedLink into the BrokenLink table.
+ * - Mark previously broken links as resolved if now working
+ * - Add newly broken links
+ */
+async function syncBrokenLinks(websiteId: string): Promise<void> {
+    // Get current broken cached links
+    const brokenCached = await prisma.cachedLink.findMany({
+        where: { websiteId, isWorking: false },
+    })
+
+    // Mark all existing broken links as resolved first
+    await prisma.brokenLink.updateMany({
+        where: { websiteId, isResolved: false },
+        data: { isResolved: true },
+    })
+
+    // Re-create broken link records for currently broken links
+    if (brokenCached.length > 0) {
+        // Check which URLs already have BrokenLink records (to preserve history)
+        const existingBroken = await prisma.brokenLink.findMany({
+            where: {
+                websiteId,
+                url: { in: brokenCached.map((bl: { url: string }) => bl.url) },
+            },
+            select: { id: true, url: true },
+        })
+
+        const existingUrls = new Set(existingBroken.map(eb => eb.url))
+
+        // Un-resolve existing broken links that are still broken
+        if (existingBroken.length > 0) {
+            await prisma.brokenLink.updateMany({
+                where: {
+                    id: { in: existingBroken.map(eb => eb.id) },
+                },
+                data: {
+                    isResolved: false,
+                    lastCheckedAt: new Date(),
+                    checkCount: { increment: 1 },
+                },
+            })
+        }
+
+        // Create new broken link records for newly discovered broken links
+        const newBroken = brokenCached.filter(bl => !existingUrls.has(bl.url))
+        if (newBroken.length > 0) {
+            await prisma.brokenLink.createMany({
+                data: newBroken.map((bl: { url: string; sourceUrl: string; statusCode: number | null; errorType: string | null }) => ({
+                    websiteId,
+                    url: bl.url,
+                    sourceUrl: bl.sourceUrl,
+                    statusCode: bl.statusCode,
+                    errorType: bl.errorType,
+                })),
+            })
+        }
+    }
+}
+
+// ─── Uptime Monitor (unchanged) ─────────────────────────
+
+/**
+ * Run uptime checks for all websites that are due, based on plan intervals.
+ */
+export async function runScheduledUptimeChecks(): Promise<MonitorResult[]> {
+    const results: MonitorResult[] = []
+
+    const websites = await prisma.website.findMany({
+        where: { isActive: true },
+        include: {
+            user: {
+                select: { id: true, email: true, name: true, planTier: true },
             },
         },
     })
@@ -66,10 +558,8 @@ export async function runScheduledUptimeChecks(): Promise<MonitorResult[]> {
         }
 
         try {
-            // Run uptime check
             const check = await checkUptime(website.url, 10000)
 
-            // Save the check
             await prisma.uptimeCheck.create({
                 data: {
                     websiteId: website.id,
@@ -83,10 +573,8 @@ export async function runScheduledUptimeChecks(): Promise<MonitorResult[]> {
                 },
             })
 
-            // Track previous status for transition detection
             const previousStatus = website.status
 
-            // Update website record
             await prisma.website.update({
                 where: { id: website.id },
                 data: {
@@ -97,11 +585,10 @@ export async function runScheduledUptimeChecks(): Promise<MonitorResult[]> {
                 },
             })
 
-            // ─── Downtime detection → dispatch alerts ───
+            // ─── Downtime detection ───
             if (!check.isUp && previousStatus === 'ACTIVE') {
                 console.log(`[MONITOR] 🔴 ${website.name} is DOWN → dispatching alerts`)
 
-                // Create incident record
                 try {
                     await prisma.alertIncident.create({
                         data: {
@@ -119,7 +606,6 @@ export async function runScheduledUptimeChecks(): Promise<MonitorResult[]> {
                     console.error(`[MONITOR] Failed to create incident:`, e)
                 }
 
-                // Dispatch through AlertConfig
                 await dispatchAlerts(website.user.id, {
                     type: 'downtime',
                     websiteName: website.name,
@@ -134,11 +620,10 @@ export async function runScheduledUptimeChecks(): Promise<MonitorResult[]> {
                 }).catch(err => console.error(`[MONITOR] Dispatch error:`, err))
             }
 
-            // ─── Recovery detection → dispatch alerts ───
+            // ─── Recovery detection ───
             if (check.isUp && previousStatus === 'DOWN') {
                 console.log(`[MONITOR] 🟢 ${website.name} is RECOVERED → dispatching alerts`)
 
-                // Resolve open incident
                 const openIncident = await prisma.alertIncident.findFirst({
                     where: {
                         websiteId: website.id,
@@ -159,7 +644,6 @@ export async function runScheduledUptimeChecks(): Promise<MonitorResult[]> {
                     })
                 }
 
-                // Dispatch recovery alert
                 await dispatchAlerts(website.user.id, {
                     type: 'recovery',
                     websiteName: website.name,
@@ -206,7 +690,6 @@ export async function runScheduledUptimeChecks(): Promise<MonitorResult[]> {
         } catch (error) {
             console.error(`[MONITOR] Error checking ${website.name}:`, error)
 
-            // Save failed check
             await prisma.uptimeCheck.create({
                 data: {
                     websiteId: website.id,
@@ -232,143 +715,6 @@ export async function runScheduledUptimeChecks(): Promise<MonitorResult[]> {
                 websiteId: website.id,
                 websiteName: website.name,
                 action: 'uptime',
-                status: 'ERROR',
-                details: { error: error instanceof Error ? error.message : 'Unknown' },
-            })
-        }
-    }
-
-    return results
-}
-
-// ─── Broken Link Scanner ────────────────────────────────
-
-/**
- * Run broken link scans for all websites that are due, based on plan crawlFrequency.
- * Only scans up to maxPagesPerCrawl for each website.
- */
-export async function runScheduledLinkScans(): Promise<MonitorResult[]> {
-    const results: MonitorResult[] = []
-
-    const websites = await prisma.website.findMany({
-        where: { isActive: true },
-        include: {
-            user: {
-                select: {
-                    id: true,
-                    email: true,
-                    name: true,
-                    planTier: true,
-                },
-            },
-        },
-    })
-
-    for (const website of websites) {
-        const planTier = (website.user.planTier || 'FREE') as PlanTier
-        const planLimits = PLAN_LIMITS[planTier] || PLAN_LIMITS.FREE
-
-        // Skip plans with no crawl access
-        if (planLimits.maxPagesPerCrawl <= 0) {
-            results.push({
-                websiteId: website.id,
-                websiteName: website.name,
-                action: 'skipped',
-                status: `${planTier} plan has no crawl access`,
-            })
-            continue
-        }
-
-        // Check if due for scan based on crawlFrequency
-        const crawlIntervalMs = CRAWL_FREQUENCY_HOURS[planLimits.crawlFrequency] * 60 * 60 * 1000
-
-        if (website.lastScanAt) {
-            const timeSinceLastScan = Date.now() - new Date(website.lastScanAt).getTime()
-            if (timeSinceLastScan < crawlIntervalMs) {
-                results.push({
-                    websiteId: website.id,
-                    websiteName: website.name,
-                    action: 'skipped',
-                    status: `Last scan ${Math.round(timeSinceLastScan / 3600000)}h ago (frequency: ${planLimits.crawlFrequency})`,
-                })
-                continue
-            }
-        }
-
-        try {
-            console.log(`[MONITOR] 🔗 Scanning links for ${website.name} (max ${planLimits.maxPagesPerCrawl} pages)`)
-
-            const brokenLinks = await crawlForBrokenLinks(website.url, planLimits.maxPagesPerCrawl)
-
-            // Mark old broken links as resolved
-            await prisma.brokenLink.updateMany({
-                where: { websiteId: website.id, isResolved: false },
-                data: { isResolved: true },
-            })
-
-            // Save new broken links
-            if (brokenLinks.length > 0) {
-                await prisma.brokenLink.createMany({
-                    data: brokenLinks.map(link => ({
-                        websiteId: website.id,
-                        url: link.brokenUrl,
-                        sourceUrl: link.sourceUrl,
-                        brokenUrl: link.brokenUrl,
-                        linkText: link.linkText,
-                        errorType: link.errorType,
-                        statusCode: link.statusCode,
-                        linkType: link.linkType,
-                    })),
-                })
-            }
-
-            // Update website scan stats
-            const totalBroken = await prisma.brokenLink.count({
-                where: { websiteId: website.id, isResolved: false },
-            })
-
-            await prisma.website.update({
-                where: { id: website.id },
-                data: {
-                    brokenLinksCount: totalBroken,
-                    lastScanBroken: brokenLinks.length,
-                    lastScanAt: new Date(),
-                },
-            })
-
-            // Dispatch broken links alert
-            await dispatchAlerts(website.user.id, {
-                type: 'broken_links',
-                websiteName: website.name,
-                websiteUrl: website.url,
-                websiteId: website.id,
-                details: {
-                    brokenLinks: brokenLinks.map(l => ({
-                        url: l.brokenUrl,
-                        errorType: l.errorType,
-                    })),
-                    timestamp: new Date(),
-                },
-            }).catch(err => console.error(`[MONITOR] Dispatch error:`, err))
-
-            results.push({
-                websiteId: website.id,
-                websiteName: website.name,
-                action: 'link_scan',
-                status: `${brokenLinks.length} broken links found`,
-                details: {
-                    plan: planTier,
-                    maxPages: planLimits.maxPagesPerCrawl,
-                    brokenCount: brokenLinks.length,
-                },
-            })
-
-        } catch (error) {
-            console.error(`[MONITOR] Error scanning ${website.name}:`, error)
-            results.push({
-                websiteId: website.id,
-                websiteName: website.name,
-                action: 'link_scan',
                 status: 'ERROR',
                 details: { error: error instanceof Error ? error.message : 'Unknown' },
             })

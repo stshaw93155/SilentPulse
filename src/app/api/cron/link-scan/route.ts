@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { runScheduledLinkScans } from '@/lib/monitoring/monitor-engine'
+import { runQuickLinkChecks } from '@/lib/monitoring/monitor-engine'
 
 /**
  * GET /api/cron/link-scan
- * Runs plan-based broken link scans for all active websites.
- * Called by external cron service (e.g. daily). Engine skips sites not yet due.
+ * Quick link checks — HEAD-check all cached links for active websites.
+ * Called every 20 minutes. Only checks links already discovered by deep scans.
  */
 export async function GET(req: NextRequest) {
     try {
@@ -16,24 +16,24 @@ export async function GET(req: NextRequest) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        console.log('[Cron] Starting plan-based link scans...')
+        console.log('[Cron] Starting quick link checks...')
 
-        const results = await runScheduledLinkScans()
+        const results = await runQuickLinkChecks()
 
-        const scanned = results.filter(r => r.action === 'link_scan').length
+        const checked = results.filter(r => r.action === 'quick_check').length
         const skipped = results.filter(r => r.action === 'skipped').length
 
-        console.log(`[Cron] Done: ${scanned} scanned, ${skipped} skipped (not yet due)`)
+        console.log(`[Cron] Quick check done: ${checked} checked, ${skipped} skipped`)
 
         return NextResponse.json({
             success: true,
-            scanned,
+            checked,
             skipped,
             results,
         })
 
     } catch (error) {
-        console.error('[Cron] Link scan error:', error)
+        console.error('[Cron] Quick link check error:', error)
         return NextResponse.json(
             { error: 'Internal server error' },
             { status: 500 }

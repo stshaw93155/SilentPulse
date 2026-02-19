@@ -99,7 +99,13 @@ export async function POST(req: NextRequest) {
             })
         }
 
-        // Website will be monitored by cron jobs automatically
+        // Trigger initial deep scan to discover and cache all links (fire-and-forget)
+        import('@/lib/monitoring/monitor-engine').then(({ runDeepScan }) => {
+            console.log(`[WEBSITE] Triggering initial deep scan for ${website.id}`)
+            runDeepScan(website.id).catch((err: Error) => {
+                console.error('Initial deep scan failed:', err)
+            })
+        })
 
         return NextResponse.json({ website }, { status: 201 })
     } catch (error) {

@@ -66,6 +66,7 @@ model Website {
   lastScanWorking  Int      @default(0)        // Working links in last scan
   lastScanBroken   Int      @default(0)        // Broken links in last scan
   lastScanAt       DateTime?                   // When last scan completed
+  lastDeepScanAt   DateTime?                   // When last deep link discovery completed
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
@@ -75,6 +76,7 @@ model Website {
   alertCooldowns AlertCooldown[]
   uptimeChecks  UptimeCheck[]
   brokenLinks   BrokenLink[]
+  cachedLinks   CachedLink[]
   incidents     Incident[]
   emailCampaigns EmailCampaign[]
   pageViews     PageView[]
@@ -123,6 +125,25 @@ model BrokenLink {
   
   @@index([websiteId, isResolved])
   @@index([url])
+}
+
+model CachedLink {
+  id            String   @id @default(cuid())
+  websiteId     String
+  url           String
+  sourceUrl     String
+  linkText      String?
+  linkType      String         // INTERNAL, EXTERNAL, IMAGE, SCRIPT, STYLESHEET
+  isWorking     Boolean  @default(true)
+  statusCode    Int?
+  errorType     String?
+  lastCheckedAt DateTime?
+  discoveredAt  DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@unique([websiteId, url])
+  @@index([websiteId, isWorking])
 }
 
 model Incident {
