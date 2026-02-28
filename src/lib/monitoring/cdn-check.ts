@@ -14,7 +14,7 @@
  */
 
 import prisma from '@/lib/database'
-import { PLAN_LIMITS, type PlanTier } from '@/lib/payment/plans'
+import type { PlanTier } from '@/lib/payment/plans'
 
 // ─── Region definitions ──────────────────────────────────
 
@@ -101,7 +101,7 @@ async function probeRegion(
             const nodeResult = resultData[nodeKey][0]
             if (!nodeResult) continue
 
-            const [statusCode, , responseTimeSec] = nodeResult as [number, string, number | null]
+            const [statusCode, , responseTimeSec] = nodeResult as unknown as [number, string, number | null]
             const responseTime = responseTimeSec ? Math.round(responseTimeSec * 1000) : 0
             const isUp = statusCode >= 200 && statusCode < 400
 
@@ -191,17 +191,19 @@ export async function runCdnCheck(
         })
 
         // 2. Upsert RegionalHealth record
+        // Use separate update objects to avoid Prisma type conflicts
+        const sharedUpdate = {
+            isHealthy: r.isUp,
+            lastCheckAt: r.checkedAt,
+            avgResponseTime: r.responseTime,
+        }
+        const successUpdate = r.isUp
+            ? { lastSuccessAt: r.checkedAt, consecutiveFailures: 0, consecutiveSuccesses: { increment: 1 } }
+            : { lastFailureAt: r.checkedAt, consecutiveSuccesses: 0, consecutiveFailures: { increment: 1 } }
+
         await prisma.regionalHealth.upsert({
             where: { websiteId_region: { websiteId, region: r.regionId } },
-            update: {
-                isHealthy: r.isUp,
-                lastCheckAt: r.checkedAt,
-                lastSuccessAt: r.isUp ? r.checkedAt : undefined,
-                lastFailureAt: r.isUp ? undefined : r.checkedAt,
-                avgResponseTime: r.responseTime,
-                consecutiveFailures: r.isUp ? 0 : { increment: 1 },
-                consecutiveSuccesses: r.isUp ? { increment: 1 } : 0,
-            },
+            update: { ...sharedUpdate, ...successUpdate },
             create: {
                 websiteId,
                 region: r.regionId,
