@@ -14,6 +14,8 @@ import { UptimeGauge } from './analytics/UptimeGauge'
 import { TrafficOverview } from './analytics/TrafficOverview'
 import { TrackingSnippet } from './analytics/TrackingSnippet'
 import CrawlProgress from './CrawlProgress'
+import RegionalHealthPanel from './RegionalHealthPanel'
+
 
 
 interface WebsiteData {
@@ -55,6 +57,7 @@ interface WebsiteData {
         resolvedAt: Date | null
         duration: number | null
     }>
+    planTier?: string
 }
 
 export default function WebsiteDetail({ website, initialTab = 'overview' }: { website: WebsiteData, initialTab?: string }) {
@@ -437,6 +440,13 @@ export default function WebsiteDetail({ website, initialTab = 'overview' }: { we
                             </div>
                         </div>
                     </div>
+
+                    {/* CDN Regional Health Panel */}
+                    <RegionalHealthPanel
+                        websiteId={website.id}
+                        planTier={website.planTier || 'FREE'}
+                        websiteName={website.name}
+                    />
 
                     {/* Crawl Progress Visualization */}
                     <CrawlProgress websiteId={website.id} />

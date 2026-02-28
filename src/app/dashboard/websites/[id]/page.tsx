@@ -7,6 +7,7 @@ async function getWebsiteData(userId: string, websiteId: string) {
     const website = await prisma.website.findFirst({
         where: { id: websiteId, userId },
         include: {
+            user: { select: { planTier: true } },
             uptimeChecks: {
                 orderBy: { checkedAt: 'desc' },
                 take: 200,
@@ -55,6 +56,7 @@ async function getWebsiteData(userId: string, websiteId: string) {
         statusPageSlug: null as string | null,
         isUp: website.uptimeChecks[0]?.isUp ?? true,
         lastCheck: website.uptimeChecks[0]?.checkedAt ?? null,
+        planTier: website.user?.planTier ?? 'FREE',
         stats: {
             uptime24h: calculateUptime(last24h),
             uptime7d: calculateUptime(last7d),
