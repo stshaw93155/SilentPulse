@@ -100,17 +100,17 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
 
             /* ── Atmosphere glow ── */
             const atmo = ctx.createRadialGradient(cx, cy, r * 0.85, cx, cy, r * 1.25)
-            atmo.addColorStop(0, 'rgba(163,255,63,0.06)')
-            atmo.addColorStop(0.5, 'rgba(163,255,63,0.03)')
-            atmo.addColorStop(1, 'rgba(163,255,63,0)')
+            atmo.addColorStop(0, 'rgba(132,204,22,0.07)')
+            atmo.addColorStop(0.5, 'rgba(132,204,22,0.03)')
+            atmo.addColorStop(1, 'rgba(132,204,22,0)')
             ctx.beginPath(); ctx.arc(cx, cy, r * 1.25, 0, 2 * Math.PI)
             ctx.fillStyle = atmo; ctx.fill()
 
-            /* ── Ocean sphere ── */
+            /* ── Ocean sphere (light blue) ── */
             const oceanGrad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 0, cx, cy, r)
-            oceanGrad.addColorStop(0, '#0d1f3c')
-            oceanGrad.addColorStop(0.5, '#080e1a')
-            oceanGrad.addColorStop(1, '#030812')
+            oceanGrad.addColorStop(0, '#e0f2fe')
+            oceanGrad.addColorStop(0.5, '#bae6fd')
+            oceanGrad.addColorStop(1, '#93c5fd')
             ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI)
             ctx.fillStyle = oceanGrad; ctx.fill()
 
@@ -119,7 +119,7 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
             ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.clip()
 
             /* ── Graticule (lat/lon grid) ── */
-            ctx.strokeStyle = 'rgba(163,255,63,0.08)'; ctx.lineWidth = 0.5
+            ctx.strokeStyle = 'rgba(132,204,22,0.18)'; ctx.lineWidth = 0.5
             for (let lon = -180; lon <= 180; lon += 30) {
                 ctx.beginPath()
                 let first = true
@@ -143,7 +143,7 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
                 ctx.stroke()
             }
             /* Equator highlight */
-            ctx.strokeStyle = 'rgba(163,255,63,0.2)'; ctx.lineWidth = 0.8
+            ctx.strokeStyle = 'rgba(132,204,22,0.4)'; ctx.lineWidth = 0.8
             ctx.beginPath(); let firstEq = true
             for (let lon = -180; lon <= 180; lon += 1) {
                 const p = project(0, lon, s.rotLon, s.rotLat, cx, cy, r)
@@ -169,9 +169,9 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
                                 fp ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); fp = false
                             }
                             ctx.closePath()
-                            /* Gold-neon land fill */
-                            ctx.fillStyle = 'rgba(163,255,63,0.13)'
-                            ctx.strokeStyle = 'rgba(163,255,63,0.45)'
+                            /* Lime-green land fill matching site accent */
+                            ctx.fillStyle = 'rgba(132,204,22,0.22)'
+                            ctx.strokeStyle = 'rgba(101,163,13,0.7)'
                             ctx.lineWidth = 0.6
                             ctx.fill(); ctx.stroke()
                         }
@@ -212,11 +212,11 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
 
             /* ── Sphere rim ── */
             const rim = ctx.createRadialGradient(cx, cy, r * 0.9, cx, cy, r)
-            rim.addColorStop(0, 'rgba(163,255,63,0)')
-            rim.addColorStop(0.7, 'rgba(163,255,63,0.08)')
-            rim.addColorStop(1, 'rgba(163,255,63,0.35)')
+            rim.addColorStop(0, 'rgba(132,204,22,0)')
+            rim.addColorStop(0.7, 'rgba(132,204,22,0.15)')
+            rim.addColorStop(1, 'rgba(132,204,22,0.6)')
             ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI)
-            ctx.strokeStyle = 'rgba(163,255,63,0.5)'; ctx.lineWidth = 1.5; ctx.stroke()
+            ctx.strokeStyle = 'rgba(132,204,22,0.7)'; ctx.lineWidth = 1.5; ctx.stroke()
             ctx.fillStyle = rim; ctx.fill()
 
             /* ── Specular highlight ── */
@@ -273,13 +273,13 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
             }} />
             {/* Live badge */}
             <div style={{ position: 'absolute', top: 10, right: 12, zIndex: 4, display: 'flex', alignItems: 'center', gap: 5 }}>
-                <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#A3FF3F', boxShadow: '0 0 10px #A3FF3F', animation: 'globepulse 2s infinite' }} />
-                <span style={{ fontSize: '0.6rem', color: '#A3FF3F', fontWeight: 700, letterSpacing: '0.06em' }}>LIVE · {userCount.toLocaleString()}</span>
+                <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#84cc16', boxShadow: '0 0 10px #84cc16', animation: 'globepulse 2s infinite' }} />
+                <span style={{ fontSize: '0.6rem', color: '#3f6212', fontWeight: 700, letterSpacing: '0.06em' }}>LIVE · {userCount.toLocaleString()}</span>
             </div>
             {/* Drag hint */}
             <div style={{
                 position: 'absolute', bottom: 10, left: '50%', transform: 'translateX(-50%)', zIndex: 4,
-                fontSize: '0.6rem', color: 'rgba(163,255,63,0.4)', fontWeight: 600, whiteSpace: 'nowrap'
+                fontSize: '0.6rem', color: 'rgba(63,98,18,0.5)', fontWeight: 600, whiteSpace: 'nowrap'
             }}>
                 ⟳ Drag to rotate
             </div>
@@ -288,8 +288,8 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
                 onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={onUp} />
             <style>{`
                 @keyframes globepulse {
-                    0%,100%{box-shadow:0 0 6px #A3FF3F;}
-                    50%{box-shadow:0 0 18px rgba(163,255,63,0.8),0 0 32px rgba(163,255,63,0.3);}
+                    0%,100%{box-shadow:0 0 6px #84cc16;}
+                    50%{box-shadow:0 0 18px rgba(132,204,22,0.8),0 0 32px rgba(132,204,22,0.3);}
                 }
             `}</style>
         </div>
