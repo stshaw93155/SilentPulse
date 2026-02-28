@@ -315,36 +315,37 @@ export default function FounderDash({ email }: { email: string }) {
                                     })}
                                 </div>
 
-                                {/* ── World Hologram Map ── */}
-                                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
-                                    style={{ ...card(), marginBottom: 20, overflow: 'hidden' }}>
-                                    <div style={{ padding: '16px 20px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                        <div>
-                                            <h2 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 800, color: C.t1 }}>Global User Distribution</h2>
-                                            <p style={{ margin: 0, fontSize: '0.7rem', color: C.t3, marginTop: 2 }}>Live user presence across {stats.topCustomers.length}+ registered locations</p>
-                                        </div>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', background: 'rgba(163,255,63,0.08)', border: '1px solid rgba(163,255,63,0.2)', borderRadius: 999 }}>
-                                            <div style={{ width: 6, height: 6, borderRadius: '50%', background: C.accent, boxShadow: `0 0 8px ${C.accent}` }} />
-                                            <span style={{ fontSize: '0.65rem', color: C.accent, fontWeight: 700 }}>HOLOGRAM VIEW</span>
-                                        </div>
-                                    </div>
-                                    <div style={{ height: 340 }}>
-                                        <WorldHologram userCount={stats.users.total} planDistribution={stats.planDistribution} />
-                                    </div>
-                                </motion.div>
+                                {/* ── Globe (left square) + Growth Trends (mid) + Plan Split (right) in one row ── */}
+                                <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr 280px', gap: 14, marginBottom: 18, alignItems: 'start' }}>
 
-                                {/* Charts row */}
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 16, marginBottom: 16 }}>
-                                    {/* Signup + Revenue area chart */}
-                                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} style={card({ padding: '20px 22px' })}>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+                                    {/* Square Globe Card */}
+                                    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
+                                        style={{ ...card(), overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                                        <div style={{ padding: '11px 14px', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
                                             <div>
-                                                <h2 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 800, color: C.t1 }}>Growth Trends</h2>
-                                                <p style={{ margin: 0, fontSize: '0.7rem', color: C.t3 }}>Signups & revenue last 30 days</p>
+                                                <h2 style={{ margin: 0, fontSize: '0.8rem', fontWeight: 800, color: C.t1 }}>Global Users</h2>
+                                                <p style={{ margin: '1px 0 0', fontSize: '0.62rem', color: C.t3 }}>{stats.users.total} worldwide</p>
+                                            </div>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '3px 8px', background: 'rgba(163,255,63,0.08)', border: '1px solid rgba(163,255,63,0.2)', borderRadius: 999 }}>
+                                                <div style={{ width: 5, height: 5, borderRadius: '50%', background: C.accent, boxShadow: `0 0 6px ${C.accent}`, animation: 'globepulse 2s infinite' }} />
+                                                <span style={{ fontSize: '0.58rem', color: C.accent, fontWeight: 700 }}>LIVE</span>
+                                            </div>
+                                        </div>
+                                        <div style={{ width: '100%', aspectRatio: '1', position: 'relative' }}>
+                                            <WorldHologram userCount={stats.users.total} planDistribution={stats.planDistribution} />
+                                        </div>
+                                    </motion.div>
+
+                                    {/* Growth Trends */}
+                                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} style={card({ padding: '18px 20px' })}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                                            <div>
+                                                <h2 style={{ margin: 0, fontSize: '0.88rem', fontWeight: 800, color: C.t1 }}>Growth Trends</h2>
+                                                <p style={{ margin: 0, fontSize: '0.68rem', color: C.t3 }}>Signups & revenue last 30 days</p>
                                             </div>
                                             <button style={{ fontSize: '0.72rem', color: C.purple, fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 3, fontFamily: 'inherit' }}>View all <ArrowUpRight size={12} /></button>
                                         </div>
-                                        <ResponsiveContainer width="100%" height={220}>
+                                        <ResponsiveContainer width="100%" height={270}>
                                             <AreaChart data={comboData} margin={{ top: 5, right: 10, bottom: 0, left: -20 }}>
                                                 <defs>
                                                     <linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={C.purple} stopOpacity={0.3} /><stop offset="95%" stopColor={C.purple} stopOpacity={0} /></linearGradient>
@@ -362,7 +363,7 @@ export default function FounderDash({ email }: { email: string }) {
                                     </motion.div>
 
                                     {/* Plan distribution donut */}
-                                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 }} style={card({ padding: '20px 18px', display: 'flex', flexDirection: 'column' })}>
+                                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 }} style={card({ padding: '18px 16px', display: 'flex', flexDirection: 'column' })}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                                             <h2 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 800, color: C.t1 }}>Plan Split</h2>
                                             <Crown size={14} color={C.accent} />

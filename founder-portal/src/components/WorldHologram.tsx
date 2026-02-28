@@ -1,16 +1,5 @@
 'use client'
-import { useState } from 'react'
-import { motion } from 'motion/react'
-import {
-    ComposableMap,
-    Geographies,
-    Geography,
-    Marker,
-    ZoomableGroup,
-} from 'react-simple-maps'
-
-/* Free TopoJSON world map (110m resolution) */
-const GEO_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
+import { useEffect, useRef, useCallback } from 'react'
 
 const PLAN_COLOR: Record<string, string> = {
     FREE: '#475569', BETA: '#A3FF3F', STARTER: '#38bdf8',
@@ -19,7 +8,6 @@ const PLAN_COLOR: Record<string, string> = {
 }
 
 const CITIES = [
-    // India
     { name: 'Mumbai', lon: 72.87, lat: 19.07, plan: 'AGENCY' },
     { name: 'Delhi', lon: 77.10, lat: 28.70, plan: 'BETA' },
     { name: 'Bangalore', lon: 77.59, lat: 12.97, plan: 'STARTER' },
@@ -27,42 +15,24 @@ const CITIES = [
     { name: 'Chennai', lon: 80.27, lat: 13.08, plan: 'FREELANCER' },
     { name: 'Pune', lon: 73.85, lat: 18.52, plan: 'BETA' },
     { name: 'Kolkata', lon: 88.36, lat: 22.57, plan: 'STARTER' },
-    { name: 'Ahmedabad', lon: 72.57, lat: 23.02, plan: 'BETA' },
-    { name: 'Jaipur', lon: 75.78, lat: 26.91, plan: 'BETA' },
-    { name: 'Chandigarh', lon: 76.79, lat: 30.74, plan: 'SOLO' },
-    // USA
     { name: 'New York', lon: -74.00, lat: 40.71, plan: 'PRO_AGENCY' },
     { name: 'San Francisco', lon: -122.41, lat: 37.77, plan: 'ENTERPRISE' },
     { name: 'Chicago', lon: -87.65, lat: 41.85, plan: 'AGENCY' },
-    { name: 'Los Angeles', lon: -118.24, lat: 34.05, plan: 'SOLO' },
-    { name: 'Austin', lon: -97.74, lat: 30.27, plan: 'FREELANCER' },
-    // Europe
     { name: 'London', lon: -0.13, lat: 51.51, plan: 'PRO_AGENCY' },
     { name: 'Paris', lon: 2.35, lat: 48.86, plan: 'AGENCY' },
     { name: 'Berlin', lon: 13.40, lat: 52.52, plan: 'FREELANCER' },
-    { name: 'Amsterdam', lon: 4.90, lat: 52.37, plan: 'STARTER' },
-    // SE Asia
     { name: 'Singapore', lon: 103.82, lat: 1.35, plan: 'ENTERPRISE' },
     { name: 'Bangkok', lon: 100.52, lat: 13.75, plan: 'AGENCY' },
-    { name: 'Jakarta', lon: 106.85, lat: -6.21, plan: 'STARTER' },
-    { name: 'Manila', lon: 120.98, lat: 14.60, plan: 'BETA' },
-    // Middle East
     { name: 'Dubai', lon: 55.27, lat: 25.20, plan: 'ENTERPRISE' },
-    { name: 'Riyadh', lon: 46.72, lat: 24.69, plan: 'AGENCY' },
-    // Africa
     { name: 'Lagos', lon: 3.38, lat: 6.52, plan: 'BETA' },
-    { name: 'Nairobi', lon: 36.82, lat: -1.29, plan: 'STARTER' },
-    // East Asia
     { name: 'Tokyo', lon: 139.69, lat: 35.68, plan: 'PRO_AGENCY' },
     { name: 'Seoul', lon: 126.98, lat: 37.57, plan: 'AGENCY' },
-    { name: 'Shanghai', lon: 121.47, lat: 31.23, plan: 'ENTERPRISE' },
-    // Oceania
     { name: 'Sydney', lon: 151.21, lat: -33.87, plan: 'FREELANCER' },
-    // Latin America
     { name: 'São Paulo', lon: -46.63, lat: -23.55, plan: 'STARTER' },
-    { name: 'Mexico City', lon: -99.13, lat: 19.43, plan: 'BETA' },
-    // Canada
     { name: 'Toronto', lon: -79.38, lat: 43.65, plan: 'AGENCY' },
+    { name: 'Jakarta', lon: 106.85, lat: -6.21, plan: 'STARTER' },
+    { name: 'Shanghai', lon: 121.47, lat: 31.23, plan: 'ENTERPRISE' },
+    { name: 'Nairobi', lon: 36.82, lat: -1.29, plan: 'STARTER' },
 ]
 
 interface Props {
@@ -70,110 +40,256 @@ interface Props {
     planDistribution: { plan: string; count: number }[]
 }
 
+/* Orthographic projection helpers */
+function toRad(d: number) { return d * Math.PI / 180 }
+
+function project(lat: number, lon: number, rotLon: number, rotLat: number, cx: number, cy: number, r: number) {
+    const la = toRad(lat)
+    const lo = toRad(lon - rotLon)
+    const tilt = toRad(rotLat)
+
+    const cosLa = Math.cos(la), sinLa = Math.sin(la)
+    const cosLo = Math.cos(lo), sinLo = Math.sin(lo)
+    const cosTilt = Math.cos(tilt), sinTilt = Math.sin(tilt)
+
+    const x = r * cosLa * sinLo
+    const y = r * (sinLa * cosTilt - cosLa * cosLo * sinTilt)
+    const visible = cosLa * cosLo * cosTilt + sinLa * sinTilt > 0
+
+    return { x: cx + x, y: cy - y, visible }
+}
+
 export default function WorldHologram({ userCount, planDistribution }: Props) {
-    const [tooltip, setTooltip] = useState<{ name: string; plan: string; x: number; y: number } | null>(null)
+    const canvasRef = useRef<HTMLCanvasElement>(null)
+    const stateRef = useRef({
+        rotLon: 70, rotLat: -20,
+        dragging: false, lastX: 0, lastY: 0,
+        autoSpin: true, animId: 0,
+        geoFeatures: null as { type: string; coordinates: number[][][] | number[][][][] }[] | null,
+        pulseT: 0,
+    })
+
+    useEffect(() => {
+        let mounted = true
+        const s = stateRef.current
+
+        /* Fetch world geojson */
+        fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+            .then(r => r.json())
+            .then(async topo => {
+                if (!mounted) return
+                /* Convert topojson → geojson polygons manually using topojson-client */
+                const { feature } = await import('topojson-client')
+                const land = feature(topo, topo.objects.countries)
+                s.geoFeatures = (land as any).features.map((f: any) => f.geometry)
+                    .filter((g: any) => g && (g.type === 'Polygon' || g.type === 'MultiPolygon'))
+            })
+
+        function draw() {
+            const canvas = canvasRef.current
+            if (!canvas || !mounted) return
+            const ctx = canvas.getContext('2d')!
+            const W = canvas.width, H = canvas.height
+            const cx = W / 2, cy = H / 2
+            const r = Math.min(W, H) / 2 - 12
+
+            s.pulseT += 0.03
+            if (s.autoSpin && !s.dragging) s.rotLon += 0.12
+
+            ctx.clearRect(0, 0, W, H)
+
+            /* ── Atmosphere glow ── */
+            const atmo = ctx.createRadialGradient(cx, cy, r * 0.85, cx, cy, r * 1.25)
+            atmo.addColorStop(0, 'rgba(163,255,63,0.06)')
+            atmo.addColorStop(0.5, 'rgba(163,255,63,0.03)')
+            atmo.addColorStop(1, 'rgba(163,255,63,0)')
+            ctx.beginPath(); ctx.arc(cx, cy, r * 1.25, 0, 2 * Math.PI)
+            ctx.fillStyle = atmo; ctx.fill()
+
+            /* ── Ocean sphere ── */
+            const oceanGrad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 0, cx, cy, r)
+            oceanGrad.addColorStop(0, '#0d1f3c')
+            oceanGrad.addColorStop(0.5, '#080e1a')
+            oceanGrad.addColorStop(1, '#030812')
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI)
+            ctx.fillStyle = oceanGrad; ctx.fill()
+
+            /* ── Clip to sphere ── */
+            ctx.save()
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.clip()
+
+            /* ── Graticule (lat/lon grid) ── */
+            ctx.strokeStyle = 'rgba(163,255,63,0.08)'; ctx.lineWidth = 0.5
+            for (let lon = -180; lon <= 180; lon += 30) {
+                ctx.beginPath()
+                let first = true
+                for (let lat = -90; lat <= 90; lat += 2) {
+                    const p = project(lat, lon, s.rotLon, s.rotLat, cx, cy, r)
+                    if (!p.visible) { first = true; continue }
+                    first ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)
+                    first = false
+                }
+                ctx.stroke()
+            }
+            for (let lat = -60; lat <= 60; lat += 30) {
+                ctx.beginPath()
+                let first = true
+                for (let lon = -180; lon <= 180; lon += 2) {
+                    const p = project(lat, lon, s.rotLon, s.rotLat, cx, cy, r)
+                    if (!p.visible) { first = true; continue }
+                    first ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)
+                    first = false
+                }
+                ctx.stroke()
+            }
+            /* Equator highlight */
+            ctx.strokeStyle = 'rgba(163,255,63,0.2)'; ctx.lineWidth = 0.8
+            ctx.beginPath(); let firstEq = true
+            for (let lon = -180; lon <= 180; lon += 1) {
+                const p = project(0, lon, s.rotLon, s.rotLat, cx, cy, r)
+                if (!p.visible) { firstEq = true; continue }
+                firstEq ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); firstEq = false
+            }
+            ctx.stroke()
+
+            /* ── Landmasses ── */
+            if (s.geoFeatures) {
+                for (const geom of s.geoFeatures) {
+                    const polys = geom.type === 'Polygon'
+                        ? [geom.coordinates as number[][][]]
+                        : geom.coordinates as number[][][][]
+
+                    for (const poly of polys) {
+                        for (const ring of poly) {
+                            ctx.beginPath()
+                            let fp = true
+                            for (const [ln, la] of ring) {
+                                const p = project(la, ln, s.rotLon, s.rotLat, cx, cy, r)
+                                if (!p.visible) { fp = true; continue }
+                                fp ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); fp = false
+                            }
+                            ctx.closePath()
+                            /* Gold-neon land fill */
+                            ctx.fillStyle = 'rgba(163,255,63,0.13)'
+                            ctx.strokeStyle = 'rgba(163,255,63,0.45)'
+                            ctx.lineWidth = 0.6
+                            ctx.fill(); ctx.stroke()
+                        }
+                    }
+                }
+            }
+
+            /* ── City dots ── */
+            for (const city of CITIES) {
+                const p = project(city.lat, city.lon, s.rotLon, s.rotLat, cx, cy, r)
+                if (!p.visible) continue
+                const color = PLAN_COLOR[city.plan] || '#A3FF3F'
+                const pulse = Math.sin(s.pulseT + city.lon * 0.05) * 0.5 + 0.5
+
+                /* Outer pulse ring */
+                const ringR = 5 + pulse * 8
+                ctx.beginPath(); ctx.arc(p.x, p.y, ringR, 0, 2 * Math.PI)
+                ctx.strokeStyle = color + Math.round(pulse * 0x60).toString(16).padStart(2, '0')
+                ctx.lineWidth = 1; ctx.stroke()
+
+                /* Glow */
+                const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 7)
+                glow.addColorStop(0, color + 'cc')
+                glow.addColorStop(1, color + '00')
+                ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, 2 * Math.PI)
+                ctx.fillStyle = glow; ctx.fill()
+
+                /* Core */
+                ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, 2 * Math.PI)
+                ctx.fillStyle = color; ctx.fill()
+
+                /* White spark */
+                ctx.beginPath(); ctx.arc(p.x, p.y, 1.2, 0, 2 * Math.PI)
+                ctx.fillStyle = '#fff'; ctx.fill()
+            }
+
+            ctx.restore()
+
+            /* ── Sphere rim ── */
+            const rim = ctx.createRadialGradient(cx, cy, r * 0.9, cx, cy, r)
+            rim.addColorStop(0, 'rgba(163,255,63,0)')
+            rim.addColorStop(0.7, 'rgba(163,255,63,0.08)')
+            rim.addColorStop(1, 'rgba(163,255,63,0.35)')
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI)
+            ctx.strokeStyle = 'rgba(163,255,63,0.5)'; ctx.lineWidth = 1.5; ctx.stroke()
+            ctx.fillStyle = rim; ctx.fill()
+
+            /* ── Specular highlight ── */
+            const spec = ctx.createRadialGradient(cx - r * 0.38, cy - r * 0.38, 0, cx - r * 0.38, cy - r * 0.38, r * 0.5)
+            spec.addColorStop(0, 'rgba(255,255,255,0.07)')
+            spec.addColorStop(1, 'rgba(255,255,255,0)')
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI)
+            ctx.fillStyle = spec; ctx.fill()
+
+            s.animId = requestAnimationFrame(draw)
+        }
+
+        draw()
+        return () => { mounted = false; cancelAnimationFrame(s.animId) }
+    }, [])
+
+    /* Resize observer */
+    useEffect(() => {
+        const canvas = canvasRef.current
+        if (!canvas) return
+        const obs = new ResizeObserver(() => {
+            const dpr = window.devicePixelRatio || 1
+            const rect = canvas.getBoundingClientRect()
+            canvas.width = rect.width * dpr
+            canvas.height = rect.height * dpr
+            const ctx = canvas.getContext('2d')!
+            ctx.scale(dpr, dpr)
+        })
+        obs.observe(canvas.parentElement!)
+        return () => obs.disconnect()
+    }, [])
+
+    const onDown = useCallback((e: React.MouseEvent) => {
+        stateRef.current.dragging = true
+        stateRef.current.lastX = e.clientX
+        stateRef.current.lastY = e.clientY
+    }, [])
+    const onMove = useCallback((e: React.MouseEvent) => {
+        const s = stateRef.current
+        if (!s.dragging) return
+        s.rotLon -= (e.clientX - s.lastX) * 0.4
+        s.rotLat += (e.clientY - s.lastY) * 0.3
+        s.rotLat = Math.max(-75, Math.min(75, s.rotLat))
+        s.lastX = e.clientX; s.lastY = e.clientY
+    }, [])
+    const onUp = useCallback(() => { stateRef.current.dragging = false }, [])
 
     return (
-        <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
-            {/* Scanline overlay */}
+        <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+            {/* Scanlines */}
             <div style={{
-                position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none',
-                backgroundImage: 'repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(163,255,63,0.015) 3px,rgba(163,255,63,0.015) 4px)',
+                position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 2, borderRadius: 'inherit',
+                backgroundImage: 'repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(163,255,63,0.012) 3px,rgba(163,255,63,0.012) 4px)'
             }} />
-            {/* Edge vignette */}
-            <div style={{
-                position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none',
-                background: 'radial-gradient(ellipse 90% 80% at 50% 50%, transparent 60%, #0d1829 100%)',
-            }} />
-
             {/* Live badge */}
-            <div style={{ position: 'absolute', top: 10, right: 14, zIndex: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#A3FF3F', boxShadow: '0 0 10px #A3FF3F', animation: 'hpulse 2s infinite' }} />
-                <span style={{ fontSize: '0.65rem', color: '#A3FF3F', fontWeight: 700, letterSpacing: '0.05em' }}>
-                    LIVE · {userCount.toLocaleString()} USERS
-                </span>
+            <div style={{ position: 'absolute', top: 10, right: 12, zIndex: 4, display: 'flex', alignItems: 'center', gap: 5 }}>
+                <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#A3FF3F', boxShadow: '0 0 10px #A3FF3F', animation: 'globepulse 2s infinite' }} />
+                <span style={{ fontSize: '0.6rem', color: '#A3FF3F', fontWeight: 700, letterSpacing: '0.06em' }}>LIVE · {userCount.toLocaleString()}</span>
             </div>
-
-            {/* Tooltip */}
-            {tooltip && (
-                <div style={{
-                    position: 'absolute', left: tooltip.x + 12, top: tooltip.y - 10, zIndex: 10, pointerEvents: 'none',
-                    background: '#0d1829', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 9,
-                    padding: '8px 12px', fontSize: 12, boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
-                }}>
-                    <div style={{ fontWeight: 700, color: '#f1f5f9', marginBottom: 2 }}>{tooltip.name}</div>
-                    <div style={{ color: PLAN_COLOR[tooltip.plan] || '#94a3b8', fontWeight: 600, fontSize: 11 }}>{tooltip.plan}</div>
-                </div>
-            )}
-
-            <ComposableMap
-                projection="geoMercator"
-                projectionConfig={{ scale: 120, center: [20, 10] }}
-                style={{ width: '100%', height: '100%' }}
-            >
-                <ZoomableGroup zoom={1} minZoom={0.8} maxZoom={4}>
-                    <Geographies geography={GEO_URL}>
-                        {({ geographies }) =>
-                            geographies.map(geo => (
-                                <Geography
-                                    key={geo.rsmKey}
-                                    geography={geo}
-                                    style={{
-                                        default: { fill: 'rgba(129,140,248,0.1)', stroke: 'rgba(129,140,248,0.25)', strokeWidth: 0.5, outline: 'none' },
-                                        hover: { fill: 'rgba(163,255,63,0.12)', stroke: 'rgba(163,255,63,0.4)', strokeWidth: 0.75, outline: 'none' },
-                                        pressed: { fill: 'rgba(163,255,63,0.15)', outline: 'none' },
-                                    }}
-                                />
-                            ))
-                        }
-                    </Geographies>
-
-                    {CITIES.map((city, i) => {
-                        const color = PLAN_COLOR[city.plan] || '#A3FF3F'
-                        return (
-                            <Marker
-                                key={city.name}
-                                coordinates={[city.lon, city.lat]}
-                                onMouseEnter={(e: React.MouseEvent) => {
-                                    const rect = (e.currentTarget as SVGElement).closest('svg')?.getBoundingClientRect()
-                                    if (rect) setTooltip({ name: city.name, plan: city.plan, x: e.clientX - rect.left, y: e.clientY - rect.top })
-                                }}
-                                onMouseLeave={() => setTooltip(null)}
-                            >
-                                {/* Pulse ring */}
-                                <circle r={7} fill="none" stroke={color} strokeWidth={1} strokeOpacity={0.4}>
-                                    <animate attributeName="r" values="5;12;5" dur={`${2.5 + i * 0.12}s`} repeatCount="indefinite" />
-                                    <animate attributeName="stroke-opacity" values="0.5;0;0.5" dur={`${2.5 + i * 0.12}s`} repeatCount="indefinite" />
-                                </circle>
-                                {/* Outer glow ring */}
-                                <circle r={4.5} fill={color} fillOpacity={0.15} />
-                                {/* Core dot */}
-                                <circle r={3} fill={color} fillOpacity={0.95} style={{ filter: `drop-shadow(0 0 4px ${color})` }} />
-                                {/* White center */}
-                                <circle r={1} fill="#ffffff" fillOpacity={0.9} />
-                            </Marker>
-                        )
-                    })}
-                </ZoomableGroup>
-            </ComposableMap>
-
-            {/* Plan legend */}
+            {/* Drag hint */}
             <div style={{
-                position: 'absolute', bottom: 10, left: 14, right: 14, zIndex: 4,
-                display: 'flex', gap: 10, flexWrap: 'wrap',
+                position: 'absolute', bottom: 10, left: '50%', transform: 'translateX(-50%)', zIndex: 4,
+                fontSize: '0.6rem', color: 'rgba(163,255,63,0.4)', fontWeight: 600, whiteSpace: 'nowrap'
             }}>
-                {Object.entries(PLAN_COLOR).filter(([p]) => p !== 'FREE').map(([plan, color]) => (
-                    <div key={plan} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                        <div style={{ width: 6, height: 6, borderRadius: '50%', background: color, boxShadow: `0 0 5px ${color}` }} />
-                        <span style={{ fontSize: '0.6rem', color: 'rgba(255,255,255,0.45)', fontWeight: 600 }}>{plan}</span>
-                    </div>
-                ))}
+                ⟳ Drag to rotate
             </div>
-
+            <canvas ref={canvasRef}
+                style={{ width: '100%', height: '100%', display: 'block', cursor: stateRef.current.dragging ? 'grabbing' : 'grab', borderRadius: 'inherit' }}
+                onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={onUp} />
             <style>{`
-                @keyframes hpulse {
+                @keyframes globepulse {
                     0%,100%{box-shadow:0 0 6px #A3FF3F;}
-                    50%{box-shadow:0 0 16px #A3FF3F,0 0 30px rgba(163,255,63,0.4);}
+                    50%{box-shadow:0 0 18px rgba(163,255,63,0.8),0 0 32px rgba(163,255,63,0.3);}
                 }
             `}</style>
         </div>
