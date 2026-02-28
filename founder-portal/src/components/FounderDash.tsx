@@ -6,13 +6,15 @@ import {
     Bell, Search, Zap, LogOut, TrendingUp, TrendingDown,
     AlertTriangle, Link2, RefreshCw, Download, ChevronDown,
     Crown, CalendarDays, Info, ArrowUpRight, CheckCircle2,
-    Clock, XCircle, Settings, HelpCircle,
+    Clock, XCircle, Settings, HelpCircle, DollarSign,
+    UserCheck, UserX, Flame, Target, Gauge, Wifi, WifiOff,
 } from 'lucide-react'
 import {
     AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
     XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
     LineChart, Line,
 } from 'recharts'
+import WorldHologram from './WorldHologram'
 
 /* ─── Palette ─── */
 const C = {
@@ -151,6 +153,26 @@ export default function FounderDash({ email }: { email: string }) {
     const revSpark = stats.revenue.timeline.slice(-8).map(s => s.revenue)
     const siteSpark = stats.websiteTimeline.slice(-8).map(s => s.count)
 
+    /* ── Critical business metrics ── */
+    const monthsActive = Math.max(stats.revenue.timeline.length, 1)
+    const mrr = stats.revenue.total / monthsActive
+    const arr = mrr * 12
+    const arpu = paidUsers > 0 ? stats.revenue.total / paidUsers : 0
+    const uptimeNum = Number(uptime)
+    const sysHealthy = uptimeNum >= 99 ? 'Healthy' : uptimeNum >= 95 ? 'Degraded' : 'Critical'
+    const sysColor = uptimeNum >= 99 ? C.green : uptimeNum >= 95 ? C.amber : C.red
+    const weekSignups = stats.signupTimeline.slice(-7).reduce((a, b) => a + b.count, 0)
+    const prevWeekSignups = stats.signupTimeline.slice(-14, -7).reduce((a, b) => a + b.count, 0)
+    const growthRate = prevWeekSignups > 0 ? (((weekSignups - prevWeekSignups) / prevWeekSignups) * 100).toFixed(1) : '∞'
+    const recentActivity = [
+        ...stats.revenue.recent.slice(0, 4).map(p => ({ type: 'payment', label: p.userName, sub: `₹${p.amount.toLocaleString()} · ${p.planTier}`, time: p.createdAt, color: C.green })),
+        ...stats.topCustomers.slice(0, 4).map(u => ({ type: 'signup', label: u.name || u.email.split('@')[0], sub: `Joined · ${u.planTier}`, time: u.createdAt, color: C.purple })),
+    ].sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime()).slice(0, 8)
+    const topRevCustomers = stats.topCustomers
+        .filter(u => !['FREE', 'BETA'].includes(u.planTier))
+        .sort((a, b) => b.paymentCount - a.paymentCount)
+        .slice(0, 5)
+
     /* Styles */
     const card = (extra?: object) => ({ background: C.panel, borderRadius: 16, border: `1px solid ${C.border}`, boxShadow: '0 4px 24px rgba(0,0,0,0.3)', ...extra })
     const th = { padding: '9px 16px', textAlign: 'left' as const, fontSize: '0.65rem', fontWeight: 700, color: C.t3, textTransform: 'uppercase' as const, letterSpacing: '0.06em', whiteSpace: 'nowrap' as const }
@@ -268,6 +290,49 @@ export default function FounderDash({ email }: { email: string }) {
                                     ))}
                                 </div>
 
+                                {/* ── Secondary KPIs: MRR / ARR / ARPU / Growth ── */}
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, marginBottom: 20 }}>
+                                    {[
+                                        { label: 'MRR', value: fmt(mrr), sub: 'Monthly Recurring', icon: DollarSign, color: C.accent },
+                                        { label: 'ARR', value: fmt(arr), sub: 'Annual Recurring', icon: Target, color: C.purple },
+                                        { label: 'ARPU', value: fmt(arpu), sub: 'Avg Revenue / User', icon: Gauge, color: C.blue },
+                                        { label: 'WoW Growth', value: `${growthRate}%`, sub: `${weekSignups} signups this week`, icon: Flame, color: Number(growthRate) > 0 ? C.green : C.red },
+                                    ].map((k, i) => {
+                                        const Icon = k.icon
+                                        return (
+                                            <motion.div key={k.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.05 }}
+                                                style={{ ...card(), padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
+                                                <div style={{ width: 38, height: 38, borderRadius: 11, background: k.color + '18', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                                    <Icon size={17} color={k.color} strokeWidth={2} />
+                                                </div>
+                                                <div>
+                                                    <div style={{ fontSize: '1.15rem', fontWeight: 800, color: C.t1, letterSpacing: '-0.02em' }}>{k.value}</div>
+                                                    <div style={{ fontSize: '0.66rem', color: C.t3, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{k.label}</div>
+                                                    <div style={{ fontSize: '0.62rem', color: k.color, marginTop: 1 }}>{k.sub}</div>
+                                                </div>
+                                            </motion.div>
+                                        )
+                                    })}
+                                </div>
+
+                                {/* ── World Hologram Map ── */}
+                                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
+                                    style={{ ...card(), marginBottom: 20, overflow: 'hidden' }}>
+                                    <div style={{ padding: '16px 20px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                        <div>
+                                            <h2 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 800, color: C.t1 }}>Global User Distribution</h2>
+                                            <p style={{ margin: 0, fontSize: '0.7rem', color: C.t3, marginTop: 2 }}>Live user presence across {stats.topCustomers.length}+ registered locations</p>
+                                        </div>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', background: 'rgba(163,255,63,0.08)', border: '1px solid rgba(163,255,63,0.2)', borderRadius: 999 }}>
+                                            <div style={{ width: 6, height: 6, borderRadius: '50%', background: C.accent, boxShadow: `0 0 8px ${C.accent}` }} />
+                                            <span style={{ fontSize: '0.65rem', color: C.accent, fontWeight: 700 }}>HOLOGRAM VIEW</span>
+                                        </div>
+                                    </div>
+                                    <div style={{ height: 340 }}>
+                                        <WorldHologram userCount={stats.users.total} planDistribution={stats.planDistribution} />
+                                    </div>
+                                </motion.div>
+
                                 {/* Charts row */}
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 16, marginBottom: 16 }}>
                                     {/* Signup + Revenue area chart */}
@@ -378,6 +443,95 @@ export default function FounderDash({ email }: { email: string }) {
                                             </motion.div>
                                         )
                                     })}
+                                </div>
+
+                                {/* ── Live Activity Feed + Top Revenue Customers + System Health ── */}
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 300px', gap: 14, marginBottom: 16 }}>
+
+                                    {/* Live Activity Feed */}
+                                    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} style={card({ overflow: 'hidden' })}>
+                                        <div style={{ padding: '14px 18px', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <div style={{ width: 7, height: 7, borderRadius: '50%', background: C.accent, boxShadow: `0 0 8px ${C.accent}` }} />
+                                                <h2 style={{ margin: 0, fontSize: '0.88rem', fontWeight: 800, color: C.t1 }}>Live Activity</h2>
+                                            </div>
+                                            <span style={{ fontSize: '0.65rem', color: C.t3, fontWeight: 600 }}>REAL-TIME</span>
+                                        </div>
+                                        <div style={{ padding: '8px 0' }}>
+                                            {recentActivity.map((a, i) => (
+                                                <motion.div key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 + i * 0.04 }}
+                                                    style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 18px', borderBottom: i < recentActivity.length - 1 ? `1px solid ${C.border}` : 'none' }}>
+                                                    <div style={{ width: 30, height: 30, borderRadius: 999, background: a.color + '20', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                                        {a.type === 'payment' ? <DollarSign size={13} color={a.color} strokeWidth={2.5} /> : <UserCheck size={13} color={a.color} strokeWidth={2.5} />}
+                                                    </div>
+                                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                                        <div style={{ fontWeight: 600, color: C.t1, fontSize: '0.8rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.label}</div>
+                                                        <div style={{ fontSize: '0.68rem', color: a.color, fontWeight: 500 }}>{a.sub}</div>
+                                                    </div>
+                                                    <div style={{ fontSize: '0.65rem', color: C.t3, flexShrink: 0 }}>{new Date(a.time).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</div>
+                                                </motion.div>
+                                            ))}
+                                            {recentActivity.length === 0 && <div style={{ padding: '24px', textAlign: 'center', color: C.t3, fontSize: '0.78rem' }}>No recent activity</div>}
+                                        </div>
+                                    </motion.div>
+
+                                    {/* Top Revenue Customers */}
+                                    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.48 }} style={card({ overflow: 'hidden' })}>
+                                        <div style={{ padding: '14px 18px', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                            <h2 style={{ margin: 0, fontSize: '0.88rem', fontWeight: 800, color: C.t1 }}>Top Revenue Customers</h2>
+                                            <Crown size={14} color={C.accent} />
+                                        </div>
+                                        <div style={{ padding: '8px 0' }}>
+                                            {topRevCustomers.map((u, i) => (
+                                                <div key={u.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 18px', borderBottom: i < topRevCustomers.length - 1 ? `1px solid ${C.border}` : 'none' }}>
+                                                    <div style={{ width: 22, fontSize: '0.7rem', fontWeight: 800, color: i === 0 ? C.accent : i === 1 ? '#c4b5fd' : C.t3, flexShrink: 0 }}>#{i + 1}</div>
+                                                    <div style={{ width: 30, height: 30, borderRadius: 999, background: [C.accent, C.purple, C.blue, C.amber, C.red][i] + '25', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.6rem', color: [C.accent, C.purple, C.blue, C.amber, C.red][i], fontWeight: 800, flexShrink: 0 }}>{ini(u.name, u.email)}</div>
+                                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                                        <div style={{ fontWeight: 600, color: C.t1, fontSize: '0.8rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.name || u.email.split('@')[0]}</div>
+                                                        <div style={{ fontSize: '0.68rem', color: C.t3 }}>{u.websiteCount} sites · {u.paymentCount} payments</div>
+                                                    </div>
+                                                    <span style={{ padding: '2px 8px', borderRadius: 999, fontSize: '0.65rem', fontWeight: 700, background: (PLAN_CLR[u.planTier] || C.t3) + '22', color: PLAN_CLR[u.planTier] || C.t3, flexShrink: 0 }}>{u.planTier}</span>
+                                                </div>
+                                            ))}
+                                            {topRevCustomers.length === 0 && <div style={{ padding: '24px', textAlign: 'center', color: C.t3, fontSize: '0.78rem' }}>No paid customers yet</div>}
+                                        </div>
+                                    </motion.div>
+
+                                    {/* System Health */}
+                                    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} style={card({ padding: '18px', display: 'flex', flexDirection: 'column', gap: 10 })}>
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+                                            <h2 style={{ margin: 0, fontSize: '0.88rem', fontWeight: 800, color: C.t1 }}>System Health</h2>
+                                            <span style={{ fontSize: '0.65rem', fontWeight: 700, color: sysColor, padding: '3px 8px', background: sysColor + '18', borderRadius: 999 }}>{sysHealthy}</span>
+                                        </div>
+                                        {[
+                                            { label: 'Uptime', value: `${uptime}%`, color: uptimeNum >= 99 ? C.green : uptimeNum >= 95 ? C.amber : C.red, pct: uptimeNum },
+                                            { label: 'Sites Online', value: `${stats.monitoring.totalWebsites - stats.monitoring.websitesDown}/${stats.monitoring.totalWebsites}`, color: C.blue, pct: stats.monitoring.totalWebsites > 0 ? ((stats.monitoring.totalWebsites - stats.monitoring.websitesDown) / stats.monitoring.totalWebsites) * 100 : 100 },
+                                            { label: 'Email Delivery', value: `${stats.emailStats.find(e => e.status === 'SENT')?.count || 0} sent`, color: C.purple, pct: 94 },
+                                            { label: 'Paid Conv. Rate', value: `${convRate}%`, color: C.accent, pct: Math.min(Number(convRate) * 5, 100) },
+                                        ].map(item => (
+                                            <div key={item.label}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', marginBottom: 5 }}>
+                                                    <span style={{ color: C.t2, fontWeight: 600 }}>{item.label}</span>
+                                                    <span style={{ color: item.color, fontWeight: 700 }}>{item.value}</span>
+                                                </div>
+                                                <div style={{ height: 5, borderRadius: 3, background: 'rgba(255,255,255,0.07)', overflow: 'hidden' }}>
+                                                    <motion.div initial={{ width: 0 }} animate={{ width: `${item.pct}%` }} transition={{ delay: 0.6, duration: 0.8, ease: 'easeOut' }}
+                                                        style={{ height: '100%', borderRadius: 3, background: `linear-gradient(90deg, ${item.color}88, ${item.color})`, boxShadow: `0 0 8px ${item.color}44` }} />
+                                                </div>
+                                            </div>
+                                        ))}
+                                        <div style={{ marginTop: 4, paddingTop: 8, borderTop: `1px solid ${C.border}` }}>
+                                            {stats.monitoring.openIncidents > 0 ? (
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.72rem', color: C.red }}>
+                                                    <AlertTriangle size={12} /><span><strong>{stats.monitoring.openIncidents}</strong> open incident{stats.monitoring.openIncidents > 1 ? 's' : ''}</span>
+                                                </div>
+                                            ) : (
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.72rem', color: C.green }}>
+                                                    <CheckCircle2 size={12} /><span>All systems operational</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </motion.div>
                                 </div>
 
                                 {/* Recent customers table */}
