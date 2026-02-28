@@ -174,8 +174,8 @@ export async function runCdnCheck(
     // Probe all regions in parallel
     const results = await Promise.all(activeRegions.map(r => probeRegion(websiteUrl, r)))
 
-    // Persist to DB
-    await Promise.all(results.map(async (r) => {
+    // Persist to DB — use allSettled so one region failure doesn't kill the whole check
+    const dbResults = await Promise.allSettled(results.map(async (r) => {
         // 1. Store individual UptimeCheck with region
         await prisma.uptimeCheck.create({
             data: {
@@ -191,19 +191,11 @@ export async function runCdnCheck(
         })
 
         // 2. Upsert RegionalHealth record
-        // Use separate update objects to avoid Prisma type conflicts
-        const sharedUpdate = {
-            isHealthy: r.isUp,
-            lastCheckAt: r.checkedAt,
-            avgResponseTime: r.responseTime,
-        }
-        const successUpdate = r.isUp
-            ? { lastSuccessAt: r.checkedAt, consecutiveFailures: 0, consecutiveSuccesses: { increment: 1 } }
-            : { lastFailureAt: r.checkedAt, consecutiveSuccesses: 0, consecutiveFailures: { increment: 1 } }
-
         await prisma.regionalHealth.upsert({
             where: { websiteId_region: { websiteId, region: r.regionId } },
-            update: { ...sharedUpdate, ...successUpdate },
+            update: r.isUp
+                ? { isHealthy: true, lastCheckAt: r.checkedAt, lastSuccessAt: r.checkedAt, avgResponseTime: r.responseTime, consecutiveFailures: 0, consecutiveSuccesses: { increment: 1 } }
+                : { isHealthy: false, lastCheckAt: r.checkedAt, lastFailureAt: r.checkedAt, avgResponseTime: r.responseTime, consecutiveSuccesses: 0, consecutiveFailures: { increment: 1 } },
             create: {
                 websiteId,
                 region: r.regionId,
@@ -217,6 +209,13 @@ export async function runCdnCheck(
             },
         })
     }))
+
+    // Log any DB failures without crashing
+    dbResults.forEach((res, i) => {
+        if (res.status === 'rejected') {
+            console.error(`[CDN-CHECK] DB write failed for region ${results[i]?.regionId}:`, res.reason)
+        }
+    })
 
     const regionsUp = results.filter(r => r.isUp).length
     const regionsDown = results.filter(r => !r.isUp).length
