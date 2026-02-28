@@ -98,19 +98,21 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
 
             ctx.clearRect(0, 0, W, H)
 
-            /* ── Atmosphere glow ── */
-            const atmo = ctx.createRadialGradient(cx, cy, r * 0.85, cx, cy, r * 1.25)
-            atmo.addColorStop(0, 'rgba(132,204,22,0.07)')
-            atmo.addColorStop(0.5, 'rgba(132,204,22,0.03)')
-            atmo.addColorStop(1, 'rgba(132,204,22,0)')
-            ctx.beginPath(); ctx.arc(cx, cy, r * 1.25, 0, 2 * Math.PI)
-            ctx.fillStyle = atmo; ctx.fill()
+            /* ── Drop shadow behind globe ── */
+            ctx.save()
+            ctx.shadowColor = 'rgba(0,0,0,0.18)'
+            ctx.shadowBlur = 32
+            ctx.shadowOffsetX = 4
+            ctx.shadowOffsetY = 8
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI)
+            ctx.fillStyle = 'rgba(0,0,0,0.01)'; ctx.fill()
+            ctx.restore()
 
-            /* ── Ocean sphere (light blue) ── */
-            const oceanGrad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 0, cx, cy, r)
-            oceanGrad.addColorStop(0, '#e0f2fe')
-            oceanGrad.addColorStop(0.5, '#bae6fd')
-            oceanGrad.addColorStop(1, '#93c5fd')
+            /* ── Ocean sphere (white) ── */
+            const oceanGrad = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, 0, cx, cy, r)
+            oceanGrad.addColorStop(0, '#ffffff')
+            oceanGrad.addColorStop(0.6, '#f8fafc')
+            oceanGrad.addColorStop(1, '#e2e8f0')
             ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI)
             ctx.fillStyle = oceanGrad; ctx.fill()
 
@@ -119,7 +121,7 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
             ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.clip()
 
             /* ── Graticule (lat/lon grid) ── */
-            ctx.strokeStyle = 'rgba(132,204,22,0.18)'; ctx.lineWidth = 0.5
+            ctx.strokeStyle = 'rgba(148,163,184,0.2)'; ctx.lineWidth = 0.5
             for (let lon = -180; lon <= 180; lon += 30) {
                 ctx.beginPath()
                 let first = true
@@ -142,8 +144,8 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
                 }
                 ctx.stroke()
             }
-            /* Equator highlight */
-            ctx.strokeStyle = 'rgba(132,204,22,0.4)'; ctx.lineWidth = 0.8
+            /* Equator */
+            ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 0.8
             ctx.beginPath(); let firstEq = true
             for (let lon = -180; lon <= 180; lon += 1) {
                 const p = project(0, lon, s.rotLon, s.rotLat, cx, cy, r)
@@ -169,10 +171,10 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
                                 fp ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); fp = false
                             }
                             ctx.closePath()
-                            /* Lime-green land fill matching site accent */
-                            ctx.fillStyle = 'rgba(132,204,22,0.22)'
-                            ctx.strokeStyle = 'rgba(101,163,13,0.7)'
-                            ctx.lineWidth = 0.6
+                            /* Light grey fill + white outline */
+                            ctx.fillStyle = '#cbd5e1'
+                            ctx.strokeStyle = '#ffffff'
+                            ctx.lineWidth = 0.8
                             ctx.fill(); ctx.stroke()
                         }
                     }
@@ -210,13 +212,13 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
 
             ctx.restore()
 
-            /* ── Sphere rim ── */
+            /* ── Sphere rim (subtle grey) ── */
             const rim = ctx.createRadialGradient(cx, cy, r * 0.9, cx, cy, r)
-            rim.addColorStop(0, 'rgba(132,204,22,0)')
-            rim.addColorStop(0.7, 'rgba(132,204,22,0.15)')
-            rim.addColorStop(1, 'rgba(132,204,22,0.6)')
+            rim.addColorStop(0, 'rgba(0,0,0,0)')
+            rim.addColorStop(0.7, 'rgba(0,0,0,0.04)')
+            rim.addColorStop(1, 'rgba(0,0,0,0.12)')
             ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI)
-            ctx.strokeStyle = 'rgba(132,204,22,0.7)'; ctx.lineWidth = 1.5; ctx.stroke()
+            ctx.strokeStyle = 'rgba(203,213,225,0.8)'; ctx.lineWidth = 1.5; ctx.stroke()
             ctx.fillStyle = rim; ctx.fill()
 
             /* ── Specular highlight ── */
