@@ -185,56 +185,74 @@ export default function FounderDash({ email }: { email: string }) {
             {/* Ambient glow */}
             <div style={{ position: 'fixed', top: '20%', left: '30%', width: 500, height: 400, background: 'radial-gradient(ellipse,rgba(163,255,63,0.03) 0%,transparent 70%)', pointerEvents: 'none', zIndex: 0 }} />
 
-            {/* ══ ICON SIDEBAR ══ */}
-            <aside style={{ width: 64, background: C.sidebar, borderRight: `1px solid ${C.border}`, position: 'fixed', top: 0, left: 0, bottom: 0, zIndex: 100, display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 0 }}>
-                {/* Logo */}
-                <div style={{ width: 64, height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }}>
-                    <div style={{ width: 36, height: 36, borderRadius: 10, background: '#0f172a', border: `1.5px solid ${C.accentGlow}`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 16px ${C.accentGlow}` }}>
-                        <Zap size={18} color={C.accent} strokeWidth={2.5} />
+            {/* ══ SIDEBAR ══ */}
+            <aside style={{ width: 220, background: C.sidebar, borderRight: `1px solid ${C.border}`, position: 'fixed', top: 0, left: 0, bottom: 0, zIndex: 100, display: 'flex', flexDirection: 'column', paddingTop: 0, overflow: 'hidden' }}>
+                {/* Brand */}
+                <div style={{ padding: '0 18px', height: 60, display: 'flex', alignItems: 'center', borderBottom: `1px solid ${C.border}`, gap: 10, flexShrink: 0 }}>
+                    <div style={{ width: 32, height: 32, borderRadius: 9, background: '#0f172a', border: `1.5px solid ${C.accentGlow}`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 12px ${C.accentGlow}`, flexShrink: 0 }}>
+                        <Zap size={16} color={C.accent} strokeWidth={2.5} />
+                    </div>
+                    <div>
+                        <div style={{ fontWeight: 800, fontSize: '0.88rem', color: C.t1, letterSpacing: '-0.01em' }}>SilentPulse</div>
+                        <div style={{ fontSize: '0.6rem', color: C.t3, fontWeight: 500 }}>Founder Portal</div>
                     </div>
                 </div>
-                {/* Nav icons */}
-                <nav style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '12px 0', overflowY: 'auto' }}>
+
+                {/* Nav items */}
+                <nav style={{ flex: 1, padding: '10px 10px', display: 'flex', flexDirection: 'column', gap: 2, overflowY: 'auto' }}>
                     {NAV.map(item => {
                         const Icon = item.icon; const active = nav === item.id
                         return (
-                            <motion.button key={item.id} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                                title={item.tip} onClick={() => setNav(item.id)}
-                                style={{ width: 42, height: 42, borderRadius: 12, border: 'none', background: active ? C.accentGlow : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', position: 'relative', transition: 'all 0.15s' }}>
-                                <Icon size={18} color={active ? C.accent : C.t3} strokeWidth={active ? 2.5 : 1.8} />
-                                {active && <motion.div layoutId="dot" style={{ position: 'absolute', left: -1, top: '50%', transform: 'translateY(-50%)', width: 3, height: 20, background: C.accent, borderRadius: 2, boxShadow: `0 0 8px ${C.accent}` }} />}
+                            <motion.button key={item.id} onClick={() => setNav(item.id)}
+                                whileTap={{ scale: 0.98 }}
+                                style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderRadius: 10, border: 'none', background: active ? C.accentGlow : 'transparent', cursor: 'pointer', transition: 'all 0.15s', textAlign: 'left', position: 'relative' }}>
+                                {active && <motion.div layoutId="activebar" style={{ position: 'absolute', left: 0, top: '50%', transform: 'translateY(-50%)', width: 3, height: 20, background: C.accent, borderRadius: 2, boxShadow: `0 0 8px ${C.accent}` }} />}
+                                <Icon size={16} color={active ? C.accent : C.t3} strokeWidth={active ? 2.5 : 1.8} />
+                                <span style={{ fontSize: '0.84rem', fontWeight: active ? 700 : 500, color: active ? C.t1 : C.t3, letterSpacing: '-0.01em' }}>{item.tip}</span>
                             </motion.button>
                         )
                     })}
                 </nav>
-                {/* Bottom: refresh + logout */}
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, paddingBottom: 16 }}>
-                    <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => load(true)} title="Refresh"
-                        style={{ width: 42, height: 42, borderRadius: 12, border: 'none', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                        <motion.div animate={refreshing ? { rotate: 360 } : { rotate: 0 }} transition={{ duration: 0.8, repeat: refreshing ? Infinity : 0, ease: 'linear' }}>
-                            <RefreshCw size={16} color={C.accent} strokeWidth={1.8} />
-                        </motion.div>
-                    </motion.button>
-                    <div style={{ width: 32, height: 32, borderRadius: 10, background: 'linear-gradient(135deg,#0f172a,#1e293b)', border: `1.5px solid ${C.accentGlow}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.6rem', color: C.accent, fontWeight: 800, cursor: 'pointer' }}>
-                        {ini(null, email)}
+
+                {/* Premium card (like client dashboard) */}
+                <div style={{ margin: '0 10px 10px', padding: '14px', background: `linear-gradient(135deg,rgba(163,255,63,0.12),rgba(129,140,248,0.08))`, border: `1px solid rgba(163,255,63,0.2)`, borderRadius: 14, flexShrink: 0 }}>
+                    <div style={{ fontWeight: 800, fontSize: '0.82rem', color: C.accent, marginBottom: 4 }}>SilentPulse Admin</div>
+                    <div style={{ fontSize: '0.68rem', color: C.t3, lineHeight: 1.4, marginBottom: 10 }}>Full platform access &amp; analytics</div>
+                    <button style={{ width: '100%', padding: '7px', borderRadius: 8, border: 'none', background: C.accent, color: '#030812', fontSize: '0.72rem', fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>View Platform</button>
+                </div>
+
+                {/* Bottom user area */}
+                <div style={{ padding: '12px 14px', borderTop: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+                    <div style={{ width: 32, height: 32, borderRadius: 999, background: 'linear-gradient(135deg,#0f172a,#1e293b)', border: `1.5px solid ${C.accentGlow}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.6rem', color: C.accent, fontWeight: 800, flexShrink: 0 }}>{ini(null, email)}</div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: C.t1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{email.split('@')[0]}</div>
+                        <div style={{ fontSize: '0.62rem', color: C.t3 }}>Founder</div>
                     </div>
-                    <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={logout} title="Logout"
-                        style={{ width: 42, height: 42, borderRadius: 12, border: 'none', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                        <LogOut size={15} color="#ef4444" strokeWidth={1.8} />
-                    </motion.button>
+                    <div style={{ display: 'flex', gap: 4 }}>
+                        <motion.button whileHover={{ scale: 1.05 }} onClick={() => load(true)} title="Refresh" style={{ width: 28, height: 28, borderRadius: 8, border: 'none', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                            <motion.div animate={refreshing ? { rotate: 360 } : { rotate: 0 }} transition={{ duration: 0.8, repeat: refreshing ? Infinity : 0, ease: 'linear' }}>
+                                <RefreshCw size={13} color={C.accent} strokeWidth={2} />
+                            </motion.div>
+                        </motion.button>
+                        <motion.button whileHover={{ scale: 1.05 }} onClick={logout} title="Logout" style={{ width: 28, height: 28, borderRadius: 8, border: 'none', background: 'rgba(239,68,68,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                            <LogOut size={13} color="#ef4444" strokeWidth={2} />
+                        </motion.button>
+                    </div>
                 </div>
             </aside>
 
             {/* ══ MAIN ══ */}
-            <div style={{ marginLeft: 64, flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, position: 'relative', zIndex: 1 }}>
+            <div style={{ marginLeft: 220, flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, position: 'relative', zIndex: 1 }}>
 
                 {/* Topbar */}
-                <header style={{ background: 'rgba(8,14,26,0.9)', backdropFilter: 'blur(20px)', borderBottom: `1px solid ${C.border}`, padding: '0 24px', height: 58, display: 'flex', alignItems: 'center', gap: 12, position: 'sticky', top: 0, zIndex: 40 }}>
+                <header style={{ background: 'rgba(8,14,26,0.92)', backdropFilter: 'blur(20px)', borderBottom: `1px solid ${C.border}`, padding: '0 24px', height: 58, display: 'flex', alignItems: 'center', gap: 12, position: 'sticky', top: 0, zIndex: 40 }}>
                     <div style={{ flex: 1 }}>
-                        <h1 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: C.t1, letterSpacing: '-0.02em' }}>
-                            {nav === 'overview' ? 'Analytics' : nav === 'customers' ? 'Customers' : nav === 'payments' ? 'Payments' : nav === 'monitoring' ? 'Monitoring' : 'Revenue'}
+                        <h1 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: C.t1, letterSpacing: '-0.02em' }}>
+                            {nav === 'overview' ? 'Dashboard' : nav === 'customers' ? 'Customers' : nav === 'payments' ? 'Payments' : nav === 'monitoring' ? 'Monitoring' : 'Revenue'}
                         </h1>
-                        <p style={{ margin: 0, fontSize: '0.7rem', color: C.t3, fontWeight: 500 }}>SilentPulse Founder Portal</p>
+                        <p style={{ margin: 0, fontSize: '0.68rem', color: C.t3, fontWeight: 400 }}>
+                            {nav === 'overview' ? 'Monitor your platform at a glance' : nav === 'customers' ? 'Manage and view all your customers' : nav === 'payments' ? 'Track all payment transactions' : nav === 'monitoring' ? "All websites being monitored" : 'Revenue breakdown and trends'}
+                        </p>
                     </div>
                     <div style={{ position: 'relative' }}>
                         <Search size={13} color={C.t3} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)' }} />
@@ -267,8 +285,8 @@ export default function FounderDash({ email }: { email: string }) {
 
                             {/* ══ OVERVIEW ══ */}
                             {nav === 'overview' && <>
-                                {/* KPI row */}
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14, marginBottom: 20 }}>
+                                {/* ROW 1: Primary KPIs (4 equal cards) */}
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14, marginBottom: 14 }}>
                                     {[
                                         { label: 'Total Users', value: fmtN(stats.users.total), sub: `+${stats.users.newMonth} this month`, up: true, color: C.purple, spark: signupSpark },
                                         { label: 'Total Revenue', value: fmt(stats.revenue.total), sub: `${stats.revenue.pendingPayments} pending`, up: null, color: C.accent, spark: revSpark },
@@ -290,33 +308,37 @@ export default function FounderDash({ email }: { email: string }) {
                                     ))}
                                 </div>
 
-                                {/* ── Secondary KPIs: MRR / ARR / ARPU / Growth ── */}
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, marginBottom: 20 }}>
+                                {/* ROW 2: 8 secondary metrics in 2×4 bento (MRR/ARR/ARPU/Growth + Uptime/Sites/Links/Conv) */}
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, marginBottom: 14 }}>
                                     {[
                                         { label: 'MRR', value: fmt(mrr), sub: 'Monthly Recurring', icon: DollarSign, color: C.accent },
                                         { label: 'ARR', value: fmt(arr), sub: 'Annual Recurring', icon: Target, color: C.purple },
-                                        { label: 'ARPU', value: fmt(arpu), sub: 'Avg Revenue / User', icon: Gauge, color: C.blue },
-                                        { label: 'WoW Growth', value: `${growthRate}%`, sub: `${weekSignups} signups this week`, icon: Flame, color: Number(growthRate) > 0 ? C.green : C.red },
+                                        { label: 'ARPU', value: fmt(arpu), sub: 'Avg / Paid User', icon: Gauge, color: C.blue },
+                                        { label: 'WoW Growth', value: `${growthRate}%`, sub: `${weekSignups} this week`, icon: Flame, color: Number(growthRate) > 0 ? C.green : C.red },
+                                        { label: 'Uptime', value: `${uptime}%`, sub: sysHealthy, icon: Activity, color: uptimeNum >= 99 ? C.green : uptimeNum >= 95 ? C.amber : C.red },
+                                        { label: 'Sites Monitored', value: fmtN(stats.monitoring.totalWebsites), sub: `${stats.monitoring.websitesDown} down`, icon: Globe, color: C.blue },
+                                        { label: 'Broken Links', value: fmtN(stats.monitoring.totalBrokenLinks), sub: 'across all sites', icon: Link2, color: C.amber },
+                                        { label: 'Email Sent', value: fmtN(stats.emailStats.find(e => e.status === 'SENT')?.count || 0), sub: 'total delivered', icon: CheckCircle2, color: C.green },
                                     ].map((k, i) => {
                                         const Icon = k.icon
                                         return (
-                                            <motion.div key={k.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.05 }}
-                                                style={{ ...card(), padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
-                                                <div style={{ width: 38, height: 38, borderRadius: 11, background: k.color + '18', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                                    <Icon size={17} color={k.color} strokeWidth={2} />
+                                            <motion.div key={k.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.04 }}
+                                                style={{ ...card(), padding: '13px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
+                                                <div style={{ width: 36, height: 36, borderRadius: 10, background: k.color + '18', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                                    <Icon size={16} color={k.color} strokeWidth={2} />
                                                 </div>
-                                                <div>
-                                                    <div style={{ fontSize: '1.15rem', fontWeight: 800, color: C.t1, letterSpacing: '-0.02em' }}>{k.value}</div>
-                                                    <div style={{ fontSize: '0.66rem', color: C.t3, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{k.label}</div>
-                                                    <div style={{ fontSize: '0.62rem', color: k.color, marginTop: 1 }}>{k.sub}</div>
+                                                <div style={{ minWidth: 0 }}>
+                                                    <div style={{ fontSize: '1.1rem', fontWeight: 800, color: C.t1, letterSpacing: '-0.02em' }}>{k.value}</div>
+                                                    <div style={{ fontSize: '0.63rem', color: C.t3, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', lineHeight: 1.2 }}>{k.label}</div>
+                                                    <div style={{ fontSize: '0.6rem', color: k.color, marginTop: 1 }}>{k.sub}</div>
                                                 </div>
                                             </motion.div>
                                         )
                                     })}
                                 </div>
 
-                                {/* ── Globe (left square) + Growth Trends (mid) + Plan Split (right) in one row ── */}
-                                <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr 280px', gap: 14, marginBottom: 18, alignItems: 'start' }}>
+                                {/* ROW 3: Globe (square) + Growth Trends + Plan Split — equal height via stretch */}
+                                <div style={{ display: 'grid', gridTemplateColumns: '300px 1fr 260px', gap: 14, marginBottom: 14, alignItems: 'stretch' }}>
 
                                     {/* Square Globe Card */}
                                     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
@@ -331,7 +353,7 @@ export default function FounderDash({ email }: { email: string }) {
                                                 <span style={{ fontSize: '0.58rem', color: C.accent, fontWeight: 700 }}>LIVE</span>
                                             </div>
                                         </div>
-                                        <div style={{ width: '100%', aspectRatio: '1', position: 'relative' }}>
+                                        <div style={{ flex: 1, minHeight: 280 }}>
                                             <WorldHologram userCount={stats.users.total} planDistribution={stats.planDistribution} />
                                         </div>
                                     </motion.div>
@@ -394,57 +416,7 @@ export default function FounderDash({ email }: { email: string }) {
                                     </motion.div>
                                 </div>
 
-                                {/* Revenue + monitoring row */}
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
-                                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} style={card({ padding: '20px 22px' })}>
-                                        <h2 style={{ margin: '0 0 16px', fontSize: '0.88rem', fontWeight: 800, color: C.t1 }}>Revenue by Plan</h2>
-                                        <ResponsiveContainer width="100%" height={180}>
-                                            <BarChart data={stats.revenue.byPlan} margin={{ top: 5, right: 10, bottom: 0, left: -10 }}>
-                                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                                                <XAxis dataKey="plan" tick={{ fontSize: 9, fill: C.t3 }} tickLine={false} axisLine={false} />
-                                                <YAxis tick={{ fontSize: 9, fill: C.t3 }} tickLine={false} axisLine={false} tickFormatter={v => `₹${v}`} />
-                                                <Tooltip content={<Tip />} />
-                                                <Bar dataKey="revenue" name="Revenue" radius={[6, 6, 0, 0]}>
-                                                    {stats.revenue.byPlan.map(p => <Cell key={p.plan} fill={PLAN_CLR[p.plan] || C.t3} />)}
-                                                </Bar>
-                                            </BarChart>
-                                        </ResponsiveContainer>
-                                    </motion.div>
-                                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }} style={card({ padding: '20px 22px' })}>
-                                        <h2 style={{ margin: '0 0 16px', fontSize: '0.88rem', fontWeight: 800, color: C.t1 }}>Revenue Timeline</h2>
-                                        <ResponsiveContainer width="100%" height={180}>
-                                            <LineChart data={stats.revenue.timeline.slice(-20)} margin={{ top: 5, right: 10, bottom: 0, left: -10 }}>
-                                                <defs><linearGradient id="rl" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor={C.purple} /><stop offset="100%" stopColor={C.accent} /></linearGradient></defs>
-                                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                                                <XAxis dataKey="date" tickFormatter={d => d.slice(5)} tick={{ fontSize: 9, fill: C.t3 }} tickLine={false} axisLine={false} />
-                                                <YAxis tick={{ fontSize: 9, fill: C.t3 }} tickLine={false} axisLine={false} tickFormatter={v => `₹${v}`} />
-                                                <Tooltip content={<Tip />} />
-                                                <Line type="monotone" dataKey="revenue" name="Revenue" stroke="url(#rl)" strokeWidth={2.5} dot={false} />
-                                            </LineChart>
-                                        </ResponsiveContainer>
-                                    </motion.div>
-                                </div>
-
-                                {/* Monitoring stats row */}
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, marginBottom: 16 }}>
-                                    {[
-                                        { label: 'Monitored Sites', value: stats.monitoring.totalWebsites, color: C.blue, icon: Globe },
-                                        { label: 'Sites Down', value: stats.monitoring.websitesDown, color: C.red, icon: AlertTriangle },
-                                        { label: 'Broken Links', value: stats.monitoring.totalBrokenLinks, color: C.amber, icon: Link2 },
-                                        { label: 'Uptime', value: `${uptime}%`, color: C.green, icon: Activity },
-                                    ].map((k, i) => {
-                                        const Icon = k.icon
-                                        return (
-                                            <motion.div key={k.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 + i * 0.04 }} style={card({ padding: '16px 18px', display: 'flex', alignItems: 'center', gap: 14 })}>
-                                                <div style={{ width: 36, height: 36, borderRadius: 10, background: k.color + '18', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon size={16} color={k.color} strokeWidth={2} /></div>
-                                                <div>
-                                                    <div style={{ fontSize: '1.3rem', fontWeight: 800, color: C.t1, letterSpacing: '-0.03em' }}>{k.value}</div>
-                                                    <div style={{ fontSize: '0.68rem', color: C.t3, fontWeight: 600 }}>{k.label}</div>
-                                                </div>
-                                            </motion.div>
-                                        )
-                                    })}
-                                </div>
+                                {/* ROW 4: Live Activity · Top Customers · System Health (equal 3-col) */}
 
                                 {/* ── Live Activity Feed + Top Revenue Customers + System Health ── */}
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 300px', gap: 14, marginBottom: 16 }}>
