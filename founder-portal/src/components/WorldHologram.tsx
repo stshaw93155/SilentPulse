@@ -67,6 +67,8 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
         autoSpin: true, animId: 0,
         geoFeatures: null as { type: string; coordinates: number[][][] | number[][][][] }[] | null,
         pulseT: 0,
+        mouseX: -9999, mouseY: -9999,
+        hoveredCity: null as typeof CITIES[0] | null,
     })
 
     useEffect(() => {
@@ -181,12 +183,25 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
                 }
             }
 
-            /* ── City dots ── */
+            /* ── City dots + hover detection ── */
+            let newHovered: typeof CITIES[0] | null = null
+            const canvas2 = canvasRef.current!
+            const rect = canvas2.getBoundingClientRect()
+            const dpr = window.devicePixelRatio || 1
+            // Convert screen mouse coords to canvas logical coords
+            const mx = (s.mouseX - rect.left)
+            const my = (s.mouseY - rect.top)
+
             for (const city of CITIES) {
                 const p = project(city.lat, city.lon, s.rotLon, s.rotLat, cx, cy, r)
                 if (!p.visible) continue
-                const color = PLAN_COLOR[city.plan] || '#A3FF3F'
+                const color = PLAN_COLOR[city.plan] || '#84cc16'
                 const pulse = Math.sin(s.pulseT + city.lon * 0.05) * 0.5 + 0.5
+
+                // Hover hit test (12px radius in logical px)
+                const logX = p.x / dpr, logY = p.y / dpr
+                const dist = Math.hypot(mx - logX, my - logY)
+                if (dist < 12) newHovered = city
 
                 /* Outer pulse ring */
                 const ringR = 5 + pulse * 8
@@ -210,9 +225,70 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
                 ctx.fillStyle = '#fff'; ctx.fill()
             }
 
+            s.hoveredCity = newHovered
+            // Stop auto-spin when hovering a dot
+            if (newHovered) s.autoSpin = false
+            else if (!s.dragging) s.autoSpin = true
+
             ctx.restore()
 
+            /* ── Tooltip for hovered city (outside clip) ── */
+            if (s.hoveredCity) {
+                const p = project(s.hoveredCity.lat, s.hoveredCity.lon, s.rotLon, s.rotLat, cx, cy, r)
+                if (p.visible) {
+                    const color = PLAN_COLOR[s.hoveredCity.plan] || '#84cc16'
+                    const label = s.hoveredCity.name
+                    const sub = s.hoveredCity.plan
+                    const fontSize = 11 * dpr
+                    ctx.font = `700 ${fontSize}px Inter,system-ui,sans-serif`
+                    const lw = ctx.measureText(label).width
+                    ctx.font = `500 ${fontSize * 0.85}px Inter,system-ui,sans-serif`
+                    const sw = ctx.measureText(sub).width
+                    const tw = Math.max(lw, sw)
+                    const pad = 9 * dpr, ph = 36 * dpr
+                    let tx = p.x - tw / 2 - pad
+                    let ty = p.y - 56 * dpr
+                    if (tx < 4 * dpr) tx = 4 * dpr
+                    if (tx + tw + pad * 2 > W - 4 * dpr) tx = W - tw - pad * 2 - 4 * dpr
+                    if (ty < 4 * dpr) ty = p.y + 18 * dpr
+
+                    // Shadow + pill bg
+                    ctx.save()
+                    ctx.shadowColor = 'rgba(0,0,0,0.22)'; ctx.shadowBlur = 12 * dpr
+                    ctx.beginPath()
+                    ctx.roundRect(tx, ty, tw + pad * 2, ph, 8 * dpr)
+                    ctx.fillStyle = '#1e293b'; ctx.fill()
+                    ctx.restore()
+
+                    // Colored accent bar left
+                    ctx.save()
+                    ctx.beginPath()
+                    ctx.roundRect(tx, ty, 4 * dpr, ph, [8 * dpr, 0, 0, 8 * dpr])
+                    ctx.fillStyle = color; ctx.fill()
+                    ctx.restore()
+
+                    // City name
+                    ctx.fillStyle = '#f1f5f9'
+                    ctx.font = `700 ${fontSize}px Inter,system-ui,sans-serif`
+                    ctx.fillText(label, tx + pad + 4 * dpr, ty + ph * 0.42)
+
+                    // Plan tier
+                    ctx.fillStyle = color
+                    ctx.font = `600 ${fontSize * 0.85}px Inter,system-ui,sans-serif`
+                    ctx.fillText(sub, tx + pad + 4 * dpr, ty + ph * 0.78)
+
+                    // Connector line
+                    ctx.beginPath()
+                    ctx.moveTo(p.x, p.y - 6 * dpr)
+                    ctx.lineTo(p.x, ty + ph)
+                    ctx.strokeStyle = color + '70'; ctx.lineWidth = 1 * dpr
+                    ctx.setLineDash([3 * dpr, 3 * dpr]); ctx.stroke()
+                    ctx.setLineDash([])
+                }
+            }
+
             /* ── Sphere rim (subtle grey) ── */
+
             const rim = ctx.createRadialGradient(cx, cy, r * 0.9, cx, cy, r)
             rim.addColorStop(0, 'rgba(0,0,0,0)')
             rim.addColorStop(0.7, 'rgba(0,0,0,0.04)')
@@ -258,13 +334,26 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
     }, [])
     const onMove = useCallback((e: React.MouseEvent) => {
         const s = stateRef.current
+        // Always update mouse position for hover detection
+        s.mouseX = e.clientX
+        s.mouseY = e.clientY
         if (!s.dragging) return
         s.rotLon -= (e.clientX - s.lastX) * 0.4
         s.rotLat += (e.clientY - s.lastY) * 0.3
         s.rotLat = Math.max(-75, Math.min(75, s.rotLat))
         s.lastX = e.clientX; s.lastY = e.clientY
     }, [])
-    const onUp = useCallback(() => { stateRef.current.dragging = false }, [])
+    const onUp = useCallback(() => {
+        stateRef.current.dragging = false
+        stateRef.current.autoSpin = true
+    }, [])
+    const onLeave = useCallback(() => {
+        stateRef.current.dragging = false
+        stateRef.current.mouseX = -9999
+        stateRef.current.mouseY = -9999
+        stateRef.current.hoveredCity = null
+        stateRef.current.autoSpin = true
+    }, [])
 
     return (
         <div style={{ position: 'relative', width: '100%', height: '100%' }}>
@@ -286,8 +375,8 @@ export default function WorldHologram({ userCount, planDistribution }: Props) {
                 ⟳ Drag to rotate
             </div>
             <canvas ref={canvasRef}
-                style={{ width: '100%', height: '100%', display: 'block', cursor: stateRef.current.dragging ? 'grabbing' : 'grab', borderRadius: 'inherit' }}
-                onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={onUp} />
+                style={{ width: '100%', height: '100%', display: 'block', cursor: stateRef.current.hoveredCity ? 'pointer' : stateRef.current.dragging ? 'grabbing' : 'grab', borderRadius: 'inherit' }}
+                onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={onLeave} />
             <style>{`
                 @keyframes globepulse {
                     0%,100%{box-shadow:0 0 6px #84cc16;}
