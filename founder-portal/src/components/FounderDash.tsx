@@ -16,14 +16,14 @@ import {
 } from 'recharts'
 import WorldHologram from './WorldHologram'
 
-/* ─── Palette ─── */
+/* ─── Palette (light theme matching client dashboard) ─── */
 const C = {
-    bg: '#080e1a', panel: '#0d1829', border: 'rgba(255,255,255,0.07)',
-    accent: '#A3FF3F', accentGlow: 'rgba(163,255,63,0.15)',
-    purple: '#818cf8', purpleGlow: 'rgba(129,140,248,0.15)',
-    t1: '#f1f5f9', t2: '#94a3b8', t3: '#475569',
-    green: '#22c55e', amber: '#f59e0b', red: '#ef4444', blue: '#38bdf8',
-    sidebar: '#060c18',
+    bg: '#f3f4f6', panel: '#ffffff', border: '#e2e8f0',
+    accent: '#84cc16', accentGlow: 'rgba(132,204,22,0.15)',
+    purple: '#6366f1', purpleGlow: 'rgba(99,102,241,0.15)',
+    t1: '#0f172a', t2: '#475569', t3: '#94a3b8',
+    green: '#16a34a', amber: '#d97706', red: '#dc2626', blue: '#0284c7',
+    sidebar: '#ffffff',
 }
 
 const PLAN_CLR: Record<string, string> = {
@@ -124,7 +124,7 @@ export default function FounderDash({ email }: { email: string }) {
     if (loading) return (
         <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: C.bg, gap: 16 }}>
             <motion.div animate={{ rotate: 360 }} transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}
-                style={{ width: 48, height: 48, border: `3px solid rgba(163,255,63,0.15)`, borderTopColor: C.accent, borderRadius: '50%', boxShadow: `0 0 24px ${C.accentGlow}` }} />
+                style={{ width: 48, height: 48, border: `3px solid #e2e8f0`, borderTopColor: C.accent, borderRadius: '50%', boxShadow: `0 0 16px rgba(132,204,22,0.2)` }} />
             <p style={{ color: C.t2, fontSize: '0.85rem', fontWeight: 500 }}>Loading founder analytics…</p>
         </div>
     )
@@ -174,16 +174,16 @@ export default function FounderDash({ email }: { email: string }) {
         .slice(0, 5)
 
     /* Styles */
-    const card = (extra?: object) => ({ background: C.panel, borderRadius: 16, border: `1px solid ${C.border}`, boxShadow: '0 4px 24px rgba(0,0,0,0.3)', ...extra })
+    const card = (extra?: object) => ({ background: C.panel, borderRadius: 16, border: `1px solid ${C.border}`, boxShadow: '0 1px 8px rgba(0,0,0,0.06)', ...extra })
     const th = { padding: '9px 16px', textAlign: 'left' as const, fontSize: '0.65rem', fontWeight: 700, color: C.t3, textTransform: 'uppercase' as const, letterSpacing: '0.06em', whiteSpace: 'nowrap' as const }
     const td = (extra?: object) => ({ padding: '10px 16px', ...extra })
 
     return (
         <div style={{ display: 'flex', minHeight: '100vh', background: C.bg, fontFamily: "'Inter',system-ui,sans-serif", position: 'relative' }}>
             {/* Top accent line */}
-            <div style={{ position: 'fixed', top: 0, left: 0, right: 0, height: 1, background: 'linear-gradient(90deg,transparent,rgba(163,255,63,0.4),rgba(129,140,248,0.4),transparent)', zIndex: 200, pointerEvents: 'none' }} />
-            {/* Ambient glow */}
-            <div style={{ position: 'fixed', top: '20%', left: '30%', width: 500, height: 400, background: 'radial-gradient(ellipse,rgba(163,255,63,0.03) 0%,transparent 70%)', pointerEvents: 'none', zIndex: 0 }} />
+            <div style={{ position: 'fixed', top: 0, left: 0, right: 0, height: 2, background: 'linear-gradient(90deg,transparent,rgba(132,204,22,0.7),transparent)', zIndex: 200, pointerEvents: 'none' }} />
+            {/* Subtle ambient */}
+            <div style={{ position: 'fixed', top: '10%', right: '20%', width: 400, height: 300, background: 'radial-gradient(ellipse,rgba(132,204,22,0.04) 0%,transparent 70%)', pointerEvents: 'none', zIndex: 0 }} />
 
             {/* ══ SIDEBAR ══ */}
             <aside style={{ width: 220, background: C.sidebar, borderRight: `1px solid ${C.border}`, position: 'fixed', top: 0, left: 0, bottom: 0, zIndex: 100, display: 'flex', flexDirection: 'column', paddingTop: 0, overflow: 'hidden' }}>
@@ -245,7 +245,7 @@ export default function FounderDash({ email }: { email: string }) {
             <div style={{ marginLeft: 220, flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, position: 'relative', zIndex: 1 }}>
 
                 {/* Topbar */}
-                <header style={{ background: 'rgba(8,14,26,0.92)', backdropFilter: 'blur(20px)', borderBottom: `1px solid ${C.border}`, padding: '0 24px', height: 58, display: 'flex', alignItems: 'center', gap: 12, position: 'sticky', top: 0, zIndex: 40 }}>
+                <header style={{ background: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(20px)', borderBottom: `1px solid ${C.border}`, padding: '0 24px', height: 58, display: 'flex', alignItems: 'center', gap: 12, position: 'sticky', top: 0, zIndex: 40 }}>
                     <div style={{ flex: 1 }}>
                         <h1 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: C.t1, letterSpacing: '-0.02em' }}>
                             {nav === 'overview' ? 'Dashboard' : nav === 'customers' ? 'Customers' : nav === 'payments' ? 'Payments' : nav === 'monitoring' ? 'Monitoring' : 'Revenue'}
@@ -257,13 +257,13 @@ export default function FounderDash({ email }: { email: string }) {
                     <div style={{ position: 'relative' }}>
                         <Search size={13} color={C.t3} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)' }} />
                         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search…"
-                            style={{ padding: '7px 12px 7px 30px', background: 'rgba(255,255,255,0.05)', border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 10, fontSize: '0.8rem', color: C.t1, outline: 'none', width: 200, fontFamily: 'inherit' }} />
+                            style={{ padding: '7px 12px 7px 30px', background: 'rgba(255,255,255,0.04)', border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 10, fontSize: '0.8rem', color: C.t1, outline: 'none', width: 200, fontFamily: 'inherit' }} />
                     </div>
-                    <div style={{ position: 'relative', width: 34, height: 34, borderRadius: 10, background: 'rgba(255,255,255,0.05)', border: `1px solid rgba(255,255,255,0.08)`, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                    <div style={{ position: 'relative', width: 34, height: 34, borderRadius: 10, background: 'rgba(255,255,255,0.04)', border: `1px solid rgba(255,255,255,0.08)`, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                         <Bell size={15} color={C.t2} strokeWidth={1.8} />
                         {stats.revenue.pendingPayments > 0 && <span style={{ position: 'absolute', top: 7, right: 7, width: 7, height: 7, background: C.red, borderRadius: '50%', border: `1.5px solid ${C.bg}`, boxShadow: '0 0 8px rgba(239,68,68,0.6)' }} />}
                     </div>
-                    <button style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 12px', background: 'rgba(255,255,255,0.05)', border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 10, fontSize: '0.78rem', fontWeight: 600, color: C.t2, cursor: 'pointer', fontFamily: 'inherit' }}>
+                    <button style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 12px', background: 'rgba(255,255,255,0.04)', border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 10, fontSize: '0.78rem', fontWeight: 600, color: C.t2, cursor: 'pointer', fontFamily: 'inherit' }}>
                         <CalendarDays size={12} />{new Date(Date.now() - 30 * 86400000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} – {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}<ChevronDown size={11} />
                     </button>
                     <button style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 12px', background: C.accentGlow, border: `1px solid ${C.accentGlow}`, borderRadius: 10, fontSize: '0.78rem', fontWeight: 700, color: C.accent, cursor: 'pointer', fontFamily: 'inherit' }}>
@@ -395,7 +395,7 @@ export default function FounderDash({ email }: { email: string }) {
                                                 <Pie data={stats.planDistribution} dataKey="count" nameKey="plan" cx="50%" cy="50%" innerRadius={50} outerRadius={74} paddingAngle={2} strokeWidth={0}>
                                                     {stats.planDistribution.map(e => <Cell key={e.plan} fill={PLAN_CLR[e.plan] || C.t3} />)}
                                                 </Pie>
-                                                <Tooltip contentStyle={{ background: '#0d1829', border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 10, fontSize: 12 }} />
+                                                <Tooltip contentStyle={{ background: '#ffffff', border: `1px solid #e2e8f0`, borderRadius: 10, fontSize: 12, color: '#0f172a' }} />
                                             </PieChart>
                                         </ResponsiveContainer>
                                         <div style={{ textAlign: 'center', marginTop: -8, marginBottom: 10 }}>
@@ -549,7 +549,7 @@ export default function FounderDash({ email }: { email: string }) {
                                         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                                             <div style={{ position: 'relative' }}>
                                                 <Search size={12} color={C.t3} style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)' }} />
-                                                <input placeholder="Search…" value={search} onChange={e => setSearch(e.target.value)} style={{ padding: '7px 10px 7px 28px', border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 9, fontSize: '0.78rem', color: C.t1, outline: 'none', background: 'rgba(255,255,255,0.05)', width: 180, fontFamily: 'inherit' }} />
+                                                <input placeholder="Search…" value={search} onChange={e => setSearch(e.target.value)} style={{ padding: '7px 10px 7px 28px', border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 9, fontSize: '0.78rem', color: C.t1, outline: 'none', background: 'rgba(255,255,255,0.04)', width: 180, fontFamily: 'inherit' }} />
                                             </div>
                                             <button style={{ padding: '7px 12px', borderRadius: 9, border: `1px solid rgba(255,255,255,0.08)`, background: 'rgba(255,255,255,0.04)', color: C.t2, fontSize: '0.75rem', fontWeight: 500, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'inherit' }}>All Plans <ChevronDown size={10} /></button>
                                         </div>
@@ -669,7 +669,7 @@ export default function FounderDash({ email }: { email: string }) {
                                                 <Pie data={stats.emailStats} dataKey="count" nameKey="status" cx="50%" cy="45%" outerRadius={80} innerRadius={50} paddingAngle={3} strokeWidth={0}>
                                                     {stats.emailStats.map((e, i) => <Cell key={e.status} fill={[C.green, C.amber, C.red, C.purple][i % 4]} />)}
                                                 </Pie>
-                                                <Tooltip contentStyle={{ background: '#0d1829', border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 10, fontSize: 12 }} />
+                                                <Tooltip contentStyle={{ background: '#ffffff', border: `1px solid #e2e8f0`, borderRadius: 10, fontSize: 12, color: '#0f172a' }} />
                                                 <Legend iconType="circle" iconSize={7} formatter={v => <span style={{ fontSize: 11, color: C.t2 }}>{v}</span>} />
                                             </PieChart>
                                         </ResponsiveContainer>
