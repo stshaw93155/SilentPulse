@@ -1,0 +1,75 @@
+/* founder.module.css */
+
+.shell {
+    min-height: 100vh;
+    background: #f4f6f9;
+    font-family: 'Inter', system-ui, sans-serif;
+}
+
+.topbar {
+    background: #0f172a;
+    padding: 0 28px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid rgba(163, 255, 63, 0.1);
+}
+
+.topbarLeft {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.brand {
+    color: #A3FF3F;
+    font-weight: 800;
+    font-size: 0.9rem;
+    letter-spacing: -0.01em;
+}
+
+.divider {
+    color: #334155;
+    font-size: 1rem;
+    margin: 0 2px;
+}
+
+.section {
+    color: #e2e8f0;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.topbarRight {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.userEmail {
+    color: #64748b;
+    font-size: 0.78rem;
+}
+
+.backLink {
+    color: #94a3b8;
+    font-size: 0.78rem;
+    text-decoration: none;
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.backLink:hover {
+    color: #e2e8f0;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.main {
+    min-height: calc(100vh - 52px);
+}

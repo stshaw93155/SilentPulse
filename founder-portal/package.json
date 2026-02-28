@@ -1,0 +1,29 @@
+{
+    "name": "founder-portal",
+    "version": "0.1.0",
+    "private": true,
+    "scripts": {
+        "dev": "next dev -p 3001",
+        "build": "next build",
+        "start": "next start -p 3001"
+    },
+    "dependencies": {
+        "@prisma/client": "^6.0.0",
+        "bcryptjs": "^2.4.3",
+        "jose": "^5.0.0",
+        "lucide-react": "^0.575.0",
+        "motion": "^12.0.0",
+        "next": "15.1.6",
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0",
+        "recharts": "^2.15.0"
+    },
+    "devDependencies": {
+        "@types/bcryptjs": "^2.4.6",
+        "@types/node": "^20",
+        "@types/react": "^19",
+        "@types/react-dom": "^19",
+        "prisma": "^6.0.0",
+        "typescript": "^5"
+    }
+}
