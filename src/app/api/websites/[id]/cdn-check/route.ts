@@ -6,7 +6,7 @@ import type { PlanTier } from '@/lib/payment/plans'
 
 // ─── Cooldown map (in-memory, resets on server restart) ──
 const lastCheckMap = new Map<string, number>()
-const COOLDOWN_MS = 5 * 60 * 1000 // 5 minutes
+const COOLDOWN_MS = 55 * 1000 // 55s — just under the 60s client auto-check
 
 // GET /api/websites/[id]/cdn-check — fetch latest regional health from DB
 export async function GET(
@@ -93,6 +93,9 @@ export async function POST(
         return NextResponse.json({
             success: true,
             regions,
+            liveRegions: Object.fromEntries(
+                result.regions.map(r => [r.regionId, { responseTime: r.responseTime, ttfb: r.ttfb ?? 0, isUp: r.isUp }])
+            ),
             regionsUp: result.regionsUp,
             regionsDown: result.regionsDown,
             avgResponseTime: result.avgResponseTime,
