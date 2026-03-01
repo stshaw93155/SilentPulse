@@ -15,6 +15,7 @@ import { TrafficOverview } from './analytics/TrafficOverview'
 import { TrackingSnippet } from './analytics/TrackingSnippet'
 import CrawlProgress from './CrawlProgress'
 import RegionalHealthPanel from './RegionalHealthPanel'
+import BrokenLinksPanel from './BrokenLinksPanel'
 
 
 
@@ -491,31 +492,11 @@ export default function WebsiteDetail({ website, initialTab = 'overview' }: { we
                                     Broken Links ({website.brokenLinks.length})
                                 </h2>
                             </div>
-                            {website.brokenLinks.length === 0 ? (
-                                <div className={styles.emptyState}>
-                                    <CheckCircle size={32} className={styles.emptyIcon} />
-                                    <p>No broken links found</p>
-                                </div>
-                            ) : (
-                                <div className={styles.brokenLinksList}>
-                                    {website.brokenLinks.slice(0, 10).map(link => (
-                                        <div key={link.id} className={styles.brokenLinkItem}>
-                                            <div className={styles.brokenLinkBadge}>
-                                                {link.statusCode
-                                                    ? `HTTP ${link.statusCode}`
-                                                    : (link.errorType || 'Error').replace(/_/g, ' ')}
-                                            </div>
-                                            <div className={styles.brokenLinkInfo}>
-                                                <span className={styles.brokenUrl}>{link.brokenUrl}</span>
-                                                <span className={styles.sourceUrl}>
-                                                    Found on: {link.sourceUrl}
-                                                    {link.linkText ? ` • "${link.linkText}"` : ''}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
+                            <BrokenLinksPanel
+                                links={website.brokenLinks}
+                                websiteName={website.name}
+                                websiteUrl={website.url}
+                            />
                         </div>
                     </div>
 
