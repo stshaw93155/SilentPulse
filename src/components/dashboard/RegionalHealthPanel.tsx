@@ -46,15 +46,16 @@ export default function RegionalHealthPanel({ websiteId, planTier }: Props) {
     const activeRegionIds = ALL_REGIONS.slice(0, allowedRegions)
     const lockedRegionIds = ALL_REGIONS.slice(allowedRegions)
 
-    /* ── Fetch latest data from DB ── */
-    const fetchHealth = useCallback(async () => {
+    /* ── Fetch latest data from DB — returns remaining cooldown ms ── */
+    const fetchHealth = useCallback(async (): Promise<number> => {
         try {
             const res = await fetch(`/api/websites/${websiteId}/cdn-check`)
-            if (!res.ok) return
-            const data = await res.json() as { regions: RegionHealth[] }
+            if (!res.ok) return 0
+            const data = await res.json() as { regions: RegionHealth[]; lastCooldownMs?: number }
             setRegions(data.regions || [])
             setLastUpdated(new Date())
-        } catch { /* silent */ }
+            return data.lastCooldownMs ?? 0
+        } catch { return 0 }
     }, [websiteId])
 
     /* ── Run CDN probe (manual or auto) ── */
@@ -84,8 +85,18 @@ export default function RegionalHealthPanel({ websiteId, planTier }: Props) {
     useEffect(() => {
         if (!canUseCdn) return
 
-        // Initial load: fetch DB data immediately, then trigger first check
-        fetchHealth().then(() => runCheck(true))
+        let initialDelay: ReturnType<typeof setTimeout>
+
+        // Initial load: fetch DB data, then only fire a probe if not in cooldown
+        fetchHealth().then(cooldownMs => {
+            if (cooldownMs > 0) {
+                // Server is still in cooldown — update countdown and wait it out
+                setNextCheckIn(Math.ceil(cooldownMs / 1000))
+                initialDelay = setTimeout(() => runCheck(true), cooldownMs + 1000)
+            } else {
+                runCheck(true)
+            }
+        })
 
         // Poll DB every 30s for fresh display
         const pollTimer = setInterval(fetchHealth, POLL_INTERVAL_MS)
@@ -98,13 +109,11 @@ export default function RegionalHealthPanel({ websiteId, planTier }: Props) {
 
         // Countdown ticker (every second)
         const countdownTimer = setInterval(() => {
-            setNextCheckIn(prev => {
-                if (prev <= 1) { return CHECK_INTERVAL_MS / 1000 }
-                return prev - 1
-            })
+            setNextCheckIn(prev => prev <= 1 ? CHECK_INTERVAL_MS / 1000 : prev - 1)
         }, 1000)
 
         return () => {
+            clearTimeout(initialDelay)
             clearInterval(pollTimer)
             clearInterval(checkTimer)
             clearInterval(countdownTimer)

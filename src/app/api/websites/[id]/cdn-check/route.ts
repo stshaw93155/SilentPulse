@@ -6,7 +6,7 @@ import type { PlanTier } from '@/lib/payment/plans'
 
 // ─── Cooldown map (in-memory, resets on server restart) ──
 const lastCheckMap = new Map<string, number>()
-const COOLDOWN_MS = 10 * 60 * 1000 // 10 minutes per website
+const COOLDOWN_MS = 5 * 60 * 1000 // 5 minutes
 
 // GET /api/websites/[id]/cdn-check — fetch latest regional health from DB
 export async function GET(
