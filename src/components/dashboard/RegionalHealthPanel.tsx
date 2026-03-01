@@ -15,16 +15,20 @@ interface RegionHealth {
 const REGION_META: Record<string, { label: string; flag: string }> = {
     'asia-south': { label: 'Mumbai', flag: '🇮🇳' },
     'asia-east': { label: 'Singapore', flag: '🇸🇬' },
+    'asia-pacific': { label: 'Sydney', flag: '🇦🇺' },
+    'asia-ne': { label: 'Tokyo', flag: '🇯🇵' },
     'eu-central': { label: 'Frankfurt', flag: '🇩🇪' },
     'eu-west': { label: 'London', flag: '🇬🇧' },
+    'africa-south': { label: 'Johannesburg', flag: '🇿🇦' },
     'us-east': { label: 'New York', flag: '🇺🇸' },
+    'us-central': { label: 'Chicago', flag: '🇺🇸' },
     'sa-east': { label: 'São Paulo', flag: '🇧🇷' },
 }
 const ALL_REGIONS = Object.keys(REGION_META)
 
 const PLAN_REGIONS: Record<string, number> = {
     FREE: 0, BETA: 0, STARTER: 0,
-    SOLO: 2, FREELANCER: 3, AGENCY: 4, PRO_AGENCY: 5, ENTERPRISE: 6,
+    SOLO: 3, FREELANCER: 5, AGENCY: 7, PRO_AGENCY: 9, ENTERPRISE: 10,
 }
 
 // Live: re-probe every 60s, refresh display every 15s

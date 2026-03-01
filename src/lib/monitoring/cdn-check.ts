@@ -23,18 +23,22 @@ import type { PlanTier } from '@/lib/payment/plans'
 export const CDN_REGIONS = [
     { id: 'asia-south', label: 'Mumbai', flag: '🇮🇳' },
     { id: 'asia-east', label: 'Singapore', flag: '🇸🇬' },
+    { id: 'asia-pacific', label: 'Sydney', flag: '🇦🇺' },
+    { id: 'asia-ne', label: 'Tokyo', flag: '🇯🇵' },
     { id: 'eu-central', label: 'Frankfurt', flag: '🇩🇪' },
     { id: 'eu-west', label: 'London', flag: '🇬🇧' },
+    { id: 'africa-south', label: 'Johannesburg', flag: '🇿🇦' },
     { id: 'us-east', label: 'New York', flag: '🇺🇸' },
+    { id: 'us-central', label: 'Chicago', flag: '🇺🇸' },
     { id: 'sa-east', label: 'São Paulo', flag: '🇧🇷' },
 ] as const
 
 export type RegionId = typeof CDN_REGIONS[number]['id']
 
-/** How many CDN regions a plan gets */
+/** How many CDN regions a plan gets (out of 10 total) */
 export const PLAN_CDN_REGIONS: Record<PlanTier, number> = {
     FREE: 0, BETA: 0, STARTER: 0,
-    SOLO: 2, FREELANCER: 3, AGENCY: 4, PRO_AGENCY: 5, ENTERPRISE: 6,
+    SOLO: 3, FREELANCER: 5, AGENCY: 7, PRO_AGENCY: 9, ENTERPRISE: 10,
 }
 
 // ─── Region result type ───────────────────────────────────
