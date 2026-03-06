@@ -11,10 +11,10 @@ export default async function FounderLayout({ children }: { children: React.Reac
 
     const user = await prisma.user.findUnique({
         where: { id: session.userId },
-        select: { isAdmin: true, email: true },
+        select: { isAdmin: true, email: true, role: true },
     })
 
-    if (!user?.isAdmin) redirect('/dashboard')
+    if (!user?.isAdmin && user?.role !== 'FOUNDER') redirect('/dashboard')
 
     return (
         <div className={styles.shell}>

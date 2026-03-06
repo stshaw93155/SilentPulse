@@ -32,6 +32,8 @@ model User {
   twoFactorSecret  String?  // TOTP secret for 2FA
   betaExpiresAt DateTime?
   marketingEmailsEnabled Boolean @default(true)  // GDPR: Allow users to unsubscribe
+  suspendedAt   DateTime?
+  suspendReason String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -522,4 +524,44 @@ model ProcessedWebhookEvent {
 
   @@index([eventId])
   @@index([processedAt])
+}
+
+// ─── Founder Portal Models ────────────────────────────────────
+
+model FounderAuditLog {
+  id        String   @id @default(cuid())
+  action    String   // e.g. "SUSPEND_USER", "APPROVE_PAYMENT", "SEND_ANNOUNCEMENT"
+  targetId  String?  // userId, paymentId, websiteId etc
+  details   Json?    // any extra context
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Announcement {
+  id         String   @id @default(cuid())
+  subject    String
+  body       String
+  recipients String   // "ALL", "PAYING", "FREE", plan name etc
+  sentCount  Int      @default(0)
+  sentAt     DateTime @default(now())
+
+  @@index([sentAt])
+}
+
+model Coupon {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  type        String   // "PERCENTAGE" | "FIXED"
+  value       Float    // percent (0-100) or fixed amount in ₹
+  usageLimit  Int?     // null = unlimited
+  usedCount   Int      @default(0)
+  expiresAt   DateTime?
+  isActive    Boolean  @default(true)
+  plans       String?  // JSON array of applicable plan names, null = all
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([code])
+  @@index([isActive])
 }
