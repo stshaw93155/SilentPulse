@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Globe, Zap, TrendingUp, TrendingDown, Minus } from 'lucide-react'
+import { Globe, Zap, TrendingUp, TrendingDown, Minus } from '@/lib/icons'
 import styles from './RegionalHealth.module.css'
 
 interface RegionalStatus {

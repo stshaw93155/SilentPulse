@@ -8,9 +8,17 @@ import {
     sendEmailAlert,
     sendSlackAlert,
     sendDiscordAlert,
+    sendDiscordDmAlert,
     sendWebhookAlert,
+    sendTelegramAlert,
     type AlertPayload,
 } from './channels'
+import {
+    sendSmsAlert,
+    sendOpsGenieAlert,
+    sendPagerDutyAlert,
+    sendPushAlert,
+} from './phase2-channels'
 
 interface DispatchEvent {
     type: 'downtime' | 'recovery' | 'slow_response' | 'broken_links'
@@ -35,6 +43,9 @@ export async function dispatchAlerts(
         recovery: ['recovery'],
         slow_response: ['performance', 'slow_response'],
         broken_links: ['broken_links', 'critical'],
+        ssl_expiry: ['ssl', 'critical'],
+        dns_mismatch: ['dns', 'critical'],
+        apdex_low: ['performance', 'apdex'],
     }
 
     const matchingTypes = alertTypeMap[event.type] || [event.type]
@@ -108,8 +119,27 @@ export async function dispatchAlerts(
                     case 'DISCORD':
                         success = await sendDiscordAlert(config.destination, payload)
                         break
+                    case 'DISCORD_DM':
+                        success = await sendDiscordDmAlert(config.destination, payload)
+                        break
                     case 'WEBHOOK':
                         success = await sendWebhookAlert(config.destination, payload)
+                        break
+                    case 'TELEGRAM':
+                        success = await sendTelegramAlert(config.destination, payload)
+                        break
+                    case 'SMS':
+                    case 'WHATSAPP':
+                        success = await sendSmsAlert(config.destination, payload)
+                        break
+                    case 'OPSGENIE':
+                        success = await sendOpsGenieAlert(config.destination, payload)
+                        break
+                    case 'PAGERDUTY':
+                        success = await sendPagerDutyAlert(config.destination, payload)
+                        break
+                    case 'PUSH':
+                        success = await sendPushAlert(config.destination, payload)
                         break
                     default:
                         console.warn(`[DISPATCH] Unknown channel: ${config.channel}`)

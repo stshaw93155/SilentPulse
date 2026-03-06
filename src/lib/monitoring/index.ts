@@ -169,63 +169,15 @@ export async function discoverLinks(url: string, baseUrl: string): Promise<LinkI
     return uniqueLinks
 }
 
-// OPTIMIZED: Faster link checking with aggressive timeout
+// Smart link checker — delegates to link-checker.ts
+// Replaces the old naive HEAD→GET implementation with full retry/bot-block/soft-404 logic
 export async function checkLink(link: LinkInfo): Promise<LinkCheckResult> {
-    try {
-        const response = await axios.head(link.url, {
-            timeout: 5000, // Reduced from 10000
-            validateStatus: () => true,
-            headers: {
-                'User-Agent': 'SilentPulse/1.0 (+https://SilentPulse.com/bot)',
-            },
-            maxRedirects: 3, // Reduced from 5
-        })
-
-        const isValid = response.status >= 200 && response.status < 400
-        let errorType: string | null = null
-
-        if (!isValid) {
-            if (response.status === 404) errorType = '404'
-            else if (response.status === 403) errorType = '403'
-            else if (response.status >= 500) errorType = '500'
-            else errorType = `http_${response.status}`
-        }
-
-        return {
-            ...link,
-            isValid,
-            statusCode: response.status,
-            errorType,
-            errorMessage: isValid ? null : `HTTP ${response.status}`,
-        }
-    } catch (error) {
-        let errorType = 'unknown'
-        let errorMessage = 'Unknown error'
-
-        if (axios.isAxiosError(error)) {
-            if (error.code === 'ECONNABORTED') {
-                errorType = 'timeout'
-                errorMessage = 'Request timeout'
-            } else if (error.code === 'ENOTFOUND') {
-                errorType = 'dns'
-                errorMessage = 'DNS resolution failed'
-            } else if (error.message.includes('SSL')) {
-                errorType = 'ssl_error'
-                errorMessage = 'SSL certificate error'
-            } else {
-                errorMessage = error.message
-            }
-        }
-
-        return {
-            ...link,
-            isValid: false,
-            statusCode: null,
-            errorType,
-            errorMessage,
-        }
-    }
+    const { checkLinkSmart } = await import('./link-checker')
+    return checkLinkSmart(link)
 }
+
+
+
 
 function resolveUrl(href: string, baseUrl: string): string | null {
     try {
@@ -406,3 +358,40 @@ export async function crawlForBrokenLinks(
 
     return brokenLinks
 }
+/**
+ * Smart link discovery dispatcher.
+ *
+ * Given a pre-detected siteType, picks the right crawler for this page:
+ *   spa / wix   → Puppeteer (JS-rendered)
+ *   wordpress / shopify → Cheerio (their pages are server-rendered HTML)
+ *   standard    → existing Cheerio discoverLinks (unchanged)
+ *
+ * Returns LinkInfo[] — identical format to discoverLinks() so the rest
+ * of the pipeline (checkLink, DB upsert, etc.) works without any changes.
+ */
+export async function discoverLinksForSite(
+    url: string,
+    baseUrl: string,
+    siteType: import('./detect-site-type').SiteType,
+    websiteId?: string
+): Promise<LinkInfo[]> {
+    if (siteType === 'spa' || siteType === 'wix') {
+        try {
+            const { crawlWithPuppeteer } = await import('./crawlers/spa-crawler')
+            const links = await crawlWithPuppeteer(url, baseUrl, websiteId)
+            if (links.length > 0) {
+                console.log(`[DISCOVER] Puppeteer found ${links.length} links on ${url}`)
+                return links
+            }
+            // Puppeteer succeeded but found 0 links (or silently failed) — fallback to Cheerio
+            console.warn(`[DISCOVER] Puppeteer returned 0 links for ${url} — falling back to Cheerio`)
+        } catch (err) {
+            console.warn(`[DISCOVER] Puppeteer error for ${url} — falling back to Cheerio:`, err)
+        }
+    }
+
+    // WordPress and Shopify pages are server-rendered HTML — Cheerio works fine
+    // Also used as fallback for SPA sites when Puppeteer is unavailable
+    return discoverLinks(url, baseUrl)
+}
+

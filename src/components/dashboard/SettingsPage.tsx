@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { User, Mail, Lock, CreditCard, Loader2, Check, Shield, Smartphone, Copy } from 'lucide-react'
+import { User, Mail, Lock, CreditCard, Loader2, Check, Shield, Smartphone, Copy } from '@/lib/icons'
 import { format } from 'date-fns'
 import styles from './SettingsPage.module.css'
 
@@ -427,7 +427,7 @@ export default function SettingsPage({ data }: { data: SettingsData }) {
                             <p>Data retention: <strong>{planLimits.dataRetention}</strong> days</p>
                             <p>Member since: <strong>{data.user ? format(new Date(data.user.createdAt), 'MMM d, yyyy') : '-'}</strong></p>
                         </div>
-                        {data.user?.planTier !== 'AGENCY' && (
+                        {data.user?.planTier !== 'AGENCY' && data.user?.planTier !== 'ENTERPRISE' && data.user?.planTier !== 'PRO_AGENCY' && (
                             <a href="/pricing" className={styles.upgradeBtn}>
                                 Upgrade Plan
                             </a>

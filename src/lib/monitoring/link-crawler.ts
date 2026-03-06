@@ -1,5 +1,6 @@
 import axios from 'axios'
 import * as cheerio from 'cheerio'
+import { checkSsrfSafety } from '@/lib/security/ssrf-guard'
 
 interface LinkCheckResult {
     url: string
@@ -44,6 +45,13 @@ export async function crawlAndCheckLinks(
         onProgress
     } = options
 
+    // SSRF guard: validate base URL before starting crawl
+    const baseSsrf = await checkSsrfSafety(baseUrl)
+    if (!baseSsrf.safe) {
+        console.warn(`[CRAWLER] SSRF blocked for baseUrl: ${baseUrl} — ${baseSsrf.reason}`)
+        throw new Error(`SSRF_BLOCKED: ${baseSsrf.reason}`)
+    }
+
     const discovered = new Set<string>([baseUrl])
     const toCheck: string[] = [baseUrl]
     const checked = new Set<string>()
@@ -59,7 +67,7 @@ export async function crawlAndCheckLinks(
 
         // Check all in batch concurrently
         const results = await Promise.allSettled(
-            batch.map(url => checkSingleLink(url, baseUrl))
+            batch.map((url, i) => checkSingleLink(url, baseUrl, checked.size + i))
         )
 
         for (let i = 0; i < results.length; i++) {
@@ -129,133 +137,243 @@ export async function crawlAndCheckLinks(
     }
 }
 
+// ── Status code classification ───────────────────────────────────────────────
+// Definitively broken: 404, 410 (Gone), and DNS/connection errors
+const DEFINITIVE_BROKEN = new Set([404, 410])
+// Ambiguous: might be bot-blocking, auth wall, or transient — needs a 2nd pass
+const AMBIGUOUS_CODES = new Set([401, 403, 405, 429, 500, 502, 503, 504])
+
+// Rotating set of realistic User-Agents so pass 2 looks like a different client
+const USER_AGENTS = [
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_4) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15',
+    'Mozilla/5.0 (X11; Linux x86_64; rv:124.0) Gecko/20100101 Firefox/124.0',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36 Edg/123.0.0.0',
+]
+
+// Full browser-identity headers for pass 2 (makes request look much more like a real browser)
+function buildBrowserHeaders(referer: string, uaIndex: number): Record<string, string> {
+    return {
+        'User-Agent': USER_AGENTS[uaIndex % USER_AGENTS.length],
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Accept-Encoding': 'gzip, deflate, br',
+        'Referer': referer,
+        'Connection': 'keep-alive',
+        'Upgrade-Insecure-Requests': '1',
+        'Sec-Fetch-Dest': 'document',
+        'Sec-Fetch-Mode': 'navigate',
+        'Sec-Fetch-Site': 'same-origin',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
+    }
+}
+
+// Soft-404 patterns: 200 response that's really a "not found" page
+const SOFT_404_PATTERNS = [
+    /\b404\b.*\bnot found\b/i,
+    /page (could not be found|doesn'?t exist|was not found|is not available)/i,
+    /the page you('re| are) looking for (doesn'?t|does not) exist/i,
+    /sorry.*page.*not found/i,
+    /oops.*page.*not found/i,
+    /\bpage not found\b/i,
+    /\bthis page (has been removed|no longer exists|is gone)\b/i,
+    /\<title\>[^<]*404[^<]*\<\/title\>/i,
+    /error 404/i,
+]
+
+function isSoft404(html: string): boolean {
+    // Only check the first 8KB to keep it fast
+    const sample = html.slice(0, 8192)
+    return SOFT_404_PATTERNS.some(p => p.test(sample))
+}
+
 /**
- * Check a single link and return detailed result
- * Uses browser-like headers to avoid bot-blocking false positives
+ * Check a single link — 2-pass verification to eliminate false positives
+ *
+ * Pass 1: Standard GET with browser UA.
+ *   - 2xx/3xx → working ✅
+ *   - 404/410   → definitively broken ❌ (no retry needed)
+ *   - 401/403/429/5xx → AMBIGUOUS → trigger pass 2
+ *   - network error → AMBIGUOUS → trigger pass 2
+ *   - 200 with soft-404 body → broken ❌
+ *
+ * Pass 2 (only for ambiguous results): 2-second delay, rotating UA, full browser headers
+ *   - 2xx/3xx → false positive, mark working ✅
+ *   - 401/403 on both passes → REQUIRES_AUTH (not a broken link, just protected) ✅
+ *   - 429 on both passes → RATE_LIMITED (not broken, just throttled) ✅
+ *   - 5xx on both passes → genuinely broken ❌
+ *   - network error on both passes → genuinely broken ❌
  */
 async function checkSingleLink(
     url: string,
-    sourceUrl: string
+    sourceUrl: string,
+    uaIndex: number = 0
 ): Promise<LinkCheckResult & { html?: string }> {
     const startTime = Date.now()
 
-    // Use a realistic browser User-Agent to avoid bot-blocking
-    const headers = {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    // ── Pass 1 ────────────────────────────────────────────────────────────────
+    const pass1Headers = {
+        'User-Agent': USER_AGENTS[uaIndex % USER_AGENTS.length],
         'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
         'Accept-Language': 'en-US,en;q=0.9',
         'Accept-Encoding': 'gzip, deflate, br',
     }
 
+    let pass1Status = 0
+    let pass1Html: string | undefined
+    let pass1Error: any = null
+
     try {
         const response = await axios.get(url, {
             timeout: 15000,
             maxRedirects: 5,
-            validateStatus: () => true, // Don't throw on any status
-            headers,
+            validateStatus: () => true,
+            headers: pass1Headers,
         })
-
-        const responseTime = Date.now() - startTime
-        const isWorking = response.status >= 200 && response.status < 400
-
-        return {
-            url,
-            statusCode: response.status,
-            isWorking,
-            errorType: isWorking ? null : getErrorType(response.status),
-            errorMessage: isWorking ? null : getErrorMessage(response.status),
-            responseTime,
-            sourceUrl,
-            html: isWorking && response.headers['content-type']?.includes('text/html')
-                ? response.data
-                : undefined
+        pass1Status = response.status
+        if (response.status >= 200 && response.status < 400 && response.headers['content-type']?.includes('text/html')) {
+            pass1Html = response.data
         }
+    } catch (err: any) {
+        pass1Error = err
+    }
 
-    } catch (error: any) {
-        // On network error, try a HEAD request as fallback before marking broken
-        // Many servers reject GET from unknown clients but accept HEAD
+    const responseTimeAfterPass1 = Date.now() - startTime
+
+    // ── Definitively broken (no second pass needed) ───────────────────────────
+    if (DEFINITIVE_BROKEN.has(pass1Status)) {
+        return {
+            url, statusCode: pass1Status, isWorking: false,
+            errorType: getErrorType(pass1Status),
+            errorMessage: getErrorMessage(pass1Status),
+            responseTime: responseTimeAfterPass1, sourceUrl,
+        }
+    }
+
+    // ── Clean success — also check for soft-404 ───────────────────────────────
+    if (!pass1Error && pass1Status >= 200 && pass1Status < 400) {
+        const soft404 = pass1Html ? isSoft404(pass1Html) : false
+        return {
+            url, statusCode: pass1Status,
+            isWorking: !soft404,
+            errorType: soft404 ? 'SOFT_404' : null,
+            errorMessage: soft404 ? 'Page returned 200 but body indicates "not found"' : null,
+            responseTime: responseTimeAfterPass1, sourceUrl,
+            html: pass1Html,
+        }
+    }
+
+    // ── Ambiguous: trigger pass 2 ─────────────────────────────────────────────
+    // Small delay so rate-limited requests have a chance to clear
+    await new Promise(resolve => setTimeout(resolve, 2000))
+
+    const pass2Headers = buildBrowserHeaders(sourceUrl, uaIndex + 1)
+    let pass2Status = 0
+    let pass2Html: string | undefined
+    let pass2Error: any = null
+
+    try {
+        const response = await axios.get(url, {
+            timeout: 15000,
+            maxRedirects: 5,
+            validateStatus: () => true,
+            headers: pass2Headers,
+        })
+        pass2Status = response.status
+        if (response.status >= 200 && response.status < 400 && response.headers['content-type']?.includes('text/html')) {
+            pass2Html = response.data
+        }
+    } catch (err: any) {
+        pass2Error = err
+
+        // Both passes errored — try HEAD as last resort
         try {
             const headResp = await axios.head(url, {
-                timeout: 10000,
-                maxRedirects: 5,
-                validateStatus: () => true,
-                headers,
+                timeout: 8000, maxRedirects: 5, validateStatus: () => true,
+                headers: pass2Headers,
             })
-
-            const responseTime = Date.now() - startTime
-
-            // If HEAD succeeds with 2xx/3xx, the link works — likely a bot-blocking issue
             if (headResp.status >= 200 && headResp.status < 400) {
+                // HEAD works → false positive, mark working
                 return {
-                    url,
-                    statusCode: headResp.status,
-                    isWorking: true,
-                    errorType: null,
-                    errorMessage: null,
-                    responseTime,
-                    sourceUrl,
+                    url, statusCode: headResp.status, isWorking: true,
+                    errorType: null, errorMessage: null,
+                    responseTime: Date.now() - startTime, sourceUrl,
                 }
             }
+            pass2Status = headResp.status
+        } catch { /* all three attempts failed — truly broken */ }
+    }
 
-            // HEAD also returned an error status
-            return {
-                url,
-                statusCode: headResp.status,
-                isWorking: false,
-                errorType: getErrorType(headResp.status),
-                errorMessage: getErrorMessage(headResp.status),
-                responseTime,
-                sourceUrl,
-            }
-        } catch (headError: any) {
-            // Both GET and HEAD failed — this is genuinely broken
+    const totalResponseTime = Date.now() - startTime
+
+    // ── Evaluate pass 2 result ────────────────────────────────────────────────
+
+    // Pass 2 succeeded
+    if (!pass2Error && pass2Status >= 200 && pass2Status < 400) {
+        const soft404 = pass2Html ? isSoft404(pass2Html) : false
+        return {
+            url, statusCode: pass2Status,
+            isWorking: !soft404,
+            errorType: soft404 ? 'SOFT_404' : null,
+            errorMessage: soft404 ? 'Page returned 200 but body indicates "not found"' : null,
+            responseTime: totalResponseTime, sourceUrl,
+            html: pass2Html,
         }
+    }
 
-        const responseTime = Date.now() - startTime
+    // Both passes returned 401/403 → the page exists but requires auth
+    if ((pass1Status === 401 || pass1Status === 403) && (pass2Status === pass1Status || pass2Error)) {
+        return {
+            url, statusCode: pass1Status, isWorking: true, // not broken, just protected
+            errorType: 'REQUIRES_AUTH',
+            errorMessage: pass1Status === 401 ? 'Page requires login' : 'Access restricted (403) — page exists but is protected',
+            responseTime: totalResponseTime, sourceUrl,
+        }
+    }
 
-        // Detailed error mapping with specific codes
+    // Both passes returned 429 → rate-limited, not broken
+    if (pass1Status === 429 && (pass2Status === 429 || pass2Error)) {
+        return {
+            url, statusCode: 429, isWorking: true, // not broken, just throttled
+            errorType: 'RATE_LIMITED',
+            errorMessage: 'Rate-limited by server — link likely works but too many requests',
+            responseTime: totalResponseTime, sourceUrl,
+        }
+    }
+
+    // 5xx on both passes → server error, genuinely broken
+    if (pass1Status >= 500 || pass2Status >= 500) {
+        const code = pass2Status >= 400 ? pass2Status : pass1Status
+        return {
+            url, statusCode: code, isWorking: false,
+            errorType: getErrorType(code),
+            errorMessage: getErrorMessage(code) + ' (confirmed on 2nd attempt)',
+            responseTime: totalResponseTime, sourceUrl,
+        }
+    }
+
+    // Network-level error on both passes → definitively dead
+    if (pass1Error && pass2Error) {
+        const error = pass2Error
         let errorType = 'NETWORK_ERROR'
         let errorMessage = error.message || 'Unknown network error'
-        let statusCode = 0
 
-        if (error.code === 'ENOTFOUND') {
-            errorType = 'DNS_ERROR'
-            errorMessage = `DNS lookup failed — domain not found`
-        } else if (error.code === 'ETIMEDOUT' || error.code === 'ECONNABORTED') {
-            errorType = 'TIMEOUT'
-            errorMessage = 'Connection timed out (>15s)'
-        } else if (error.code === 'ECONNREFUSED') {
-            errorType = 'CONN_REFUSED'
-            errorMessage = 'Connection refused — server not accepting connections'
-        } else if (error.code === 'ECONNRESET') {
-            errorType = 'CONN_RESET'
-            errorMessage = 'Connection reset by server'
-        } else if (error.code === 'EHOSTUNREACH') {
-            errorType = 'HOST_UNREACHABLE'
-            errorMessage = 'Host is unreachable'
-        } else if (error.code === 'EPIPE') {
-            errorType = 'BROKEN_PIPE'
-            errorMessage = 'Connection broken during transfer'
-        } else if (error.code === 'CERT_HAS_EXPIRED' || error.code === 'ERR_TLS_CERT_ALTNAME_INVALID') {
-            errorType = 'SSL_ERROR'
-            errorMessage = 'SSL certificate error — expired or invalid'
-        } else if (error.message?.includes('certificate') || error.message?.includes('ssl') || error.message?.includes('TLS')) {
-            errorType = 'SSL_ERROR'
-            errorMessage = `SSL/TLS error: ${error.code || error.message?.substring(0, 60)}`
-        } else if (error.code) {
-            errorType = error.code
-            errorMessage = `Network error: ${error.code}`
-        }
+        if (error.code === 'ENOTFOUND') { errorType = 'DNS_ERROR'; errorMessage = 'DNS lookup failed — domain does not exist' }
+        else if (error.code === 'ETIMEDOUT' || error.code === 'ECONNABORTED') { errorType = 'TIMEOUT'; errorMessage = 'Connection timed out (confirmed on 2nd attempt)' }
+        else if (error.code === 'ECONNREFUSED') { errorType = 'CONN_REFUSED'; errorMessage = 'Connection refused — server not accepting connections' }
+        else if (error.code === 'ECONNRESET') { errorType = 'CONN_RESET'; errorMessage = 'Connection reset by server' }
+        else if (error.code === 'CERT_HAS_EXPIRED' || error.code === 'ERR_TLS_CERT_ALTNAME_INVALID') { errorType = 'SSL_ERROR'; errorMessage = 'SSL certificate expired or invalid' }
 
-        return {
-            url,
-            statusCode,
-            isWorking: false,
-            errorType,
-            errorMessage,
-            responseTime,
-            sourceUrl
-        }
+        return { url, statusCode: 0, isWorking: false, errorType, errorMessage, responseTime: totalResponseTime, sourceUrl }
+    }
+
+    // Fallback — something ambiguous happened, mark as working to avoid false positives
+    return {
+        url, statusCode: pass2Status || pass1Status, isWorking: true,
+        errorType: 'AMBIGUOUS',
+        errorMessage: 'Status ambiguous — marked as working to avoid false positive',
+        responseTime: totalResponseTime, sourceUrl,
     }
 }
 
@@ -298,8 +416,10 @@ function extractLinks(html: string, baseUrl: string): string[] {
  */
 function getErrorType(statusCode: number): string {
     if (statusCode === 404) return 'NOT_FOUND'
+    if (statusCode === 410) return 'GONE'
     if (statusCode === 403) return 'FORBIDDEN'
     if (statusCode === 401) return 'UNAUTHORIZED'
+    if (statusCode === 429) return 'RATE_LIMITED'
     if (statusCode === 500) return 'SERVER_ERROR'
     if (statusCode === 503) return 'SERVICE_UNAVAILABLE'
     if (statusCode === 502) return 'BAD_GATEWAY'
@@ -313,20 +433,19 @@ function getErrorType(statusCode: number): string {
  * Get human-readable error message
  */
 function getErrorMessage(statusCode: number): string {
-    const messages: { [key: number]: string } = {
-        400: 'Bad Request - The request was invalid',
-        401: 'Unauthorized - Authentication required',
-        403: 'Forbidden - Access denied',
-        404: 'Not Found - Page does not exist',
+    const messages: Record<number, string> = {
+        400: 'Bad Request — invalid request',
+        401: 'Unauthorized — login required',
+        403: 'Forbidden — access denied',
+        404: 'Not Found — page does not exist',
         405: 'Method Not Allowed',
         408: 'Request Timeout',
-        410: 'Gone - Resource permanently removed',
-        429: 'Too Many Requests - Rate limited',
+        410: 'Gone — resource permanently removed',
+        429: 'Too Many Requests — rate limited',
         500: 'Internal Server Error',
-        502: 'Bad Gateway - Invalid response from server',
-        503: 'Service Unavailable - Server temporarily down',
-        504: 'Gateway Timeout - Server took too long to respond'
+        502: 'Bad Gateway — invalid upstream response',
+        503: 'Service Unavailable — server down',
+        504: 'Gateway Timeout — upstream too slow',
     }
-
     return messages[statusCode] || `HTTP ${statusCode} Error`
 }

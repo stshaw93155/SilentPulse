@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { X, Globe, CheckCircle, Link2, Bell, Sparkles, ArrowRight } from 'lucide-react'
+import { X, Globe, CheckCircle, Link2, Bell, Sparkles, ArrowRight } from '@/lib/icons'
 import Link from 'next/link'
 import styles from './OnboardingModal.module.css'
 
@@ -55,6 +55,12 @@ export default function OnboardingModal({ isOpen, onClose }: OnboardingModalProp
         }
     }
 
+    const handleBack = () => {
+        if (currentStep > 0) {
+            setCurrentStep(currentStep - 1)
+        }
+    }
+
     const handleSkip = () => {
         localStorage.setItem('SilentPulse_onboarding_complete', 'true')
         onClose()
@@ -90,37 +96,44 @@ export default function OnboardingModal({ isOpen, onClose }: OnboardingModalProp
                     <p className={styles.stepDescription}>{steps[currentStep].description}</p>
                 </div>
 
-                <div className={styles.dots}>
-                    {steps.map((_, index) => (
-                        <button
-                            key={index}
-                            className={`${styles.dot} ${index === currentStep ? styles.active : ''}`}
-                            onClick={() => setCurrentStep(index)}
-                        />
-                    ))}
-                </div>
+                <div style={{ padding: '0 28px 28px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    <div className={styles.dots}>
+                        {steps.map((_, index) => (
+                            <button
+                                key={index}
+                                className={`${styles.dot} ${index === currentStep ? styles.active : ''}`}
+                                onClick={() => setCurrentStep(index)}
+                            />
+                        ))}
+                    </div>
 
-                <div className={styles.actions}>
-                    {currentStep < steps.length - 1 ? (
-                        <>
-                            <button className={styles.skipBtn} onClick={handleSkip}>
-                                Skip
-                            </button>
-                            <button className={styles.nextBtn} onClick={handleNext}>
-                                Next
-                                <ArrowRight size={16} />
-                            </button>
-                        </>
-                    ) : (
-                        <Link
-                            href="/dashboard/websites/new"
-                            className={styles.getStartedBtn}
-                            onClick={handleGetStarted}
-                        >
-                            <Globe size={18} />
-                            Add Your First Website
-                        </Link>
-                    )}
+                    <div className={styles.actions} style={{ justifyContent: currentStep < steps.length - 1 ? 'space-between' : 'center' }}>
+                        {currentStep < steps.length - 1 ? (
+                            <>
+                                <button className={styles.skipBtn} onClick={handleSkip}>
+                                    Skip
+                                </button>
+                                <button className={styles.nextBtn} onClick={handleNext}>
+                                    Next
+                                    <ArrowRight size={16} />
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <button className={styles.skipBtn} onClick={handleBack}>
+                                    ← Back
+                                </button>
+                                <Link
+                                    href="/dashboard/websites/new"
+                                    className={styles.getStartedBtn}
+                                    onClick={handleGetStarted}
+                                >
+                                    <Globe size={18} />
+                                    Add Your First Website
+                                </Link>
+                            </>
+                        )}
+                    </div>
                 </div>
             </div>
         </div>

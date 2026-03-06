@@ -11,7 +11,10 @@
  */
 
 import prisma from '@/lib/database'
-import { checkUptime, discoverLinks, checkLink, type LinkInfo, type BrokenLinkResult } from '@/lib/monitoring'
+import { checkUptime, discoverLinks, discoverLinksForSite, checkLink, type LinkInfo, type BrokenLinkResult } from '@/lib/monitoring'
+import { checkLinkSmart } from '@/lib/monitoring/link-checker'
+import { detectSiteType, type SiteType } from '@/lib/monitoring/detect-site-type'
+import { crawlViaSitemap } from '@/lib/monitoring/crawlers/sitemap-crawler'
 import { dispatchAlerts } from '@/lib/alerts/dispatcher'
 import { PLAN_LIMITS, type PlanTier } from '@/lib/payment/plans'
 
@@ -248,6 +251,34 @@ export async function runDeepScan(websiteId: string): Promise<MonitorResult> {
         const CONCURRENT_PAGES = 5
         const BATCH_SIZE = 30
 
+        // ── Detect (or load cached) site type ──────────────────────────────
+        let siteType: SiteType = (website as any).scanType as SiteType || null
+        if (!siteType) {
+            console.log(`[DEEP-SCAN] 🔍 Detecting site type for ${website.name}…`)
+            siteType = await detectSiteType(website.url)
+            await prisma.website.update({
+                where: { id: website.id },
+                data: { scanType: siteType } as any,
+            })
+            console.log(`[DEEP-SCAN] 🏷️  Detected: ${siteType}`)
+        } else {
+            console.log(`[DEEP-SCAN] 🏷️  Using cached site type: ${siteType}`)
+        }
+
+        // ── For CMS sites, seed queue from sitemap ──────────────────────────
+        if (siteType === 'wordpress' || siteType === 'shopify') {
+            const sitemapUrls = await crawlViaSitemap(website.url)
+            if (sitemapUrls.length > 0) {
+                // Replace the homepage as the only seed with actual page URLs
+                toVisit.length = 0
+                sitemapUrls.forEach(u => {
+                    toVisit.push(u)
+                    discoveredUrls.add(u)
+                })
+                console.log(`[DEEP-SCAN] 🗺️  Sitemap seeded ${sitemapUrls.length} pages for ${website.name}`)
+            }
+        }
+
         while (toVisit.length > 0 && pagesScanned < maxPages) {
             const pageBatch = toVisit.splice(0, Math.min(CONCURRENT_PAGES, maxPages - pagesScanned))
 
@@ -256,7 +287,7 @@ export async function runDeepScan(websiteId: string): Promise<MonitorResult> {
                 visited.add(currentUrl)
 
                 try {
-                    const links = await discoverLinks(currentUrl, website.url)
+                    const links = await discoverLinksForSite(currentUrl, website.url, siteType, website.id)
                     pagesScanned++
 
                     console.log(`[DEEP-SCAN] 📄 Page ${pagesScanned}/${maxPages}: ${currentUrl} (${links.length} links)`)
@@ -275,7 +306,7 @@ export async function runDeepScan(websiteId: string): Promise<MonitorResult> {
                     for (let i = 0; i < pageLinksArray.length; i += BATCH_SIZE) {
                         const batch = pageLinksArray.slice(i, i + BATCH_SIZE)
                         const results = await Promise.allSettled(
-                            batch.map(link => checkLink(link))
+                            batch.map(link => checkLinkSmart(link, website.url))
                         )
 
                         const upsertData: Array<{
@@ -284,6 +315,10 @@ export async function runDeepScan(websiteId: string): Promise<MonitorResult> {
                             errorType: string | null;
                         }> = []
 
+                        // Confirmed broken = 404, 410, soft_404, or network error
+                        // Unverified (bot-blocked, rate-limited) = isValid:true → NOT counted as broken
+                        const CONFIRMED_BROKEN_TYPES = new Set(['404', '410', 'soft_404', 'dns', 'timeout', 'conn_refused', 'ssl_error'])
+
                         for (let j = 0; j < results.length; j++) {
                             const result = results[j]
                             const link = batch[j]
@@ -291,7 +326,9 @@ export async function runDeepScan(websiteId: string): Promise<MonitorResult> {
                             const statusCode = result.status === 'fulfilled' ? result.value.statusCode : null
                             const errorType = result.status === 'fulfilled' ? result.value.errorType : 'CHECK_FAILED'
 
-                            if (!isValid) brokenCount++
+                            // Only count as broken if it's a confirmed error type
+                            const isConfirmedBroken = !isValid && CONFIRMED_BROKEN_TYPES.has(errorType || '')
+                            if (isConfirmedBroken) brokenCount++
                             totalLinksChecked++
 
                             upsertData.push({

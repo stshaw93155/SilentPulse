@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/database'
 import { getSession } from '@/lib/auth'
 import { PLAN_LIMITS } from '@/lib/payment/plans'
+import { checkRateLimit } from '@/lib/rate-limiter'
+import { checkSsrfSafety } from '@/lib/security/ssrf-guard'
+import { customAlphabet } from 'nanoid'
 
 // GET /api/websites - List user's websites
 export async function GET() {
@@ -9,6 +12,11 @@ export async function GET() {
         const session = await getSession()
         if (!session) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
+        const rl = checkRateLimit(`websites-list:${session.userId}`, 120, 60 * 1000)
+        if (!rl.allowed) {
+            return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
         }
 
         const websites = await prisma.website.findMany({
@@ -37,7 +45,13 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        const { name, url, checkInterval } = await req.json()
+        // Rate limit: 30 website creations per minute
+        const rl = checkRateLimit(`websites-create:${session.userId}`, 30, 60 * 1000)
+        if (!rl.allowed) {
+            return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
+        }
+
+        const { name, url, checkInterval, scanType, siteProfile } = await req.json()
 
         if (!name || !url) {
             return NextResponse.json(
@@ -46,12 +60,30 @@ export async function POST(req: NextRequest) {
             )
         }
 
-        // Validate URL
+        // Validate URL format
+        let parsedUrl: URL
         try {
-            new URL(url)
+            parsedUrl = new URL(url)
         } catch {
             return NextResponse.json(
                 { error: 'Invalid URL format' },
+                { status: 400 }
+            )
+        }
+
+        // Block non-http(s) schemes
+        if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+            return NextResponse.json(
+                { error: 'Only http and https URLs are allowed' },
+                { status: 400 }
+            )
+        }
+
+        // SSRF guard — prevent scanning internal/private addresses
+        const ssrf = await checkSsrfSafety(url)
+        if (!ssrf.safe) {
+            return NextResponse.json(
+                { error: 'This URL is not allowed for monitoring' },
                 { status: 400 }
             )
         }
@@ -78,14 +110,19 @@ export async function POST(req: NextRequest) {
         const minInterval = planLimits.checkInterval
         const interval = Math.max(checkInterval || minInterval, minInterval)
 
+        const nanoid = customAlphabet('abcdefghijklmnopqrstuvwxyz0123456789', 10)
+        const publicSlug = nanoid()
+
         const website = await prisma.website.create({
             data: {
                 userId: session.userId,
                 name,
                 url,
                 checkInterval: interval,
-                // nextCheckAt: new Date(Date.now() + interval * 60 * 1000),  // Temporarily disabled
-                // lastStatus: 'unknown',  // Temporarily disabled
+                publicSlug,
+                healthPageEnabled: true,
+                ...(scanType ? { scanType } : {}),
+                ...(siteProfile ? { siteProfile, profileSetAt: new Date() } : {}),
             },
         })
 

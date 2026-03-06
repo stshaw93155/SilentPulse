@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Bell, Search, Plus, User, ChevronDown } from 'lucide-react'
+import { Bell, Search, Plus, User, ChevronDown } from '@/lib/icons'
 import Link from 'next/link'
 import styles from './Header.module.css'
 

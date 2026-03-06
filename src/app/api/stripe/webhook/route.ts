@@ -24,39 +24,67 @@ export async function POST(req: NextRequest) {
             process.env.STRIPE_WEBHOOK_SECRET!
         )
     } catch (err) {
-        console.error('Webhook signature verification failed:', err)
+        // Log internally only — never expose Stripe errors
+        console.error('[WEBHOOK] Signature verification failed:', err instanceof Error ? err.message : 'Unknown error')
         return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
     }
 
+    // ── Idempotency: skip already-processed events ────────────────────────────
+    // Stripe may retry webhooks if we don't respond with 200 quickly enough.
+    // We deduplicate by event ID to prevent double plan upgrades, double charges, etc.
+    try {
+        const existing = await prisma.processedWebhookEvent.findUnique({
+            where: { eventId: event.id },
+        })
+
+        if (existing) {
+            // Already processed — return 200 so Stripe stops retrying
+            console.log(`[WEBHOOK] Skipping already-processed event: ${event.id}`)
+            return NextResponse.json({ received: true, skipped: true })
+        }
+
+        // Mark as processing BEFORE we do any work
+        await prisma.processedWebhookEvent.create({
+            data: {
+                eventId: event.id,
+                eventType: event.type,
+                status: 'processing',
+            },
+        })
+    } catch (err) {
+        console.error('[WEBHOOK] Idempotency check failed:', err)
+        return NextResponse.json({ error: 'Internal error' }, { status: 500 })
+    }
+
+    // ── Process the event ─────────────────────────────────────────────────────
     try {
         switch (event.type) {
             case 'checkout.session.completed': {
                 const session = event.data.object as Stripe.Checkout.Session
 
-                // Get metadata
                 const userId = session.metadata?.userId || session.client_reference_id
                 const planId = session.metadata?.planId
 
                 if (!userId || !planId) {
-                    console.error('Missing userId or planId in webhook metadata')
+                    console.error('[WEBHOOK] Missing userId or planId in webhook metadata')
                     break
                 }
 
-                const planTier: PlanTier = VALID_PLAN_TIERS.includes(planId as PlanTier) ? (planId as PlanTier) : 'FREE'
+                const planTier: PlanTier = VALID_PLAN_TIERS.includes(planId as PlanTier)
+                    ? (planId as PlanTier)
+                    : 'FREE'
 
-                // Upgrade user's plan
                 await prisma.user.update({
                     where: { id: userId },
                     data: { planTier },
                 })
 
-                // Create payment record for tracking
                 await prisma.paymentRequest.create({
                     data: {
                         userId,
                         planTier,
                         billingPeriod: session.metadata?.billingPeriod || 'monthly',
-                        amount: (session.amount_total || 0) / 100, // Convert cents to dollars
+                        amount: (session.amount_total || 0) / 100,
                         transactionId: session.id,
                         userName: session.customer_details?.name || 'Unknown',
                         userEmail: session.customer_details?.email || '',
@@ -64,17 +92,14 @@ export async function POST(req: NextRequest) {
                     },
                 })
 
-                console.log(`✅ Plan upgraded for user ${userId} to ${planId}`)
-
-                // Enforce new plan limits (reactivate websites, adjust intervals)
+                console.log(`[WEBHOOK] Plan upgraded: user=${userId} plan=${planId}`)
                 await enforcePlanLimits(userId)
                 break
             }
 
             case 'customer.subscription.updated': {
                 const subscription = event.data.object as Stripe.Subscription
-                // Handle subscription updates (e.g., plan changes, cancellations)
-                console.log('Subscription updated:', subscription.id)
+                console.log(`[WEBHOOK] Subscription updated: ${subscription.id}`)
                 break
             }
 
@@ -83,14 +108,11 @@ export async function POST(req: NextRequest) {
                 const userId = subscription.metadata?.userId
 
                 if (userId) {
-                    // Downgrade to free plan when subscription is cancelled
                     await prisma.user.update({
                         where: { id: userId },
                         data: { planTier: 'FREE' },
                     })
-                    console.log(`⬇️ User ${userId} downgraded to FREE (subscription cancelled)`)
-
-                    // Enforce FREE plan limits (deactivate excess websites, clamp intervals)
+                    console.log(`[WEBHOOK] User downgraded to FREE: ${userId}`)
                     await enforcePlanLimits(userId)
                 }
                 break
@@ -98,28 +120,35 @@ export async function POST(req: NextRequest) {
 
             case 'invoice.payment_succeeded': {
                 const invoice = event.data.object as Stripe.Invoice
-                console.log('Payment succeeded for invoice:', invoice.id)
-                // Could send a receipt email here
+                console.log(`[WEBHOOK] Payment succeeded: invoice=${invoice.id}`)
                 break
             }
 
             case 'invoice.payment_failed': {
                 const invoice = event.data.object as Stripe.Invoice
-                console.log('Payment failed for invoice:', invoice.id)
-                // Could send a payment failure notification here
+                console.log(`[WEBHOOK] Payment failed: invoice=${invoice.id}`)
                 break
             }
 
             default:
-                console.log(`Unhandled event type: ${event.type}`)
+                console.log(`[WEBHOOK] Unhandled event type: ${event.type}`)
         }
+
+        // Mark event as completed
+        await prisma.processedWebhookEvent.update({
+            where: { eventId: event.id },
+            data: { status: 'completed' },
+        })
 
         return NextResponse.json({ received: true })
     } catch (error) {
-        console.error('Webhook handler error:', error)
-        return NextResponse.json(
-            { error: 'Webhook handler failed' },
-            { status: 500 }
-        )
+        // Mark as failed so we can investigate
+        await prisma.processedWebhookEvent.update({
+            where: { eventId: event.id },
+            data: { status: 'failed' },
+        }).catch(() => { /* ignore update failure */ })
+
+        console.error('[WEBHOOK] Handler error:', error)
+        return NextResponse.json({ error: 'Webhook handler failed' }, { status: 500 })
     }
 }

@@ -4,8 +4,9 @@ import { useState } from 'react'
 import Link from 'next/link'
 import {
     Globe, Plus, MoreVertical, CheckCircle, XCircle,
-    Clock, Link2, ExternalLink, Trash2, Settings, Play, X
-} from 'lucide-react'
+    Clock, Link2, ExternalLink, Trash2, Settings, Play, X, RefreshCw
+} from '@/lib/icons'
+import { CartAlt, Building, Page, Palette } from 'iconoir-react'
 import { motion } from 'motion/react'
 import { formatDistanceToNow } from 'date-fns'
 import styles from './WebsitesList.module.css'
@@ -22,28 +23,46 @@ interface Website {
     uptime24h: number
     brokenLinksCount: number
     createdAt: Date
+    siteProfile?: string | null
 }
 
 export default function WebsitesList({ websites }: { websites: Website[] }) {
-    // Simplified state without scan all
     const [menuOpen, setMenuOpen] = useState<string | null>(null)
     const [editingWebsite, setEditingWebsite] = useState<Website | null>(null)
     const [deletingWebsite, setDeletingWebsite] = useState<Website | null>(null)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
-    const [editForm, setEditForm] = useState({
-        name: '',
-        url: '',
-    })
+    const [editForm, setEditForm] = useState({ name: '', url: '' })
+    const [isCheckingAll, setIsCheckingAll] = useState(false)
+    const [checkAllResult, setCheckAllResult] = useState<{ sitesUp: number; sitesDown: number; telegramsSent: number } | null>(null)
+    const [perSiteChecking, setPerSiteChecking] = useState<Record<string, boolean>>({})
+    const [perSiteResult, setPerSiteResult] = useState<Record<string, { isUp: boolean; telegramsSent: number }>>({})
 
     const handleCheckNow = async (websiteId: string) => {
         setMenuOpen(null)
-        // Trigger immediate check
+        setPerSiteChecking(prev => ({ ...prev, [websiteId]: true }))
         try {
-            await fetch(`/api/websites/${websiteId}/check-now`, { method: 'POST' })
-            window.location.reload()
+            const res = await fetch(`/api/websites/${websiteId}/check-now`, { method: 'POST' })
+            const json = await res.json()
+            setPerSiteResult(prev => ({ ...prev, [websiteId]: { isUp: json.isUp, telegramsSent: json.telegramsSent ?? 0 } }))
         } catch (err) {
             console.error('Failed to check website:', err)
+        } finally {
+            setPerSiteChecking(prev => ({ ...prev, [websiteId]: false }))
+        }
+    }
+
+    const handleCheckAll = async () => {
+        setIsCheckingAll(true)
+        setCheckAllResult(null)
+        try {
+            const res = await fetch('/api/websites/check-all', { method: 'POST' })
+            const json = await res.json()
+            setCheckAllResult({ sitesUp: json.sitesUp, sitesDown: json.sitesDown, telegramsSent: json.telegramsSent ?? 0 })
+        } catch {
+            console.error('Check all failed')
+        } finally {
+            setIsCheckingAll(false)
         }
     }
 
@@ -121,6 +140,32 @@ export default function WebsitesList({ websites }: { websites: Website[] }) {
                     <p className={styles.subtitle}>Manage your monitored websites</p>
                 </div>
                 <div className={styles.headerActions}>
+                    {websites.length > 0 && (
+                        <>
+                            <button
+                                onClick={handleCheckAll}
+                                disabled={isCheckingAll}
+                                style={{
+                                    display: 'inline-flex', alignItems: 'center', gap: 7,
+                                    padding: '10px 18px', borderRadius: 9999,
+                                    background: isCheckingAll ? '#e5e5e5' : '#111',
+                                    color: isCheckingAll ? '#666' : '#A3FF3F',
+                                    fontWeight: 700, fontSize: '0.875rem',
+                                    border: 'none', cursor: isCheckingAll ? 'not-allowed' : 'pointer',
+                                    fontFamily: 'inherit', transition: 'all 150ms',
+                                }}
+                            >
+                                <RefreshCw size={15} style={{ animation: isCheckingAll ? 'spin 1s linear infinite' : 'none' }} />
+                                {isCheckingAll ? 'Checking All…' : 'Check Now'}
+                            </button>
+                            {checkAllResult && (
+                                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: checkAllResult.sitesDown > 0 ? '#ef4444' : '#22c55e' }}>
+                                    {checkAllResult.sitesDown > 0 ? `⚠️ ${checkAllResult.sitesDown} down` : '✅ All healthy'}
+                                    {checkAllResult.telegramsSent > 0 ? ' · 📨 Sent' : ''}
+                                </span>
+                            )}
+                        </>
+                    )}
                     <Link href="/dashboard/websites/new" className={styles.addBtn}>
                         <Plus size={18} />
                         Add Website
@@ -157,9 +202,26 @@ export default function WebsitesList({ websites }: { websites: Website[] }) {
                                     )}
                                 </div>
                                 <div className={styles.info}>
-                                    <Link href={`/dashboard/websites/${website.id}`} className={styles.name}>
-                                        {website.name}
-                                    </Link>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                                        {website.siteProfile && (() => {
+                                            const profileMap: Record<string, { icon: React.ElementType; color: string; bg: string; label: string }> = {
+                                                ecommerce: { icon: CartAlt, color: '#10b981', bg: 'rgba(16,185,129,0.1)', label: 'Ecommerce' },
+                                                business: { icon: Building, color: '#6366f1', bg: 'rgba(99,102,241,0.1)', label: 'Business' },
+                                                blog: { icon: Page, color: '#f59e0b', bg: 'rgba(245,158,11,0.1)', label: 'Blog' },
+                                                portfolio: { icon: Palette, color: '#ec4899', bg: 'rgba(236,72,153,0.1)', label: 'Portfolio' },
+                                            }
+                                            const p = profileMap[website.siteProfile] ?? profileMap.portfolio
+                                            const Icon = p.icon
+                                            return (
+                                                <span title={p.label} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 22, height: 22, borderRadius: 7, background: p.bg, flexShrink: 0 }}>
+                                                    <Icon width={13} height={13} color={p.color} />
+                                                </span>
+                                            )
+                                        })()}
+                                        <Link href={`/dashboard/websites/${website.id}`} className={styles.name}>
+                                            {website.name}
+                                        </Link>
+                                    </div>
                                     <a href={website.url} target="_blank" rel="noopener noreferrer" className={styles.url}>
                                         {website.url.replace(/^https?:\/\//, '')}
                                         <ExternalLink size={12} />

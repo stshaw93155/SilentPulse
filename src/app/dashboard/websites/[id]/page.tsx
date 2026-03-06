@@ -47,6 +47,20 @@ async function getWebsiteData(userId: string, websiteId: string) {
         return Math.round(validChecks.reduce((sum, c) => sum + (c.responseTime || 0), 0) / validChecks.length)
     }
 
+    // Fetch revenue / profile fields via raw SQL to avoid stale Prisma client type issue
+    const extraFields = await prisma.$queryRaw<Array<{
+        siteProfile: string | null
+        monthlyRevenueEstimate: number | null
+        lastScanTotal: number | null
+        publicSlug: string | null
+    }>>`
+        SELECT "siteProfile", "monthlyRevenueEstimate", "lastScanTotal", "publicSlug"
+        FROM "Website"
+        WHERE id = ${website.id}
+        LIMIT 1
+    `
+    const extra = extraFields[0] ?? {}
+
     return {
         id: website.id,
         name: website.name,
@@ -54,6 +68,7 @@ async function getWebsiteData(userId: string, websiteId: string) {
         checkInterval: website.checkInterval,
         isActive: website.isActive,
         statusPageSlug: null as string | null,
+        publicSlug: (extra.publicSlug ?? null) as string | null,
         isUp: website.uptimeChecks[0]?.isUp ?? true,
         lastCheck: website.uptimeChecks[0]?.checkedAt ?? null,
         planTier: website.user?.planTier ?? 'FREE',
@@ -87,7 +102,17 @@ async function getWebsiteData(userId: string, websiteId: string) {
             resolvedAt: i.resolvedAt,
             duration: i.duration,
         })),
+        // Revenue estimation fields — fetched via raw SQL to bypass stale Prisma client
+        siteProfile: extra.siteProfile ?? null,
+        monthlyRevenueEstimate: extra.monthlyRevenueEstimate ?? null,
+        totalLinksScanned: extra.lastScanTotal ?? 0,
+        firstDetectedAt: website.brokenLinks.length > 0
+            ? website.brokenLinks.reduce((earliest, l) =>
+                l.discoveredAt < earliest ? l.discoveredAt : earliest,
+                website.brokenLinks[0].discoveredAt
+            ) : null,
     }
+
 }
 
 export default async function WebsiteDetailPage({
@@ -108,10 +133,16 @@ export default async function WebsiteDetailPage({
         notFound()
     }
 
-    // Default to 'overview' if tab param is missing or invalid
+    // Fetch latest monitoring data in parallel
+    const [sslCheck, dnsCheck, apdexScore] = await Promise.all([
+        prisma.sslCheck.findFirst({ where: { websiteId: id }, orderBy: { checkedAt: 'desc' } }),
+        prisma.dnsCheck.findFirst({ where: { websiteId: id }, orderBy: { checkedAt: 'desc' } }),
+        prisma.apdexScore.findFirst({ where: { websiteId: id }, orderBy: { periodStart: 'desc' } }),
+    ])
+
     const initialTab = (typeof tab === 'string' && ['overview', 'analytics', 'settings'].includes(tab))
         ? tab
         : 'overview'
 
-    return <WebsiteDetail website={website} initialTab={initialTab} />
+    return <WebsiteDetail website={website} initialTab={initialTab} sslCheck={sslCheck} dnsCheck={dnsCheck} apdexScore={apdexScore} />
 }

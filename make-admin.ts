@@ -4,7 +4,7 @@ import { PrismaClient } from '@prisma/client'
 const prisma = new PrismaClient()
 
 async function main() {
-    const email = 'test@brokfinder.com'
+    const email = 'stshaw112@gmail.com'
     console.log(`Making ${email} an admin...`)
 
     try {

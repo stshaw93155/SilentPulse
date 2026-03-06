@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Copy, Check, Code, AlertTriangle } from 'lucide-react'
+import { Copy, Check, Code, AlertTriangle } from '@/lib/icons'
 import styles from './TrackingSnippet.module.css'
 
 interface TrackingSnippetProps {

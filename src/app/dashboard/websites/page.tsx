@@ -38,6 +38,7 @@ async function getWebsites(userId: string) {
             uptime24h,
             brokenLinksCount: w.brokenLinks.length,
             createdAt: w.createdAt,
+            siteProfile: (w as any).siteProfile ?? null,
         }
     })
 }

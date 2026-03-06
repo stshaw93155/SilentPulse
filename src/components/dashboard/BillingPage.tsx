@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, Zap, Crown, Building2, Loader2 } from 'lucide-react'
+import { Check, Zap, Crown, Building2, Loader2 } from '@/lib/icons'
 import { loadStripe } from '@stripe/stripe-js'
 import styles from './BillingPage.module.css'
 import {

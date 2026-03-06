@@ -52,6 +52,8 @@ model Website {
   checkInterval    Int      @default(5)
   isActive         Boolean  @default(true)
   statusPageSlug   String?  @unique
+  publicSlug       String?  @unique  // nanoid(10) for public health page
+  healthPageEnabled Boolean @default(true)
   isUp             Boolean  @default(true)
   lastCheck        DateTime?
   responseTime     Int?
@@ -67,8 +69,17 @@ model Website {
   lastScanBroken   Int      @default(0)        // Broken links in last scan
   lastScanAt       DateTime?                   // When last scan completed
   lastDeepScanAt   DateTime?                   // When last deep link discovery completed
+  totalPages       Int      @default(0)        // Total unique internal pages discovered
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+
+  // Smart crawler — detected once, reused on subsequent scans
+  scanType         String?  // spa | wordpress | shopify | wix | standard
+
+  // Revenue estimation
+  siteProfile              String?   // ecommerce | business | blog | portfolio
+  monthlyRevenueEstimate   Float?    // optional user-entered monthly revenue ($)
+  profileSetAt             DateTime? // when profile was first/last set
 
   user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   crawlJobs     CrawlJob[]
@@ -86,6 +97,10 @@ model Website {
   trafficSnapshots TrafficSnapshot[]
   alertSubscribers AlertSubscriber[]
   regionalHealth RegionalHealth[]
+  sslChecks      SslCheck[]
+  dnsChecks      DnsCheck[]
+  apdexScores    ApdexScore[]
+  consoleErrors  ConsoleError[]
 }
 
 model UptimeCheck {
@@ -422,3 +437,89 @@ model RegionalHealth {
   @@index([region])
 }
 
+// ─── SSL Certificate Monitoring ──────────────────────────
+
+model SslCheck {
+  id            String   @id @default(cuid())
+  websiteId     String
+
+  isValid       Boolean
+  daysRemaining Int?
+  issuer        String?
+  validFrom     DateTime?
+  validTo       DateTime?
+  errorMessage  String?
+  checkedAt     DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId, checkedAt])
+}
+
+// ─── DNS Resolution Check ────────────────────────────────
+
+model DnsCheck {
+  id            String   @id @default(cuid())
+  websiteId     String
+
+  resolvedIps   String   // JSON array of IPs
+  expectedIps   String?  // JSON array — baseline from first check
+  isMatch       Boolean  @default(true)
+  resolveTimeMs Int?
+  errorMessage  String?
+  checkedAt     DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId, checkedAt])
+}
+
+// ─── Apdex Score (hourly) ────────────────────────────────
+
+model ApdexScore {
+  id          String   @id @default(cuid())
+  websiteId   String
+
+  score        Float
+  satisfied    Int
+  tolerating   Int
+  frustrated   Int
+  total        Int
+  periodStart  DateTime
+
+  createdAt    DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@unique([websiteId, periodStart])
+  @@index([websiteId, periodStart])
+}
+
+// ─── JS Console Errors (captured during SPA crawls) ──────
+
+model ConsoleError {
+  id          String   @id @default(cuid())
+  websiteId   String
+  pageUrl     String
+  message     String
+  detectedAt  DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId, detectedAt])
+  @@unique([websiteId, pageUrl, message])
+}
+
+// ─── Stripe Webhook Idempotency ───────────────────────────────
+// Tracks processed Stripe event IDs to prevent double-charging on retries.
+
+model ProcessedWebhookEvent {
+  id          String   @id @default(cuid())
+  eventId     String   @unique  // Stripe event ID (evt_...)
+  eventType   String
+  status      String   @default("completed")  // "processing" | "completed" | "failed"
+  processedAt DateTime @default(now())
+
+  @@index([eventId])
+  @@index([processedAt])
+}

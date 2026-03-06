@@ -66,6 +66,7 @@
     grid-template-columns: 1fr 380px;
     gap: 20px;
     align-items: start;
+    /* intentional: columns grow independently */
 }
 
 /* ── Column containers ─────────────────────── */
@@ -73,12 +74,17 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
+    min-width: 0;
 }
 
 .sideCol {
     display: flex;
     flex-direction: column;
     gap: 20px;
+    position: sticky;
+    top: 28px;
+    /* stays visible while left column scrolls */
+    align-self: start;
 }
 
 /* ── Shared Card ───────────────────────────── */
@@ -217,8 +223,9 @@
    ═══════════════════════════════════════════ */
 .websiteCards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 12px;
+    align-items: stretch;
 }
 
 .websiteCard {
@@ -348,8 +355,9 @@
    ═══════════════════════════════════════════ */
 .alertsGrid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 12px;
+    align-items: stretch;
 }
 
 .alertCard {

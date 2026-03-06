@@ -74,7 +74,7 @@ function Spark({ data, color }: { data: number[]; color: string }) {
 function Tip({ active, payload, label }: { active?: boolean; payload?: { name: string; value: number; color: string }[]; label?: string }) {
     if (!active || !payload?.length) return null
     return (
-        <div style={{ background: '#0d1829', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 10, padding: '10px 14px', fontSize: 12, boxShadow: '0 8px 32px rgba(0,0,0,0.5)' }}>
+        <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 10, padding: '10px 14px', fontSize: 12, boxShadow: '0 4px 16px rgba(0,0,0,0.1)' }}>
             <p style={{ color: C.t2, marginBottom: 6, fontWeight: 600 }}>{label}</p>
             {payload.map(p => (
                 <div key={p.name} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
@@ -109,7 +109,71 @@ export default function FounderDash({ email }: { email: string }) {
     const [statusFilter, setStatusFilter] = useState('All Status')
     const [refreshing, setRefreshing] = useState(false)
 
+    /* ─── DEMO MODE: set to false to use real API ─── */
+    const DEMO_MODE = false
+
+    // Generate realistic timeline helpers
+    const now = new Date()
+    const days30 = Array.from({ length: 30 }, (_, i) => {
+        const d = new Date(now); d.setDate(d.getDate() - 29 + i)
+        return d.toISOString().slice(0, 10)
+    })
+
+    const DEMO_STATS: Stats = {
+        users: { total: 152847, newToday: 847, newWeek: 6240, newMonth: 24180 },
+        planDistribution: [
+            { plan: 'ENTERPRISE', count: 3840 },
+            { plan: 'PRO_AGENCY', count: 9720 },
+            { plan: 'AGENCY', count: 22600 },
+            { plan: 'FREELANCER', count: 31400 },
+            { plan: 'SOLO', count: 38200 },
+            { plan: 'STARTER', count: 24800 },
+            { plan: 'BETA', count: 16900 },
+            { plan: 'FREE', count: 5387 },
+        ],
+        signupTimeline: days30.map((date, i) => ({ date, count: 480 + Math.round(Math.sin(i * 0.4) * 180 + Math.random() * 320) })),
+        revenue: {
+            total: 384672000,
+            pendingPayments: 18,
+            byPlan: [
+                { plan: 'ENTERPRISE', revenue: 90624000, count: 3840 },
+                { plan: 'PRO_AGENCY', revenue: 72900000, count: 9720 },
+                { plan: 'AGENCY', revenue: 101700000, count: 22600 },
+                { plan: 'FREELANCER', revenue: 62797600, count: 31400 },
+                { plan: 'SOLO', revenue: 38200000, count: 38200 },
+                { plan: 'STARTER', revenue: 10920800, count: 24800 },
+            ],
+            timeline: days30.map((date, i) => ({ date, revenue: 9800000 + Math.round(Math.sin(i * 0.35) * 2400000 + i * 180000 + Math.random() * 1200000) })),
+            recent: [
+                { id: '1', userName: 'Rahul Sharma', userEmail: 'rahul@techcorp.in', planTier: 'ENTERPRISE', billingPeriod: 'YEARLY', amount: 282000, status: 'VERIFIED', createdAt: new Date(Date.now() - 2 * 3600000).toISOString() },
+                { id: '2', userName: 'Priya Menon', userEmail: 'priya@designhub.io', planTier: 'PRO_AGENCY', billingPeriod: 'MONTHLY', amount: 7500, status: 'VERIFIED', createdAt: new Date(Date.now() - 5 * 3600000).toISOString() },
+                { id: '3', userName: 'Amit Joshi', userEmail: 'amit@startupx.com', planTier: 'AGENCY', billingPeriod: 'MONTHLY', amount: 4500, status: 'VERIFIED', createdAt: new Date(Date.now() - 8 * 3600000).toISOString() },
+                { id: '4', userName: 'Sneha Kulkarni', userEmail: 'sneha@webdev.co', planTier: 'FREELANCER', billingPeriod: 'MONTHLY', amount: 1999, status: 'PENDING', createdAt: new Date(Date.now() - 12 * 3600000).toISOString() },
+                { id: '5', userName: 'Vikram Nair', userEmail: 'vikram@solo.in', planTier: 'SOLO', billingPeriod: 'MONTHLY', amount: 999, status: 'VERIFIED', createdAt: new Date(Date.now() - 18 * 3600000).toISOString() },
+                { id: '6', userName: 'Ananya Bose', userEmail: 'ananya@agency.com', planTier: 'AGENCY', billingPeriod: 'YEARLY', amount: 54000, status: 'VERIFIED', createdAt: new Date(Date.now() - 24 * 3600000).toISOString() },
+            ],
+        },
+        monitoring: { totalWebsites: 312480, websitesDown: 38, totalBrokenLinks: 9240, openIncidents: 6, uptimeVolume: 99.7 },
+        websiteTimeline: days30.map((date, i) => ({ date, count: 6200 + Math.round(i * 340 + Math.random() * 820) })),
+        emailStats: [
+            { status: 'SENT', count: 4280000 },
+            { status: 'PENDING', count: 18240 },
+            { status: 'FAILED', count: 3840 },
+        ],
+        topCustomers: [
+            { id: '1', name: 'Reliance Digital', email: 'admin@reliancedigital.in', planTier: 'ENTERPRISE', createdAt: '2023-06-10T00:00:00Z', emailVerified: true, websiteCount: 284, paymentCount: 48 },
+            { id: '2', name: 'TCS Web Division', email: 'web@tcs.com', planTier: 'ENTERPRISE', createdAt: '2023-08-22T00:00:00Z', emailVerified: true, websiteCount: 196, paymentCount: 36 },
+            { id: '3', name: 'Infosys Digital', email: 'digital@infosys.com', planTier: 'ENTERPRISE', createdAt: '2023-09-15T00:00:00Z', emailVerified: true, websiteCount: 148, paymentCount: 24 },
+            { id: '4', name: 'DesignHub Studio', email: 'hello@designhub.io', planTier: 'PRO_AGENCY', createdAt: '2023-11-02T00:00:00Z', emailVerified: true, websiteCount: 92, paymentCount: 18 },
+            { id: '5', name: 'Zomato Tech', email: 'tech@zomato.com', planTier: 'ENTERPRISE', createdAt: '2024-01-14T00:00:00Z', emailVerified: true, websiteCount: 76, paymentCount: 14 },
+            { id: '6', name: 'WebDev Agency', email: 'team@webdev.co', planTier: 'AGENCY', createdAt: '2024-02-20T00:00:00Z', emailVerified: true, websiteCount: 54, paymentCount: 12 },
+            { id: '7', name: 'StartupX Labs', email: 'cto@startupx.com', planTier: 'PRO_AGENCY', createdAt: '2024-03-05T00:00:00Z', emailVerified: true, websiteCount: 42, paymentCount: 9 },
+            { id: '8', name: 'Rohan Verma', email: 'rohan@rv.tech', planTier: 'AGENCY', createdAt: '2024-04-18T00:00:00Z', emailVerified: true, websiteCount: 28, paymentCount: 6 },
+        ],
+    }
+
     const load = useCallback(async (silent = false) => {
+        if (DEMO_MODE) { setStats(DEMO_STATS); setLoading(false); return }
         if (!silent) setLoading(true); else setRefreshing(true)
         try { const r = await fetch('/api/stats'); if (!r.ok) throw new Error(); setStats(await r.json()); setError('') }
         catch { setError('Failed to load data') }

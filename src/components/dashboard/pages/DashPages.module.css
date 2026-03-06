@@ -1,0 +1,784 @@
+/* ============================================
+   Shared Dashboard Pages — Premium Style
+   Palette: #111111 · #A3FF3F · #ffffff
+   Inspired by existing Overview/BrokenLinks pages
+   ============================================ */
+
+/* ── Page Shell ───────────────────────────── */
+.page {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-height: 100%;
+}
+
+/* ── Page Header ───────────────────────────── */
+.pageHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.titleBlock {}
+
+.title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #111111;
+    letter-spacing: -0.03em;
+    margin: 0 0 4px;
+}
+
+.subtitle {
+    font-size: 0.875rem;
+    color: #8B8B8B;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* ── Shared Card ───────────────────────────── */
+.card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+    transition: box-shadow 200ms ease;
+}
+
+.card:hover {
+    box-shadow: 0 4px 28px rgba(0, 0, 0, 0.09);
+}
+
+.cardHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.cardTitle {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #111111;
+    letter-spacing: -0.02em;
+}
+
+.cardSubtitle {
+    font-size: 0.78rem;
+    color: #8B8B8B;
+    margin-top: 2px;
+}
+
+/* ── Stats Row ─────────────────────────────── */
+.statsRow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.statCard {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 22px 24px;
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.statIcon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+}
+
+.statIconGreen {
+    background: rgba(163, 255, 63, 0.18);
+}
+
+.statIconRed {
+    background: rgba(239, 68, 68, 0.10);
+}
+
+.statIconAmber {
+    background: rgba(245, 158, 11, 0.12);
+}
+
+.statIconBlue {
+    background: rgba(99, 102, 241, 0.10);
+}
+
+.statNum {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #111111;
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+.statLabel {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #8B8B8B;
+}
+
+/* ── Table card ────────────────────────────── */
+.tableCard {
+    background: #ffffff;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+}
+
+.tableCardHead {
+    padding: 20px 24px;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.tableHead {
+    display: grid;
+    gap: 12px;
+    padding: 10px 24px;
+    background: #fafafa;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #b0b0b0;
+}
+
+.tableRow {
+    display: grid;
+    gap: 12px;
+    align-items: center;
+    padding: 16px 24px;
+    border-bottom: 1px solid #f9f9f9;
+    transition: background 0.12s ease;
+}
+
+.tableRow:last-child {
+    border-bottom: none;
+}
+
+.tableRow:hover {
+    background: #fafafa;
+}
+
+/* ── Site Name / URL ───────────────────────── */
+.siteMeta {}
+
+.siteName {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #111111;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.siteUrl {
+    font-size: 0.7rem;
+    color: #a0a0a0;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ── Badges ────────────────────────────────── */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+    width: fit-content;
+}
+
+.badgeGreen {
+    background: rgba(163, 255, 63, 0.18);
+    color: #3a7d00;
+}
+
+.badgeRed {
+    background: rgba(239, 68, 68, 0.10);
+    color: #b91c1c;
+}
+
+.badgeAmber {
+    background: rgba(245, 158, 11, 0.12);
+    color: #92400e;
+}
+
+.badgeGray {
+    background: #f0f0f0;
+    color: #6b7280;
+}
+
+.badgePurple {
+    background: rgba(139, 92, 246, 0.10);
+    color: #6d28d9;
+}
+
+/* ── Muted text ────────────────────────────── */
+.muted {
+    font-size: 0.82rem;
+    color: #8B8B8B;
+}
+
+.green {
+    color: #3a7d00;
+    font-weight: 600;
+}
+
+.red {
+    color: #ef4444;
+    font-weight: 600;
+}
+
+.amber {
+    color: #d97706;
+    font-weight: 600;
+}
+
+/* ── Alert banner ──────────────────────────── */
+.alertBanner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1.5px solid rgba(245, 158, 11, 0.25);
+    border-radius: 16px;
+    padding: 14px 18px;
+    font-size: 0.875rem;
+    color: #92400e;
+    font-weight: 600;
+}
+
+.alertBannerIcon {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+/* ── Info box ──────────────────────────────── */
+.infoBox {
+    background: #f8fdf0;
+    border: 1.5px solid rgba(163, 255, 63, 0.3);
+    border-radius: 16px;
+    padding: 14px 18px;
+    font-size: 0.82rem;
+    color: #374151;
+    line-height: 1.7;
+}
+
+.inlineLink {
+    color: #5cb815;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.inlineLink:hover {
+    text-decoration: underline;
+}
+
+/* ── Empty state ───────────────────────────── */
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 24px;
+    text-align: center;
+    gap: 12px;
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+}
+
+.emptyIcon {
+    width: 64px;
+    height: 64px;
+    background: rgba(163, 255, 63, 0.15);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+    color: #5cb815;
+}
+
+.emptyTitle {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #111111;
+    letter-spacing: -0.02em;
+}
+
+.emptyDesc {
+    font-size: 0.875rem;
+    color: #8B8B8B;
+    max-width: 340px;
+    line-height: 1.6;
+}
+
+.emptyBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 22px;
+    background: #A3FF3F;
+    color: #111111;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-radius: 9999px;
+    text-decoration: none;
+    margin-top: 4px;
+    transition: all 150ms ease;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.emptyBtn:hover {
+    background: #8de82e;
+}
+
+/* ── Link button ───────────────────────────── */
+.linkBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #111111;
+    text-decoration: none;
+    padding: 7px 14px;
+    border-radius: 9999px;
+    background: #f0f0f0;
+    transition: background 150ms ease;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.linkBtn:hover {
+    background: #A3FF3F;
+}
+
+/* ── CDN Grid ──────────────────────────────── */
+.cdnGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+}
+
+.cdnCard {
+    background: #fff;
+    border-radius: 24px;
+    padding: 22px 24px;
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+    transition: box-shadow 200ms ease;
+}
+
+.cdnCard:hover {
+    box-shadow: 0 4px 28px rgba(0, 0, 0, 0.09);
+}
+
+.cdnCardHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    gap: 12px;
+}
+
+.regionsGrid {
+    display: flex;
+    flex-direction: column;
+}
+
+.regionItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f5f5f5;
+}
+
+.regionItem:last-child {
+    border-bottom: none;
+}
+
+.regionFlag {
+    font-size: 1.1rem;
+    width: 24px;
+    flex-shrink: 0;
+}
+
+.regionLabel {
+    flex: 1;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.regionTime {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #8B8B8B;
+    font-variant-numeric: tabular-nums;
+}
+
+.regionTimeGreen {
+    color: #3a7d00;
+}
+
+.regionTimeRed {
+    color: #ef4444;
+}
+
+/* ── Security Grid ─────────────────────────── */
+.securityGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+}
+
+.secCard {
+    background: #fff;
+    border-radius: 24px;
+    padding: 22px 24px;
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+    transition: box-shadow 200ms ease;
+}
+
+.secCard:hover {
+    box-shadow: 0 4px 28px rgba(0, 0, 0, 0.09);
+}
+
+.secCardHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    gap: 12px;
+}
+
+.secScoreBlock {
+    text-align: right;
+}
+
+.secScore {
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+.secScoreLabel {
+    font-size: 0.65rem;
+    color: #8B8B8B;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* Progress bar for score */
+.scoreBar {
+    width: 100%;
+    height: 6px;
+    background: #f0f0f0;
+    border-radius: 9999px;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.scoreBarFill {
+    height: 100%;
+    border-radius: 9999px;
+    transition: width 600ms ease;
+}
+
+.headerChecks {
+    display: flex;
+    flex-direction: column;
+}
+
+.headerCheck {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.78rem;
+    padding: 9px 0;
+    border-bottom: 1px solid #f5f5f5;
+}
+
+.headerCheck:last-child {
+    border-bottom: none;
+}
+
+.headerDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.dotGreen {
+    background: #A3FF3F;
+}
+
+.dotRed {
+    background: #ef4444;
+}
+
+.dotGray {
+    background: #d5d5d5;
+}
+
+.headerLabel {
+    font-weight: 700;
+    color: #111111;
+    width: 80px;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+}
+
+.headerDesc {
+    color: #8B8B8B;
+    font-size: 0.75rem;
+}
+
+.headerStatus {
+    margin-left: auto;
+    font-size: 0.7rem;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.secAction {
+    padding-top: 14px;
+    border-top: 1px solid #f0f0f0;
+    margin-top: 4px;
+}
+
+/* ── Report Grid ───────────────────────────── */
+.reportGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+}
+
+.reportCard {
+    background: #fff;
+    border-radius: 24px;
+    padding: 22px 24px;
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    transition: box-shadow 200ms ease;
+}
+
+.reportCard:hover {
+    box-shadow: 0 4px 28px rgba(0, 0, 0, 0.09);
+}
+
+.reportCardHeader {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.reportIconWrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: rgba(163, 255, 63, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+.reportSummary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    background: #fafafa;
+    border-radius: 16px;
+    padding: 14px 16px;
+}
+
+.reportStat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.reportStatLabel {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #b0b0b0;
+}
+
+.reportStatVal {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #111111;
+}
+
+.reportBtn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 9999px;
+    border: none;
+    background: #111111;
+    color: #A3FF3F;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 150ms ease;
+    font-family: inherit;
+    letter-spacing: -0.01em;
+}
+
+.reportBtn:hover:not(:disabled) {
+    background: #1a1a1a;
+    transform: translateY(-1px);
+}
+
+.reportBtnDisabled {
+    background: #f3f4f6;
+    color: #b0b0b0;
+    cursor: not-allowed;
+}
+
+/* ── Upgrade banner ────────────────────────── */
+.upgradeBanner {
+    background: linear-gradient(135deg, rgba(163, 255, 63, 0.12), rgba(163, 255, 63, 0.05));
+    border: 1.5px solid rgba(163, 255, 63, 0.35);
+    border-radius: 24px;
+    padding: 24px 28px;
+}
+
+.upgradeBannerTitle {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #111111;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+}
+
+.upgradeBannerDesc {
+    font-size: 0.875rem;
+    color: #8B8B8B;
+    margin-bottom: 18px;
+    line-height: 1.6;
+}
+
+.upgradeBannerBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #A3FF3F;
+    color: #111111;
+    padding: 10px 22px;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 150ms ease;
+    box-shadow: 0 4px 16px rgba(163, 255, 63, 0.35);
+}
+
+.upgradeBannerBtn:hover {
+    background: #8de82e;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(163, 255, 63, 0.45);
+}
+
+/* ── APDEX gauge visual ─────────────────────── */
+.apdexBig {
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+.apdexBar {
+    height: 8px;
+    background: #f0f0f0;
+    border-radius: 9999px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.apdexBarFill {
+    height: 100%;
+    border-radius: 9999px;
+    transition: width 600ms ease;
+}
+
+/* ── Revenue highlight ──────────────────────── */
+.lossAmount {
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: #111111;
+}
+
+.lossAmountRed {
+    color: #ef4444;
+}
+
+/* ── Responsive ────────────────────────────── */
+@media (max-width: 900px) {
+    .page {
+        padding: 16px;
+    }
+
+    .statsRow {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .cdnGrid,
+    .securityGrid,
+    .reportGrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .statsRow {
+        grid-template-columns: 1fr;
+    }
+
+    .tableHead,
+    .tableRow {
+        padding: 12px 16px;
+    }
+
+    .reportSummary {
+        grid-template-columns: 1fr;
+    }
+}

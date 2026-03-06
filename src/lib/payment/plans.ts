@@ -23,10 +23,10 @@ export const PLAN_LIMITS: Record<PlanTier, PlanFeatures> = {
     FREE: {
         maxWebsites: 1,
         checkInterval: 5,
-        maxPagesPerCrawl: 0,
+        maxPagesPerCrawl: 10,
         crawlFrequency: 'weekly',
-        manualScanLimit: 0,
-        manualScanWindowHours: 0,
+        manualScanLimit: 1,
+        manualScanWindowHours: 720, // 1 per month
         dataRetention: 1,
         emailLimit: 0,
         alertTypes: [],

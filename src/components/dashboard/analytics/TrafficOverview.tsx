@@ -2,7 +2,7 @@
 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts'
 import styles from './TrafficOverview.module.css'
-import { Globe, Users, TrendingUp, Monitor } from 'lucide-react'
+import { Globe, Users, TrendingUp, Monitor } from '@/lib/icons'
 
 // Mock Data for MVP - In real implementation this would come from API/Props
 // Since I can't setup the whole backend aggregation pipeline in one go for the user to see data immediately,

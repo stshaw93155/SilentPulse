@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useSocket } from '@/contexts/SocketContext'
-import { Play, Loader2, CheckCircle2, XCircle, AlertCircle } from 'lucide-react'
+import { Play, Loader2, CheckCircle2, XCircle, AlertCircle } from '@/lib/icons'
 import styles from './RealTimeLinkChecker.module.css'
 
 interface BrokenLink {

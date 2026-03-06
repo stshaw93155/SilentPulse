@@ -6,7 +6,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import {
     ArrowLeft, ExternalLink, CheckCircle, XCircle, Clock,
     Link2, AlertTriangle, Play, Settings, Share2, Loader2, TrendingUp
-} from 'lucide-react'
+} from '@/lib/icons'
 import { formatDistanceToNow, format } from 'date-fns'
 import styles from './WebsiteDetail.module.css'
 import { ResponseTimeChart } from './analytics/ResponseTimeChart'
@@ -15,7 +15,9 @@ import { TrafficOverview } from './analytics/TrafficOverview'
 import { TrackingSnippet } from './analytics/TrackingSnippet'
 import CrawlProgress from './CrawlProgress'
 import RegionalHealthPanel from './RegionalHealthPanel'
-import BrokenLinksPanel from './BrokenLinksPanel'
+import BrokenLinksPanel, { RevenueBanner } from './BrokenLinksPanel'
+import AllLinksTable from './AllLinksTable'
+import { SslCard, DnsCard, ApdexCard } from './MonitoringCards'
 
 
 
@@ -26,6 +28,7 @@ interface WebsiteData {
     checkInterval: number
     isActive: boolean
     statusPageSlug: string | null
+    publicSlug: string | null
     isUp: boolean
     lastCheck: Date | null
     stats: {
@@ -59,9 +62,68 @@ interface WebsiteData {
         duration: number | null
     }>
     planTier?: string
+    siteProfile?: string | null
+    monthlyRevenueEstimate?: number | null
+    totalLinksScanned?: number
+    firstDetectedAt?: Date | null
 }
 
-export default function WebsiteDetail({ website, initialTab = 'overview' }: { website: WebsiteData, initialTab?: string }) {
+function _ShareHealthButton({ slug, siteName }: { slug: string; siteName: string }) {
+    const [copied, setCopied] = useState(false)
+    const [open, setOpen] = useState(false)
+    const url = typeof window !== 'undefined'
+        ? `${window.location.origin}/site/${slug}/health`
+        : `/site/${slug}/health`
+
+    const copy = () => {
+        navigator.clipboard.writeText(url).catch(() => { })
+        setCopied(true)
+        setTimeout(() => setCopied(false), 2000)
+    }
+
+    return (
+        <div style={{ position: 'relative' }}>
+            <button
+                onClick={() => { copy(); setOpen(o => !o) }}
+                title="Share Health Page"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '9px 14px', borderRadius: 9999, background: copied ? '#A3FF3F' : '#fff', border: '1px solid #ebebeb', color: '#111111', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 700, fontSize: '0.78rem' }}
+            >
+                <Share2 size={13} />
+                {copied ? 'Copied!' : 'Health Page'}
+            </button>
+            {open && (
+                <div style={{ position: 'absolute', top: 44, right: 0, zIndex: 999, background: '#fff', border: '1px solid #ebebeb', borderRadius: 12, padding: '12px 14px', boxShadow: '0 8px 24px rgba(0,0,0,0.12)', minWidth: 260 }}>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#8B8B8B', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Public Health Page</div>
+                    <div style={{ background: '#f8f8f8', borderRadius: 8, padding: '8px 10px', fontSize: '0.72rem', fontFamily: 'monospace', color: '#111', wordBreak: 'break-all', marginBottom: 10 }}>{url}</div>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                        <button onClick={copy} style={{ flex: 1, padding: '7px 10px', borderRadius: 8, background: '#111', color: '#A3FF3F', border: 'none', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit' }}>
+                            {copied ? '✓ Copied' : 'Copy link'}
+                        </button>
+                        <a href={url} target="_blank" rel="noopener noreferrer" style={{ flex: 1, padding: '7px 10px', borderRadius: 8, background: '#A3FF3F', color: '#111', border: 'none', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'none', textAlign: 'center' }}>
+                            Open ↗
+                        </a>
+                    </div>
+                    <button onClick={() => setOpen(false)} style={{ position: 'absolute', top: 8, right: 10, background: 'none', border: 'none', cursor: 'pointer', fontSize: '1rem', color: '#8B8B8B', fontWeight: 700 }}>×</button>
+                </div>
+            )}
+        </div>
+    )
+}
+
+export default function WebsiteDetail({
+
+    website,
+    initialTab = 'overview',
+    sslCheck = null,
+    dnsCheck = null,
+    apdexScore = null,
+}: {
+    website: WebsiteData
+    initialTab?: string
+    sslCheck?: object | null
+    dnsCheck?: object | null
+    apdexScore?: object | null
+}) {
     const router = useRouter()
     const searchParams = useSearchParams()
     const pathname = usePathname()
@@ -218,327 +280,407 @@ export default function WebsiteDetail({ website, initialTab = 'overview' }: { we
         }))
 
     return (
-        <div className={styles.container}>
-            <div className={styles.header}>
-                <Link href="/dashboard/websites" className={styles.backLink}>
-                    <ArrowLeft size={18} />
-                    Back to Websites
-                </Link>
+        <div style={{ padding: '24px 28px', minHeight: '100vh', background: '#f0f0f0', fontFamily: '"Inter", sans-serif', boxSizing: 'border-box' }}>
 
-                <div className={styles.headerMain}>
-                    <div className={styles.titleSection}>
-                        <div className={styles.status}>
-                            <div className={`${styles.pulseDot} ${website.isUp ? styles.pulseUp : styles.pulseDown}`} />
-                            {website.isUp ? (
-                                <CheckCircle size={20} className={styles.statusUp} />
-                            ) : (
-                                <XCircle size={20} className={styles.statusDown} />
-                            )}
-                        </div>
-                        <h1 className={styles.title}>{website.name}</h1>
-                        <a href={website.url} target="_blank" rel="noopener noreferrer" className={styles.url}>
+            {/* ── Page Header ──────────────────────────────────── */}
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20 }}>
+                {/* Left: back + title */}
+                <div>
+                    <Link href="/dashboard/websites" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.72rem', fontWeight: 600, color: '#9ca3af', textDecoration: 'none', marginBottom: 8 }}>
+                        <ArrowLeft size={13} />
+                        Back to Websites
+                    </Link>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        {/* Live pulse dot */}
+                        <span style={{ position: 'relative', display: 'inline-flex' }}>
+                            <span style={{ width: 10, height: 10, borderRadius: '50%', background: website.isUp ? '#A3FF3F' : '#ef4444', display: 'block' }} />
+                            <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: website.isUp ? '#A3FF3F' : '#ef4444', animation: 'ping 1.5s ease-in-out infinite', opacity: 0.4 }} />
+                        </span>
+                        <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 900, color: '#111111', letterSpacing: '-0.04em' }}>{website.name}</h1>
+                        <a href={website.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.72rem', color: '#9ca3af', textDecoration: 'none', fontWeight: 500 }}>
                             {website.url.replace(/^https?:\/\//, '')}
-                            <ExternalLink size={12} />
+                            <ExternalLink size={11} />
                         </a>
                     </div>
+                </div>
 
-                    <div className={styles.headerActions}>
-                        <button onClick={handleCheckNow} className={styles.checkBtn} disabled={isChecking}>
-                            {isChecking ? <Loader2 size={14} className={styles.spinner} /> : <Play size={14} />}
-                            Check Now
-                        </button>
-                        <button onClick={handleScanLinks} className={styles.scanBtn} disabled={isScanning}>
-                            {isScanning ? <Loader2 size={14} className={styles.spinner} /> : <Link2 size={14} />}
-                            Scan Links
-                        </button>
-                        {website.statusPageSlug && (
-                            <Link href={`/status/${website.statusPageSlug}`} className={styles.shareBtn} target="_blank">
-                                <Share2 size={14} />
-                            </Link>
-                        )}
-                    </div>
+                {/* Right: action buttons */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    {checkResult && (
+                        <span style={{ fontSize: '0.75rem', fontWeight: 700, padding: '5px 12px', borderRadius: 999, background: checkResult.isUp ? 'rgba(163,255,63,0.15)' : 'rgba(239,68,68,0.1)', color: checkResult.isUp ? '#3a7d00' : '#ef4444' }}>
+                            {checkResult.isUp ? '✓ Up' : '✗ Down'} · {checkResult.message}
+                        </span>
+                    )}
+                    {scanMessage && (
+                        <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '5px 12px', borderRadius: 999, background: scanMessage.type === 'success' ? 'rgba(163,255,63,0.12)' : 'rgba(239,68,68,0.08)', color: scanMessage.type === 'success' ? '#3a7d00' : '#ef4444', maxWidth: 280 }}>
+                            {scanMessage.message}
+                            <button onClick={() => setScanMessage(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', marginLeft: 6, fontWeight: 800, color: 'inherit', fontSize: '0.85rem' }}>×</button>
+                        </span>
+                    )}
+                    <button onClick={handleCheckNow} disabled={isChecking} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '9px 18px', borderRadius: 9999, background: isChecking ? '#e5e5e5' : '#111111', color: isChecking ? '#888' : '#A3FF3F', fontWeight: 700, fontSize: '0.82rem', border: 'none', cursor: isChecking ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}>
+                        {isChecking ? <Loader2 size={13} style={{ animation: 'spin 1s linear infinite' }} /> : <Play size={13} />}
+                        Check Now
+                    </button>
+                    <button onClick={handleScanLinks} disabled={isScanning} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '9px 18px', borderRadius: 9999, background: '#A3FF3F', color: '#111111', fontWeight: 800, fontSize: '0.82rem', border: 'none', cursor: isScanning ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}>
+                        {isScanning ? <Loader2 size={13} style={{ animation: 'spin 1s linear infinite' }} /> : <Link2 size={13} />}
+                        Scan Links
+                    </button>
+                    {website.statusPageSlug && (
+                        <Link href={`/status/${website.statusPageSlug}`} target="_blank" title="Status page" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 9999, background: '#fff', border: '1px solid #ebebeb', color: '#111111', textDecoration: 'none' }}>
+                            <Share2 size={15} />
+                        </Link>
+                    )}
+                    {website.publicSlug && (
+                        <_ShareHealthButton slug={website.publicSlug} siteName={website.name} />
+                    )}
+                    <Link href={`/dashboard/websites/${website.id}/settings`} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 9999, background: '#fff', border: '1px solid #ebebeb', color: '#111111', textDecoration: 'none' }}>
+                        <Settings size={15} />
+                    </Link>
                 </div>
             </div>
 
-            {checkResult && (
-                <div className={`${styles.checkResultBanner} ${checkResult.isUp ? styles.success : styles.error}`}>
-                    {checkResult.isUp ? <CheckCircle size={18} /> : <XCircle size={18} />}
-                    {checkResult.message}
-                </div>
-            )}
-
-            {scanMessage && (
-                <div className={`${styles.checkResultBanner} ${scanMessage.type === 'success' ? styles.success : styles.error}`}>
-                    {scanMessage.type === 'success' ? <CheckCircle size={18} /> : <XCircle size={18} />}
-                    {scanMessage.message}
-                    <button
-                        className={styles.dismissBtn}
-                        onClick={() => setScanMessage(null)}
-                        aria-label="Dismiss"
-                    >
-                        ×
+            {/* ── Tabs ─────────────────────────────────────────── */}
+            <div style={{ display: 'inline-flex', background: '#e8e8e8', borderRadius: 9999, padding: 3, marginBottom: 18, gap: 2 }}>
+                {([['overview', 'Overview'], ['analytics', 'Analytics']] as const).map(([key, label]) => (
+                    <button key={key} onClick={() => handleTabChange(key)}
+                        style={{ padding: '6px 18px', borderRadius: 9999, border: 'none', fontFamily: 'inherit', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer', transition: 'all 150ms', background: activeTab === key ? '#111111' : 'transparent', color: activeTab === key ? '#A3FF3F' : '#6b7280' }}>
+                        {label}
                     </button>
-                </div>
-            )}
-
-            {/* Tabs */}
-            <div className={styles.tabs}>
-                <button
-                    className={`${styles.tab} ${activeTab === 'overview' ? styles.activeTab : ''}`}
-                    onClick={() => handleTabChange('overview')}
-                >
-                    Overview
-                </button>
-                <button
-                    className={`${styles.tab} ${activeTab === 'analytics' ? styles.activeTab : ''}`}
-                    onClick={() => handleTabChange('analytics')}
-                >
-                    Analytics
-                </button>
+                ))}
             </div>
 
             {activeTab === 'analytics' ? (
-                <div className={styles.tabContent}>
-                    <div className={styles.analyticsActions}>
-                        <button onClick={handleSendTestSignal} className={styles.testBtn}>
-                            <TrendingUp size={16} />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    <div style={{ background: '#fff', borderRadius: 20, padding: '18px 20px', border: '1px solid #ebebeb', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <button onClick={handleSendTestSignal} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 18px', borderRadius: 9999, background: '#111111', color: '#A3FF3F', fontWeight: 700, fontSize: '0.8rem', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
+                            <TrendingUp size={14} />
                             Send Test Signal
                         </button>
                     </div>
-                    <TrackingSnippet websiteId={website.id} />
+                    <div style={{ background: '#fff', borderRadius: 20, border: '1px solid #ebebeb', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
+                        <TrackingSnippet websiteId={website.id} />
+                    </div>
                     {isLoadingAnalytics ? (
-                        <div className={styles.loadingState}>
-                            <Loader2 size={32} className={styles.spinner} />
-                            <p>Loading stats...</p>
+                        <div style={{ background: '#fff', borderRadius: 20, border: '1px solid #ebebeb', padding: '40px', textAlign: 'center' }}>
+                            <Loader2 size={32} style={{ animation: 'spin 1s linear infinite', color: '#9ca3af' }} />
+                            <p style={{ color: '#9ca3af', marginTop: 12 }}>Loading analytics...</p>
                         </div>
                     ) : (
-                        <TrafficOverview
-                            pageViews={analyticsData?.pageViews}
-                            stats={analyticsData?.stats}
-                        />
+                        <div style={{ background: '#fff', borderRadius: 20, border: '1px solid #ebebeb', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
+                            <TrafficOverview pageViews={analyticsData?.pageViews} stats={analyticsData?.stats} />
+                        </div>
                     )}
                 </div>
             ) : (
                 <>
-                    {/* Analytics Grid */}
-                    <div className={styles.analyticsGrid}>
-                        {/* Response Time Chart */}
-                        <div className={`${styles.card} ${styles.chartCard}`}>
-                            <div className={styles.cardHeader}>
-                                <h2 className={styles.cardTitle}>
-                                    <TrendingUp size={18} />
-                                    Response Time (24h)
-                                </h2>
-                            </div>
-                            <ResponseTimeChart data={responseTimeData} />
-                        </div>
+                    {/* ── ROW 1: Hero Stat Cards (Donezo style) ─────────────────── */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14, marginBottom: 18 }}>
 
-                        {/* Uptime Gauge + Breakdown */}
-                        <div className={`${styles.card} ${styles.gaugeCard}`}>
-                            <div className={styles.cardHeader}>
-                                <h2 className={styles.cardTitle}>
-                                    <Clock size={18} />
-                                    Uptime score
-                                </h2>
-                            </div>
-                            <UptimeGauge value={website.stats.uptime30d} />
-                            {/* Uptime breakdown bars */}
-                            <div className={styles.uptimeBreakdown}>
-                                <div className={styles.uptimeRow}>
-                                    <span className={styles.uptimeRowLabel}>24h</span>
-                                    <div className={styles.uptimeBarTrack}>
-                                        <div className={styles.uptimeBarFill} style={{ width: `${website.stats.uptime24h}%`, background: website.stats.uptime24h >= 99 ? '#A3FF3F' : website.stats.uptime24h >= 95 ? '#eab308' : '#ef4444' }} />
-                                    </div>
-                                    <span className={styles.uptimeRowVal}>{website.stats.uptime24h}%</span>
-                                </div>
-                                <div className={styles.uptimeRow}>
-                                    <span className={styles.uptimeRowLabel}>7d</span>
-                                    <div className={styles.uptimeBarTrack}>
-                                        <div className={styles.uptimeBarFill} style={{ width: `${website.stats.uptime7d}%`, background: website.stats.uptime7d >= 99 ? '#A3FF3F' : website.stats.uptime7d >= 95 ? '#eab308' : '#ef4444' }} />
-                                    </div>
-                                    <span className={styles.uptimeRowVal}>{website.stats.uptime7d}%</span>
-                                </div>
-                                <div className={styles.uptimeRow}>
-                                    <span className={styles.uptimeRowLabel}>30d</span>
-                                    <div className={styles.uptimeBarTrack}>
-                                        <div className={styles.uptimeBarFill} style={{ width: `${website.stats.uptime30d}%`, background: website.stats.uptime30d >= 99 ? '#A3FF3F' : website.stats.uptime30d >= 95 ? '#eab308' : '#ef4444' }} />
-                                    </div>
-                                    <span className={styles.uptimeRowVal}>{website.stats.uptime30d}%</span>
+                        {/* Card 1 — HERO (dark/filled like Donezo's "Total Projects") */}
+                        <div style={{
+                            background: '#111111', borderRadius: 20, padding: '22px 24px',
+                            position: 'relative', overflow: 'hidden',
+                            boxShadow: '0 4px 20px rgba(0,0,0,0.18)',
+                        }}>
+                            {/* Decorative circle */}
+                            <div style={{ position: 'absolute', top: -18, right: -18, width: 80, height: 80, borderRadius: '50%', background: 'rgba(163,255,63,0.12)' }} />
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(255,255,255,0.55)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Uptime 24h</span>
+                                <div style={{ width: 28, height: 28, borderRadius: 9, background: 'rgba(163,255,63,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <TrendingUp size={14} color="#A3FF3F" />
                                 </div>
                             </div>
-                            <div className={styles.uptimeStatus}>
-                                <span className={`${styles.uptimeDot} ${website.isUp ? styles.pulseUp : styles.pulseDown}`} />
-                                <span className={styles.uptimeStatusLabel}>{website.isUp ? 'Currently Online' : 'Currently Offline'}</span>
+                            <div style={{ fontSize: '2.4rem', fontWeight: 900, color: '#ffffff', letterSpacing: '-0.04em', lineHeight: 1 }}>
+                                {website.stats.uptime24h}%
+                            </div>
+                            <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+                                <div style={{ width: 7, height: 7, borderRadius: '50%', background: website.isUp ? '#A3FF3F' : '#ef4444', boxShadow: website.isUp ? '0 0 6px #A3FF3F' : '0 0 6px #ef4444' }} />
+                                <span style={{ fontSize: '0.72rem', color: website.isUp ? '#A3FF3F' : '#ef4444', fontWeight: 600 }}>
+                                    {website.isUp ? 'Currently Online' : 'Currently Offline'}
+                                </span>
                             </div>
                         </div>
 
-                        {/* Quick Stats */}
-                        <div className={`${styles.card} ${styles.quickStatsCard}`}>
-                            <div className={styles.cardHeader}>
-                                <h2 className={styles.cardTitle}>Quick Stats</h2>
+                        {/* Card 2 — Response Time */}
+                        <div style={{ background: '#fff', borderRadius: 20, padding: '22px 24px', border: '1px solid #ebebeb', boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Avg Response</span>
+                                <div style={{ width: 28, height: 28, borderRadius: 9, background: 'rgba(139,92,246,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <Clock size={14} color="#8B5CF6" />
+                                </div>
                             </div>
-                            <div className={styles.quickStatsGrid}>
-                                <div className={styles.quickStat}>
-                                    <div className={styles.qsIcon} style={{ background: 'rgba(139,92,246,0.12)', color: '#8B5CF6' }}>
-                                        <TrendingUp size={16} />
-                                    </div>
-                                    <div className={styles.qsContent}>
-                                        <span className={styles.quickStatLabel}>Avg Response</span>
-                                        <span className={styles.quickStatValue}>{website.stats.avgResponse24h || '—'}ms</span>
-                                    </div>
+                            <div style={{ fontSize: '2.4rem', fontWeight: 900, color: '#111111', letterSpacing: '-0.04em', lineHeight: 1 }}>
+                                {website.stats.avgResponse24h ?? '—'}<span style={{ fontSize: '1rem', fontWeight: 600, color: '#9ca3af' }}>ms</span>
+                            </div>
+                            <div style={{ marginTop: 10, fontSize: '0.72rem', color: '#9ca3af', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 4 }}>
+                                <TrendingUp size={12} color="#A3FF3F" />
+                                Current: {website.stats.currentResponseTime ?? '—'}ms
+                            </div>
+                        </div>
+
+                        {/* Card 3 — Broken Links */}
+                        <div style={{ background: '#fff', borderRadius: 20, padding: '22px 24px', border: `1px solid ${website.brokenLinks.length > 0 ? 'rgba(239,68,68,0.2)' : '#ebebeb'}`, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Broken Links</span>
+                                <div style={{ width: 28, height: 28, borderRadius: 9, background: website.brokenLinks.length > 0 ? 'rgba(239,68,68,0.1)' : 'rgba(163,255,63,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <Link2 size={14} color={website.brokenLinks.length > 0 ? '#ef4444' : '#3a7d00'} />
                                 </div>
-                                <div className={styles.quickStat}>
-                                    <div className={styles.qsIcon} style={{ background: 'rgba(59,130,246,0.12)', color: '#3b82f6' }}>
-                                        <Clock size={16} />
-                                    </div>
-                                    <div className={styles.qsContent}>
-                                        <span className={styles.quickStatLabel}>Current Response</span>
-                                        <span className={styles.quickStatValue}>{website.stats.currentResponseTime || '—'}ms</span>
-                                    </div>
+                            </div>
+                            <div style={{ fontSize: '2.4rem', fontWeight: 900, color: website.brokenLinks.length > 0 ? '#ef4444' : '#111111', letterSpacing: '-0.04em', lineHeight: 1 }}>
+                                {website.brokenLinks.length}
+                            </div>
+                            <div style={{ marginTop: 10, fontSize: '0.72rem', color: website.brokenLinks.length > 0 ? '#ef4444' : '#9ca3af', fontWeight: 600 }}>
+                                {website.brokenLinks.length > 0 ? '⚠ Needs attention' : '✓ All links working'}
+                            </div>
+                        </div>
+
+                        {/* Card 4 — Incidents */}
+                        <div style={{ background: '#fff', borderRadius: 20, padding: '22px 24px', border: '1px solid #ebebeb', boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Incidents</span>
+                                <div style={{ width: 28, height: 28, borderRadius: 9, background: 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <AlertTriangle size={14} color="#f59e0b" />
                                 </div>
-                                <div className={styles.quickStat}>
-                                    <div className={styles.qsIcon} style={{ background: website.brokenLinks.length > 0 ? 'rgba(239,68,68,0.12)' : 'rgba(163,255,63,0.15)', color: website.brokenLinks.length > 0 ? '#ef4444' : '#3a7d00' }}>
-                                        <Link2 size={16} />
-                                    </div>
-                                    <div className={styles.qsContent}>
-                                        <span className={styles.quickStatLabel}>Broken Links</span>
-                                        <span className={`${styles.quickStatValue} ${website.brokenLinks.length > 0 ? styles.textError : ''}`}>
-                                            {website.brokenLinks.length}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div className={styles.quickStat}>
-                                    <div className={styles.qsIcon} style={{ background: 'rgba(245,158,11,0.12)', color: '#f59e0b' }}>
-                                        <AlertTriangle size={16} />
-                                    </div>
-                                    <div className={styles.qsContent}>
-                                        <span className={styles.quickStatLabel}>Incidents</span>
-                                        <span className={styles.quickStatValue}>{website.incidents.length}</span>
-                                    </div>
-                                </div>
-                                <div className={styles.quickStat}>
-                                    <div className={styles.qsIcon} style={{ background: 'rgba(16,185,129,0.12)', color: '#10b981' }}>
-                                        <CheckCircle size={16} />
-                                    </div>
-                                    <div className={styles.qsContent}>
-                                        <span className={styles.quickStatLabel}>Last Check</span>
-                                        <span className={styles.quickStatValue}>
-                                            {website.lastCheck
-                                                ? formatDistanceToNow(new Date(website.lastCheck), { addSuffix: true })
-                                                : 'Never'}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div className={styles.quickStat}>
-                                    <div className={styles.qsIcon} style={{ background: 'rgba(107,114,128,0.12)', color: '#6b7280' }}>
-                                        <Settings size={16} />
-                                    </div>
-                                    <div className={styles.qsContent}>
-                                        <span className={styles.quickStatLabel}>Check Interval</span>
-                                        <span className={styles.quickStatValue}>Every {website.checkInterval}m</span>
-                                    </div>
-                                </div>
+                            </div>
+                            <div style={{ fontSize: '2.4rem', fontWeight: 900, color: '#111111', letterSpacing: '-0.04em', lineHeight: 1 }}>
+                                {website.incidents.length}
+                            </div>
+                            <div style={{ marginTop: 10, fontSize: '0.72rem', color: '#9ca3af', fontWeight: 500 }}>
+                                Last checked {website.lastCheck ? formatDistanceToNow(new Date(website.lastCheck), { addSuffix: true }) : 'never'}
                             </div>
                         </div>
                     </div>
 
-                    {/* CDN Regional Health Panel */}
-                    <RegionalHealthPanel
-                        websiteId={website.id}
-                        planTier={website.planTier || 'FREE'}
-                        websiteName={website.name}
-                    />
+                    {/* ── ROW 2: Chart Left + Uptime Breakdown Right ────────────── */}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 14, marginBottom: 14 }}>
 
-                    {/* Crawl Progress Visualization */}
-                    <CrawlProgress websiteId={website.id} />
-
-                    <div className={styles.mainGrid}>
-                        {/* Recent Checks */}
-                        <div className={styles.card}>
-                            <div className={styles.cardHeader}>
-                                <h2 className={styles.cardTitle}>Recent Checks</h2>
+                        {/* Response Time Chart */}
+                        <div style={{ background: '#fff', borderRadius: 20, padding: '22px 24px', border: '1px solid #ebebeb', boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
+                                <div style={{ width: 32, height: 32, borderRadius: 10, background: '#111111', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <TrendingUp size={16} color="#A3FF3F" />
+                                </div>
+                                <div>
+                                    <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#111111' }}>Response Time</div>
+                                    <div style={{ fontSize: '0.7rem', color: '#9ca3af' }}>Last 24 hours · ms</div>
+                                </div>
                             </div>
-                            <div className={styles.checksList}>
+                            <ResponseTimeChart data={responseTimeData} />
+                        </div>
+
+                        {/* Uptime Breakdown */}
+                        <div style={{ background: '#fff', borderRadius: 20, padding: '22px 24px', border: '1px solid #ebebeb', boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
+                                <div style={{ width: 32, height: 32, borderRadius: 10, background: '#111111', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <Clock size={16} color="#A3FF3F" />
+                                </div>
+                                <div>
+                                    <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#111111' }}>Uptime Score</div>
+                                    <div style={{ fontSize: '0.7rem', color: '#9ca3af' }}>30-day breakdown</div>
+                                </div>
+                            </div>
+
+                            {/* Big uptime number */}
+                            <div style={{ textAlign: 'center', marginBottom: 20 }}>
+                                <div style={{ fontSize: '3rem', fontWeight: 900, color: '#111111', letterSpacing: '-0.05em', lineHeight: 1 }}>
+                                    {website.stats.uptime30d}
+                                    <span style={{ fontSize: '1.2rem', color: '#9ca3af' }}>%</span>
+                                </div>
+                                <div style={{ fontSize: '0.72rem', color: '#9ca3af', marginTop: 2 }}>30-day uptime</div>
+                            </div>
+
+                            {/* Bars */}
+                            {[
+                                { label: '24h', val: website.stats.uptime24h },
+                                { label: '7d', val: website.stats.uptime7d },
+                                { label: '30d', val: website.stats.uptime30d },
+                            ].map(({ label, val }) => (
+                                <div key={label} style={{ marginBottom: 14 }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
+                                        <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#9ca3af' }}>{label}</span>
+                                        <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#111111' }}>{val}%</span>
+                                    </div>
+                                    <div style={{ height: 7, background: '#f0f0f0', borderRadius: 99 }}>
+                                        <div style={{
+                                            height: '100%', borderRadius: 99, width: `${val}%`,
+                                            background: val >= 99 ? '#A3FF3F' : val >= 95 ? '#f59e0b' : '#ef4444',
+                                            transition: 'width 0.6s ease',
+                                        }} />
+                                    </div>
+                                </div>
+                            ))}
+
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, paddingTop: 8, borderTop: '1px solid #f0f0f0' }}>
+                                <div style={{ width: 8, height: 8, borderRadius: '50%', background: website.isUp ? '#A3FF3F' : '#ef4444' }} />
+                                <span style={{ fontSize: '0.72rem', color: '#9ca3af', fontWeight: 500 }}>
+                                    {website.isUp ? 'Online now' : 'Offline now'}
+                                    {' · '}Every {website.checkInterval}m
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* ── ROW 3: SSL / DNS / Apdex + Recent Checks ─────────────── */}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 14, marginBottom: 14 }}>
+
+                        {/* Left: SSL, DNS, Apdex in a sub-grid */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 14 }}>
+                                <SslCard ssl={sslCheck as Parameters<typeof SslCard>[0]['ssl']} />
+                                <DnsCard dns={dnsCheck as Parameters<typeof DnsCard>[0]['dns']} />
+                                <ApdexCard apdex={apdexScore as Parameters<typeof ApdexCard>[0]['apdex']} />
+                            </div>
+                            {/* Crawl Progress under SSL/DNS */}
+                            <CrawlProgress websiteId={website.id} />
+                            <RegionalHealthPanel websiteId={website.id} planTier={website.planTier || 'FREE'} websiteName={website.name} />
+                        </div>
+
+                        {/* Right: Recent Checks */}
+                        <div style={{ background: '#fff', borderRadius: 20, padding: '22px 24px', border: '1px solid #ebebeb', boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+                                <div style={{ width: 32, height: 32, borderRadius: 10, background: '#111111', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <CheckCircle size={16} color="#A3FF3F" />
+                                </div>
+                                <div>
+                                    <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#111111' }}>Recent Checks</div>
+                                    <div style={{ fontSize: '0.7rem', color: '#9ca3af' }}>Last 10 uptime checks</div>
+                                </div>
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                                 {website.recentChecks.slice(0, 10).map(check => (
-                                    <div key={check.id} className={styles.checkItem}>
-                                        <div className={styles.checkStatus}>
-                                            {check.isUp ? (
-                                                <CheckCircle size={16} className={styles.statusUp} />
-                                            ) : (
-                                                <XCircle size={16} className={styles.statusDown} />
-                                            )}
+                                    <div key={check.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 12, background: '#fafafa' }}>
+                                        <div style={{ width: 28, height: 28, borderRadius: 8, background: check.isUp ? 'rgba(163,255,63,0.15)' : 'rgba(239,68,68,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                            {check.isUp ? <CheckCircle size={13} color="#3a7d00" /> : <XCircle size={13} color="#ef4444" />}
                                         </div>
-                                        <div className={styles.checkInfo}>
-                                            <span className={styles.checkTime}>
-                                                {format(new Date(check.checkedAt), 'MMM d, HH:mm:ss')}
-                                            </span>
-                                            <span className={styles.checkCode}>
+                                        <div style={{ flex: 1, minWidth: 0 }}>
+                                            <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#111111' }}>
+                                                {format(new Date(check.checkedAt), 'HH:mm:ss')}
+                                            </div>
+                                            <div style={{ fontSize: '0.65rem', color: '#9ca3af' }}>
                                                 {check.statusCode ? `HTTP ${check.statusCode}` : 'Error'}
-                                            </span>
+                                            </div>
                                         </div>
-                                        <div className={styles.checkResponse}>
-                                            {check.responseTime ? `${check.responseTime}ms` : '-'}
+                                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#111111', flexShrink: 0 }}>
+                                            {check.responseTime ? `${check.responseTime}ms` : '—'}
                                         </div>
                                     </div>
                                 ))}
                             </div>
                         </div>
-
-                        {/* Broken Links */}
-                        <div className={styles.card}>
-                            <div className={styles.cardHeader}>
-                                <h2 className={styles.cardTitle}>
-                                    <Link2 size={18} />
-                                    Broken Links ({website.brokenLinks.length})
-                                </h2>
-                            </div>
-                            <BrokenLinksPanel
-                                links={website.brokenLinks}
-                                websiteName={website.name}
-                                websiteUrl={website.url}
-                            />
-                        </div>
                     </div>
 
-                    {/* Incidents */}
-                    <div className={styles.card}>
-                        <div className={styles.cardHeader}>
-                            <h2 className={styles.cardTitle}>
-                                <AlertTriangle size={18} />
-                                Recent Incidents
-                            </h2>
+                    {/* ── ROW 4: Revenue Impact (full width, only if profile set) ── */}
+                    {website.siteProfile && website.brokenLinks.length > 0 && (
+                        <div style={{
+                            background: '#fff',
+                            borderRadius: 20, padding: '22px 24px',
+                            border: '1px solid #ebebeb',
+                            boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+                            marginBottom: 14,
+                        }}>
+                            {/* Card header — same style as other cards */}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
+                                <div style={{ width: 32, height: 32, borderRadius: 10, background: '#111111', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <TrendingUp size={16} color="#A3FF3F" />
+                                </div>
+                                <div>
+                                    <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#111111' }}>
+                                        Estimated Revenue Impact
+                                    </div>
+                                    <div style={{ fontSize: '0.7rem', color: '#9ca3af' }}>
+                                        {website.brokenLinks.length} confirmed broken link{website.brokenLinks.length !== 1 ? 's' : ''} · estimates only
+                                    </div>
+                                </div>
+                            </div>
+
+                            <RevenueBanner
+                                links={website.brokenLinks}
+                                websiteUrl={website.url}
+                                siteProfile={website.siteProfile as import('@/lib/revenue-loss').SiteProfile}
+                                monthlyRevenueEstimate={website.monthlyRevenueEstimate}
+                                totalLinksScanned={website.totalLinksScanned}
+                                firstDetectedAt={website.firstDetectedAt ? new Date(website.firstDetectedAt) : null}
+                            />
+                        </div>
+                    )}
+
+                    {/* ── ROW 5: Broken Links (full width) ────────────────────────── */}
+                    <div style={{ background: '#fff', borderRadius: 20, padding: '22px 24px', border: '1px solid #ebebeb', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', marginBottom: 14 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
+                            <div style={{ width: 32, height: 32, borderRadius: 10, background: '#111111', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <Link2 size={16} color="#A3FF3F" />
+                            </div>
+                            <div>
+                                <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#111111' }}>
+                                    Broken Links
+                                    {website.brokenLinks.length > 0 && (
+                                        <span style={{ marginLeft: 8, background: '#ef4444', color: '#fff', fontSize: '0.65rem', fontWeight: 800, padding: '2px 8px', borderRadius: 999 }}>
+                                            {website.brokenLinks.length}
+                                        </span>
+                                    )}
+                                </div>
+                                <div style={{ fontSize: '0.7rem', color: '#9ca3af' }}>Confirmed broken links found on {website.name}</div>
+                            </div>
+                        </div>
+                        <BrokenLinksPanel
+                            links={website.brokenLinks}
+                            websiteName={website.name}
+                            websiteUrl={website.url}
+                            siteProfile={website.siteProfile}
+                            monthlyRevenueEstimate={website.monthlyRevenueEstimate}
+                            totalLinksScanned={website.totalLinksScanned}
+                            firstDetectedAt={website.firstDetectedAt ? new Date(website.firstDetectedAt) : null}
+                        />
+                    </div>
+
+                    {/* ── ROW 5: Recent Incidents (full width) ──────────────────── */}
+                    <div style={{ background: '#fff', borderRadius: 20, padding: '22px 24px', border: '1px solid #ebebeb', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', marginBottom: 14 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
+                            <div style={{ width: 32, height: 32, borderRadius: 10, background: '#111111', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <AlertTriangle size={16} color="#A3FF3F" />
+                            </div>
+                            <div>
+                                <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#111111' }}>Recent Incidents</div>
+                                <div style={{ fontSize: '0.7rem', color: '#9ca3af' }}>Downtime and performance incidents</div>
+                            </div>
                         </div>
                         {website.incidents.length === 0 ? (
-                            <div className={styles.emptyState}>
-                                <CheckCircle size={32} className={styles.emptyIcon} />
-                                <p>No incidents recorded</p>
+                            <div style={{ textAlign: 'center', padding: '28px 0', color: '#9ca3af' }}>
+                                <div style={{ width: 48, height: 48, borderRadius: 14, background: 'rgba(163,255,63,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 10px' }}>
+                                    <CheckCircle size={24} color="#A3FF3F" />
+                                </div>
+                                <p style={{ fontWeight: 600, color: '#111111', margin: '0 0 4px', fontSize: '0.9rem' }}>No incidents recorded</p>
+                                <p style={{ fontSize: '0.75rem', color: '#9ca3af', margin: 0 }}>Your site has been running without incidents</p>
                             </div>
                         ) : (
-                            <div className={styles.incidentsList}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                                 {website.incidents.map(incident => (
-                                    <div key={incident.id} className={styles.incidentItem}>
-                                        <div className={`${styles.incidentDot} ${incident.resolvedAt ? styles.resolved : styles.active}`} />
-                                        <div className={styles.incidentInfo}>
-                                            <span className={styles.incidentType}>
+                                    <div key={incident.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', borderRadius: 14, background: '#fafafa', border: '1px solid #f0f0f0' }}>
+                                        <div style={{ width: 8, height: 8, borderRadius: '50%', background: incident.resolvedAt ? '#A3FF3F' : '#ef4444', flexShrink: 0, boxShadow: incident.resolvedAt ? 'none' : '0 0 6px rgba(239,68,68,0.5)' }} />
+                                        <div style={{ flex: 1, minWidth: 0 }}>
+                                            <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#111111' }}>
                                                 {incident.type === 'DOWNTIME' ? 'Downtime' : incident.type}
                                             </span>
-                                            <span className={styles.incidentTime}>
+                                            <span style={{ fontSize: '0.72rem', color: '#9ca3af', marginLeft: 8 }}>
                                                 {format(new Date(incident.startedAt), 'MMM d, yyyy HH:mm')}
-                                                {incident.resolvedAt && ` - ${format(new Date(incident.resolvedAt), 'HH:mm')}`}
+                                                {incident.resolvedAt && ` – ${format(new Date(incident.resolvedAt), 'HH:mm')}`}
                                             </span>
                                         </div>
-                                        <div className={styles.incidentDuration}>
-                                            {incident.duration
-                                                ? formatDuration(incident.duration)
-                                                : incident.resolvedAt
-                                                    ? 'Resolved'
-                                                    : 'Ongoing'}
+                                        <div style={{ fontSize: '0.72rem', fontWeight: 700, color: incident.resolvedAt ? '#6b7280' : '#ef4444', flexShrink: 0 }}>
+                                            {incident.duration ? formatDuration(incident.duration) : incident.resolvedAt ? 'Resolved' : 'Ongoing'}
                                         </div>
                                     </div>
                                 ))}
                             </div>
                         )}
                     </div>
+
+                    {/* ── ROW 6: All Scanned Links (self-contained card) ─────────── */}
+                    <AllLinksTable
+                        websiteId={website.id}
+                        websiteUrl={website.url}
+                        websiteName={website.name}
+                    />
                 </>
             )}
         </div>

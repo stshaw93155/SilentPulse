@@ -70,6 +70,16 @@ export function initializeCoupons() {
             expiresAt: null,
             isActive: true,
         },
+        // ── Personal owner ENTERPRISE code (robust, multi-use for restarts) ──
+        {
+            code: 'SP-AARYA-ENT26',
+            planTier: 'ENTERPRISE',
+            durationDays: 36500, // lifetime
+            maxUses: 10, // allows multiple redemptions across server restarts
+            currentUses: 0,
+            expiresAt: null,
+            isActive: true,
+        },
     ]
 
     defaultCoupons.forEach(coupon => {

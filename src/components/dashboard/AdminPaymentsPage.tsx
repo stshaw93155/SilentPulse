@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, X, Clock, User, Mail, CreditCard, Calendar, AlertCircle, DollarSign } from 'lucide-react'
+import { Check, X, Clock, User, Mail, CreditCard, Calendar, AlertCircle, DollarSign } from '@/lib/icons'
 import { useRouter } from 'next/navigation'
 import styles from './AdminPaymentsPage.module.css'
 

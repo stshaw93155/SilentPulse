@@ -1,0 +1,354 @@
+.panel {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 24px;
+}
+
+.header {
+    margin-bottom: 18px;
+}
+
+.title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #111;
+    margin: 0 0 4px;
+}
+
+.subtitle {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin: 0;
+}
+
+/* Check selector chips */
+.checkGrid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.checkChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    border: 1.5px solid #e5e7eb;
+    background: #f9fafb;
+    color: #6b7280;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 120ms;
+}
+
+.checkChip:hover {
+    border-color: #111;
+    color: #111;
+}
+
+.chipActive {
+    background: #111;
+    color: #A3FF3F;
+    border-color: #111;
+}
+
+/* Keyword input */
+.keywordRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    background: #f9fafb;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+
+.kwIcon {
+    color: #9ca3af;
+    flex-shrink: 0;
+}
+
+.kwInput {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    font-size: 0.85rem;
+    color: #111;
+    font-family: inherit;
+}
+
+/* Run button */
+.runBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: 9999px;
+    background: #111;
+    color: #A3FF3F;
+    font-size: 0.875rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 150ms;
+    margin-bottom: 20px;
+}
+
+.runBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Error */
+.errorBanner {
+    padding: 10px 14px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    color: #dc2626;
+    font-size: 0.83rem;
+    margin-bottom: 16px;
+}
+
+/* Results area */
+.resultsArea {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.resultsTitle {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #374151;
+    margin: 0 0 10px;
+}
+
+/* Result card */
+.resultCard {
+    border: 1.5px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.cardOk {
+    border-color: #d1fae5;
+}
+
+.cardFail {
+    border-color: #fee2e2;
+}
+
+.cardBtn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.cardLeft {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cardLabel {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #111;
+}
+
+.badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 9999px;
+}
+
+.badgeOk {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.badgeFail {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.cardBody {
+    padding: 12px 16px;
+    border-top: 1px solid #f3f4f6;
+    background: #fafafa;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Meta rows */
+.metaRow {
+    display: flex;
+    gap: 10px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+.fieldLabel {
+    color: #6b7280;
+    font-weight: 600;
+    min-width: 110px;
+    flex-shrink: 0;
+}
+
+.fieldValue {
+    color: #111;
+    word-break: break-word;
+}
+
+.fieldValue a {
+    color: #6366f1;
+    text-decoration: none;
+}
+
+.fieldValue a:hover {
+    text-decoration: underline;
+}
+
+/* Schema */
+.schemaItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    background: #ede9fe;
+    border-radius: 8px;
+    font-size: 0.8rem;
+}
+
+.schemaType {
+    font-weight: 700;
+    color: #4c1d95;
+}
+
+.schemaName {
+    color: #6d28d9;
+}
+
+/* TCP ports */
+.portGrid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.portChip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    font-size: 0.75rem;
+    min-width: 56px;
+}
+
+.portOpen {
+    background: #f0fdf4;
+    border-color: #86efac;
+}
+
+.portClosed {
+    background: #fef2f2;
+    border-color: #fca5a5;
+}
+
+.portNum {
+    font-weight: 700;
+    color: #111;
+}
+
+.portLabel {
+    font-size: 0.7rem;
+}
+
+.portRt {
+    font-size: 0.68rem;
+    color: #6b7280;
+}
+
+/* Keywords */
+.kwResult {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.82rem;
+    padding: 4px 0;
+}
+
+.kwWord {
+    font-weight: 700;
+    color: #111;
+}
+
+.kwCount {
+    color: #6b7280;
+    font-weight: 600;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.kwContext {
+    color: #6b7280;
+    font-style: italic;
+    font-size: 0.77rem;
+    margin-top: 3px;
+}
+
+/* URL list */
+.urlList {
+    font-size: 0.78rem;
+}
+
+.urlItem {
+    color: #6366f1;
+    padding: 2px 0;
+    word-break: break-all;
+}
+
+.emptyNote {
+    font-size: 0.8rem;
+    color: #9ca3af;
+    font-style: italic;
+}
+
+/* Status icons */
+.iconOk {
+    color: #16a34a;
+}
+
+.iconFail {
+    color: #dc2626;
+}
+
+.iconWarn {
+    color: #d97706;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

@@ -2,13 +2,34 @@ import { NextRequest, NextResponse } from 'next/server'
 import { PlanTier } from '@prisma/client'
 import prisma from '@/lib/database'
 import { hashPassword, generateToken, setAuthCookie } from '@/lib/auth'
-import { sendOtpEmail, generateOtp, sendVerificationLinkEmail, generateVerificationToken } from '@/lib/email'
+import { sendVerificationLinkEmail, generateVerificationToken } from '@/lib/email'
+import { checkRateLimit } from '@/lib/rate-limiter'
+
+function getClientIp(req: NextRequest): string {
+    return (
+        req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+        req.headers.get('x-real-ip') ||
+        'unknown'
+    )
+}
 
 export async function POST(req: NextRequest) {
     try {
+        const ip = getClientIp(req)
+
+        // ── Rate limit: 3 signup attempts per 10 min per IP ──────────────────
+        const ipKey = `register:ip:${ip}`
+        const ipLimit = checkRateLimit(ipKey, 3, 10 * 60 * 1000)
+        if (!ipLimit.allowed) {
+            return NextResponse.json(
+                { error: 'Too many registration attempts. Please try again later.' },
+                { status: 429 }
+            )
+        }
+
         const { name, email, password, plan } = await req.json()
 
-        // Validate input
+        // Validate required fields
         if (!email || !password) {
             return NextResponse.json(
                 { error: 'Email and password are required' },
@@ -16,7 +37,7 @@ export async function POST(req: NextRequest) {
             )
         }
 
-        // Email validation
+        // Email format validation
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
         if (!emailRegex.test(email)) {
             return NextResponse.json(
@@ -25,7 +46,7 @@ export async function POST(req: NextRequest) {
             )
         }
 
-        // Strong password validation
+        // Password strength validation
         if (password.length < 8) {
             return NextResponse.json(
                 { error: 'Password must be at least 8 characters' },
@@ -33,12 +54,7 @@ export async function POST(req: NextRequest) {
             )
         }
 
-        // Check for uppercase, lowercase, and number
-        const hasUppercase = /[A-Z]/.test(password)
-        const hasLowercase = /[a-z]/.test(password)
-        const hasNumber = /[0-9]/.test(password)
-
-        if (!hasUppercase || !hasLowercase || !hasNumber) {
+        if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
             return NextResponse.json(
                 { error: 'Password must contain uppercase, lowercase, and a number' },
                 { status: 400 }
@@ -47,7 +63,7 @@ export async function POST(req: NextRequest) {
 
         const normalizedEmail = email.toLowerCase().trim()
 
-        // Check if user already exists
+        // Check if user already exists (keep message generic — don't reveal existence)
         const existingUser = await prisma.user.findUnique({
             where: { email: normalizedEmail },
         })
@@ -59,7 +75,7 @@ export async function POST(req: NextRequest) {
             )
         }
 
-        // Check if signups are allowed (beta launch - 25 user limit)
+        // Beta signup limit check
         const { isSignupAllowed } = await import('@/lib/beta-manager')
         const signupAllowed = await isSignupAllowed()
 
@@ -67,13 +83,13 @@ export async function POST(req: NextRequest) {
             return NextResponse.json(
                 {
                     error: 'Beta launch is full',
-                    message: 'We have reached our beta user limit. Join the waitlist to be notified when we open up!'
+                    message: 'We have reached our beta user limit. Join the waitlist to be notified when we open up!',
                 },
                 { status: 403 }
             )
         }
 
-        // Validate plan tier - all new users get BETA during launch
+        // Validate plan tier — default to BETA during launch
         const validPlans: PlanTier[] = ['FREE', 'STARTER', 'BETA', 'SOLO', 'FREELANCER', 'AGENCY', 'PRO_AGENCY', 'ENTERPRISE']
         const planTier: PlanTier = validPlans.includes(plan as PlanTier) ? (plan as PlanTier) : 'BETA'
 
@@ -84,57 +100,50 @@ export async function POST(req: NextRequest) {
             data: {
                 email: normalizedEmail,
                 passwordHash,
-                name: name || null,
+                name: name ? String(name).slice(0, 100) : null, // Clamp name length
                 planTier,
-                emailVerified: false, // Start as unverified
+                emailVerified: false,
             },
         })
 
-        // Generate verification token (valid for 24 hours)
+        // Generate email verification token (valid 24 hours)
         const verificationToken = generateVerificationToken()
-        const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 hours
 
         await prisma.otpCode.create({
             data: {
                 userId: user.id,
                 code: verificationToken,
                 type: 'email_verification',
-                expiresAt,
-            }
-        })
-
-        // Send verification email with link
-        const emailResult = await sendVerificationLinkEmail(normalizedEmail, verificationToken)
-
-        if (!emailResult.success) {
-            console.error('Failed to send verification email:', emailResult.error)
-            // Still create account, but log the error
-        }
-
-        // Generate JWT token (user can use app but with limited features until verified)
-        // This token will be for immediate login, but the account will be unverified
-        const authToken = await generateToken({
-            userId: user.id,
-            email: user.email,
-        })
-
-        // Set auth cookie
-        await setAuthCookie(authToken)
-
-        return NextResponse.json({
-            message: 'Account created! Please check your email to verify your account.',
-            email: normalizedEmail,
-            requiresVerification: true,
-            user: {
-                id: user.id,
-                email: user.email,
-                name: user.name,
-                planTier: user.planTier,
-                emailVerified: false,
+                expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
             },
         })
+
+        const emailResult = await sendVerificationLinkEmail(normalizedEmail, verificationToken)
+        if (!emailResult.success) {
+            console.error('[AUTH] Failed to send verification email:', emailResult.error)
+        }
+
+        // Issue JWT token (limited features until email verified)
+        const authToken = await generateToken({ userId: user.id, email: user.email })
+        await setAuthCookie(authToken)
+
+        return NextResponse.json(
+            {
+                message: 'Account created! Please check your email to verify your account.',
+                email: normalizedEmail,
+                requiresVerification: true,
+                user: {
+                    id: user.id,
+                    email: user.email,
+                    name: user.name,
+                    planTier: user.planTier,
+                    emailVerified: false,
+                },
+            },
+            { status: 201 }
+        )
     } catch (error) {
-        console.error('Registration error:', error)
+        console.error('[AUTH] Registration error:', error)
         return NextResponse.json(
             { error: 'Internal server error' },
             { status: 500 }

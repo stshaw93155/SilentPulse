@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Link2, ExternalLink, AlertCircle, XCircle, CheckCircle, ChevronDown, ChevronRight, AlertTriangle } from 'lucide-react'
+import { Link2, ExternalLink, AlertCircle, XCircle, CheckCircle, ChevronDown, ChevronRight, AlertTriangle } from '@/lib/icons'
 import { formatDistanceToNow } from 'date-fns'
 import styles from './BrokenLinksPage.module.css'
 import { getErrorExplanation, formatErrorType } from '@/lib/utils/error-messages'

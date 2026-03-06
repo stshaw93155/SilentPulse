@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Link2, CheckCircle, XCircle, TrendingUp, TrendingDown, Zap, RefreshCw } from 'lucide-react'
+import { Link2, CheckCircle, XCircle, TrendingUp, TrendingDown, Zap, RefreshCw } from '@/lib/icons'
 import styles from './CrawlProgress.module.css'
 
 interface LinkHealthData {

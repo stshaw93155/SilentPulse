@@ -10,7 +10,7 @@ import {
     Users, TrendingUp, Globe, AlertTriangle, DollarSign,
     Mail, Crown, Zap, Activity, Link2, RefreshCw, Clock,
     CheckCircle, XCircle, ArrowUpRight, ShieldCheck
-} from 'lucide-react'
+} from '@/lib/icons'
 import styles from './FounderDashboard.module.css'
 
 // ── Types ──────────────────────────────────────────────────────────────────
