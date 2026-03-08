@@ -1,0 +1,72 @@
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-card);
+    padding: 20px 24px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    animation: fadeUp 200ms ease both;
+    transition: box-shadow 150ms, transform 150ms;
+}
+
+.card:hover {
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.09);
+    transform: translateY(-1px);
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.01em;
+}
+
+.icon {
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+}
+
+.value {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    line-height: 1.1;
+}
+
+.delta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.deltaUp {
+    color: var(--green);
+}
+
+.deltaDown {
+    color: var(--red);
+}
+
+.deltaLabel {
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}

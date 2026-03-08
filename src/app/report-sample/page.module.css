@@ -1,0 +1,229 @@
+.previewSection {
+    padding: 80px 0;
+    background: #111111;
+}
+
+.mockReport {
+    max-width: 760px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.4);
+}
+
+.reportHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 28px;
+    background: #111111;
+}
+
+.reportBrand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.reportLogo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #A3FF3F;
+    color: #111111;
+    font-size: 0.85rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.reportAgency {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.reportSub {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.4);
+    margin-top: 2px;
+}
+
+.reportBadge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.reportSite {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    background: #f8f8f8;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.reportSiteLabel {
+    font-size: 0.75rem;
+    color: #8B8B8B;
+    font-weight: 500;
+}
+
+.reportSiteUrl {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #111111;
+}
+
+.reportGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.reportCard {
+    padding: 20px;
+    border-right: 1px solid #e5e5e5;
+    text-align: center;
+}
+
+.reportCard:last-child {
+    border-right: none;
+}
+
+.reportCardIcon {
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+}
+
+.reportCardLabel {
+    font-size: 0.72rem;
+    color: #8B8B8B;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+}
+
+.reportCardValue {
+    font-size: 1.5rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    margin-bottom: 4px;
+}
+
+.reportCardSub {
+    font-size: 0.72rem;
+    color: #8B8B8B;
+}
+
+.reportChartPlaceholder {
+    padding: 24px 28px;
+}
+
+.chartLabel {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #111111;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+}
+
+.chartBars {
+    display: flex;
+    gap: 3px;
+    align-items: flex-end;
+    height: 60px;
+    margin-bottom: 8px;
+}
+
+.chartBar {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    min-height: 4px;
+    opacity: 0.7;
+}
+
+.chartFooter {
+    font-size: 0.75rem;
+    color: #8B8B8B;
+}
+
+.listSection {
+    padding: 80px 0;
+    background: #f8f8f8;
+}
+
+.reportItems {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.reportItem {
+    display: flex;
+    gap: 14px;
+    padding: 14px 18px;
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    color: #374151;
+    align-items: center;
+}
+
+.reportCheck {
+    color: #16a34a;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.ctaSection {
+    padding: 80px 0;
+    background: #111111;
+}
+
+.ctaCard {
+    max-width: 520px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.ctaNote {
+    display: inline-block;
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 5px 14px;
+    border-radius: 9999px;
+    margin-bottom: 16px;
+    font-weight: 600;
+}
+
+.ctaCard h2 {
+    color: #ffffff;
+    margin-bottom: 24px;
+}
+
+.ctaBtns {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    .reportGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

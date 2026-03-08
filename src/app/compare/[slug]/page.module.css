@@ -1,0 +1,164 @@
+.tableSection {
+    padding: 80px 0;
+    background: #f8f8f8;
+}
+
+.compTable {
+    max-width: 760px;
+    margin: 0 auto;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.compHeader {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    background: #111111;
+    padding: 14px 20px;
+}
+
+.headerFeature {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.headerSP {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #A3FF3F;
+    text-align: center;
+}
+
+.headerThem {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: rgba(255, 255, 255, 0.5);
+    text-align: center;
+}
+
+.compRow {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    padding: 14px 20px;
+    border-bottom: 1px solid #f0f0f0;
+    align-items: center;
+    background: #ffffff;
+}
+
+.compRow:last-child {
+    border-bottom: none;
+}
+
+.compRow:nth-child(even) {
+    background: #fafafa;
+}
+
+.featureLabel {
+    font-size: 0.875rem;
+    color: #111111;
+    font-weight: 500;
+}
+
+.spVal,
+.themVal {
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.check {
+    color: #16a34a;
+    font-size: 1.1rem;
+}
+
+.cross {
+    color: #9ca3af;
+}
+
+.partial {
+    color: #d97706;
+    font-size: 1rem;
+}
+
+.textVal {
+    color: #111111;
+    font-size: 0.82rem;
+}
+
+.whySection {
+    padding: 80px 0;
+    background: #111111;
+}
+
+.whySection h2 {
+    color: #ffffff;
+}
+
+.whyList {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.whyItem {
+    display: flex;
+    gap: 14px;
+    padding: 18px 20px;
+    background: #1a1a1a;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.whyArrow {
+    color: #A3FF3F;
+    font-weight: 800;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.ctaSection {
+    padding: 80px 0;
+    background: #f8f8f8;
+}
+
+.ctaCard {
+    max-width: 520px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 20px;
+    padding: 48px 40px;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+}
+
+.ctaCard h2 {
+    margin-bottom: 8px;
+}
+
+.ctaCard p {
+    color: #8B8B8B;
+}
+
+@media (max-width: 768px) {
+
+    .compHeader,
+    .compRow {
+        grid-template-columns: 1.5fr 1fr 1fr;
+    }
+
+    .ctaCard {
+        padding: 32px 20px;
+    }
+}

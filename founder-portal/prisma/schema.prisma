@@ -1,6 +1,5 @@
 generator client {
   provider = "prisma-client-js"
-  output   = "../node_modules/.prisma/client"
 }
 
 datasource db {
@@ -20,20 +19,31 @@ enum PlanTier {
 }
 
 model User {
-  id              String    @id @default(cuid())
-  name            String?
-  email           String    @unique
-  password        String?
-  passwordHash    String?
-  planTier        PlanTier  @default(FREE)
-  emailVerified   Boolean   @default(false)
-  role            String    @default("USER")
-  isAdmin         Boolean   @default(false)
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  password      String?   // Optional because of passwordHash or if using only passwordHash
+  passwordHash  String?   // Used by setup-admin
+  planTier      PlanTier  @default(FREE)
+  emailVerified Boolean   @default(false)
+  role          String    @default("USER")
+  isAdmin       Boolean   @default(false)
+  twoFactorEnabled Boolean @default(false)
+  twoFactorSecret  String?  // TOTP secret for 2FA
+  betaExpiresAt DateTime?
+  marketingEmailsEnabled Boolean @default(true)  // GDPR: Allow users to unsubscribe
+  suspendedAt   DateTime?
+  suspendReason String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
   websites        Website[]
   paymentRequests PaymentRequest[]
+  emailLogs       EmailLog[]
+  otpCodes        OtpCode[]
   emailCampaigns  EmailCampaign[]
+  alertConfigs    AlertConfig[]
+  alertSubscribers AlertSubscriber[]
 }
 
 model Website {
@@ -41,47 +51,167 @@ model Website {
   userId           String
   name             String
   url              String
+  checkInterval    Int      @default(5)
   isActive         Boolean  @default(true)
+  statusPageSlug   String?  @unique
+  publicSlug       String?  @unique  // nanoid(10) for public health page
+  healthPageEnabled Boolean @default(true)
   isUp             Boolean  @default(true)
+  lastCheck        DateTime?
+  responseTime     Int?
+  uptime24h        Float    @default(100)
   brokenLinksCount Int      @default(0)
-  status           String   @default("ACTIVE")
+  lastJobId        String?        // BullMQ job ID for latest scheduled check
+  nextCheckAt      DateTime?      // When the next check is scheduled
+  avgCheckTime     Int?           // Average execution time in milliseconds
+  status           String   @default("ACTIVE") // ACTIVE, DOWN, PAUSED
+  lastChecked      DateTime?      // Last successful check time
+  lastScanTotal    Int      @default(0)        // Total links in last scan
+  lastScanWorking  Int      @default(0)        // Working links in last scan
+  lastScanBroken   Int      @default(0)        // Broken links in last scan
+  lastScanAt       DateTime?                   // When last scan completed
+  lastDeepScanAt   DateTime?                   // When last deep link discovery completed
+  totalPages       Int      @default(0)        // Total unique internal pages discovered
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
-  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  uptimeChecks     UptimeCheck[]
-  brokenLinks      BrokenLink[]
-  incidents        Incident[]
+
+  // Smart crawler — detected once, reused on subsequent scans
+  scanType         String?  // spa | wordpress | shopify | wix | standard
+
+  // Revenue estimation
+  siteProfile              String?   // ecommerce | business | blog | portfolio
+  monthlyRevenueEstimate   Float?    // optional user-entered monthly revenue ($)
+  profileSetAt             DateTime? // when profile was first/last set
+
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  crawlJobs     CrawlJob[]
+  emailLogs     EmailLog[]
+  alertCooldowns AlertCooldown[]
+  uptimeChecks  UptimeCheck[]
+  brokenLinks   BrokenLink[]
+  cachedLinks   CachedLink[]
+  incidents     Incident[]
+  emailCampaigns EmailCampaign[]
+  pageViews     PageView[]
+  alertConfigs  AlertConfig[]
+  alertIncidents AlertIncident[]
+  deployments   Deployment[]
+  trafficSnapshots TrafficSnapshot[]
+  alertSubscribers AlertSubscriber[]
+  regionalHealth RegionalHealth[]
+  sslChecks      SslCheck[]
+  dnsChecks      DnsCheck[]
+  apdexScores    ApdexScore[]
+  consoleErrors  ConsoleError[]
 }
 
 model UptimeCheck {
-  id           String   @id @default(cuid())
-  websiteId    String
-  isUp         Boolean
-  responseTime Int
-  statusCode   Int?
-  checkedAt    DateTime @default(now())
-  status       String   @default("UP")
-  website      Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  id             String   @id @default(cuid())
+  websiteId      String
+  isUp           Boolean
+  responseTime   Int
+  statusCode     Int?
+  errorMessage   String?
+  checkedAt      DateTime @default(now())
+  jobId          String?          // BullMQ job ID for traceability
+  executionTime  Int?             // How long the check took (ms)
+  status         String   @default("UP") // UP, DOWN
+  region         String   @default("global") // us-east, us-west, eu-west, asia-pacific, global
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
 }
 
 model BrokenLink {
-  id           String   @id @default(cuid())
-  websiteId    String
-  url          String
-  sourceUrl    String
-  isResolved   Boolean  @default(false)
-  discoveredAt DateTime @default(now())
-  website      Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  id            String   @id @default(cuid())
+  websiteId     String
+  url           String
+  sourceUrl     String
+  statusCode    Int?
+  errorType     String?
+  discoveredAt  DateTime @default(now())
+  lastCheckedAt DateTime @default(now())
+  isResolved    Boolean  @default(false)
+  
+  // Link Intelligence Context (JSON)
+  context       String?  // { sourcePages, trafficImpact, seoImportance, firstBrokenAt, revenuePage, linkText }
+  
+  firstBrokenAt DateTime @default(now())
+  checkCount    Int      @default(1)
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  
+  @@index([websiteId, isResolved])
+  @@index([url])
+}
+
+model CachedLink {
+  id            String   @id @default(cuid())
+  websiteId     String
+  url           String
+  sourceUrl     String
+  linkText      String?
+  linkType      String         // INTERNAL, EXTERNAL, IMAGE, SCRIPT, STYLESHEET
+  isWorking     Boolean  @default(true)
+  statusCode    Int?
+  errorType     String?
+  lastCheckedAt DateTime?
+  discoveredAt  DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@unique([websiteId, url])
+  @@index([websiteId, isWorking])
 }
 
 model Incident {
-  id          String    @id @default(cuid())
-  websiteId   String
-  status      String
-  startedAt   DateTime  @default(now())
-  resolvedAt  DateTime?
-  duration    Int?
-  website     Website   @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  id           String    @id @default(cuid())
+  websiteId    String
+  status       String    // OPEN, RESOLVED
+  incidentType String?   // DOWN, SLOW, ERROR
+  startedAt    DateTime  @default(now())
+  resolvedAt   DateTime?
+  duration     Int?      // in seconds
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  userId    String
+  code      String
+  type      String
+  used      Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model EmailCampaign {
+  id            String   @id @default(cuid())
+  name          String   // "first_website", "perfect_week", "reengagement", etc.
+  userId        String?
+  websiteId     String?
+  scheduledFor  DateTime?
+  sentAt        DateTime?
+  status        String   @default("PENDING") // PENDING, SENT, FAILED, CANCELLED
+  metadata      String?  // JSON data for campaign-specific details
+  createdAt     DateTime @default(now())
+
+  user    User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  website Website? @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  events  EmailEvent[]
+}
+
+model EmailEvent {
+  id         String   @id @default(cuid())
+  email      String
+  eventType  String   // SENT, DELIVERED, OPENED, CLICKED, BOUNCED, COMPLAINED, UNSUBSCRIBED
+  campaignId String?
+  metadata   String?  // JSON for additional data
+  occurredAt DateTime @default(now())
+
+  campaign EmailCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
 }
 
 model PaymentRequest {
@@ -93,18 +223,345 @@ model PaymentRequest {
   transactionId String
   userName      String
   userEmail     String
-  status        String   @default("PENDING")
+  status        String   @default("PENDING") // PENDING, VERIFIED, REJECTED
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-model EmailCampaign {
+model CrawlJob {
+  id               String    @id @default(cuid())
+  websiteId        String
+  status           String    @default("PENDING") // RUNNING, COMPLETED, FAILED
+  startedAt        DateTime?
+  finishedAt       DateTime?
+  pagesScanned     Int       @default(0)
+  linksFound       Int       @default(0)
+  brokenLinksFound Int       @default(0)
+  errorMessage     String?
+  createdAt        DateTime  @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+model EmailLog {
+  id             String   @id @default(cuid())
+  userId         String
+  websiteId      String?
+  emailType      String
+  recipientEmail String
+  metadata       Json?
+  sentAt         DateTime @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  website Website? @relation(fields: [websiteId], references: [id])
+}
+
+model AlertCooldown {
+  id         String   @id @default(cuid())
+  websiteId  String
+  alertType  String
+  lastSentAt DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@unique([websiteId, alertType])
+}
+
+model AlertConfig {
   id           String   @id @default(cuid())
-  name         String
-  userId       String?
-  status       String   @default("PENDING")
-  sentAt       DateTime?
+  userId       String
+  channel      String   // EMAIL, SLACK, DISCORD, SMS, WEBHOOK
+  destination  String
+  alertTypes   String   // JSON array: ["critical","recovery",...]
+  isEnabled    Boolean  @default(true)
+  websiteId    String?
+  quietStart   String?  // HH:mm
+  quietEnd     String?
   createdAt    DateTime @default(now())
-  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedAt    DateTime @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  website Website? @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+
+model PageView {
+  id         String   @id @default(cuid())
+  websiteId  String
+  url        String
+  referrer   String?
+  userAgent  String?
+  ipHash     String
+  createdAt  DateTime @default(now())
+
+  website    Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId, createdAt])
+  @@index([ipHash])
+}
+
+//===========================================
+// EXPLAINABILITY INFRASTRUCTURE
+//===========================================
+
+model AlertIncident {
+  id          String @id @default(cuid())
+  websiteId   String
+  
+  // Classification
+  incidentType String // DOWNTIME, DEGRADATION, BROKEN_LINK, SSL_EXPIRY, CONTENT_CHANGE
+  severity     String // CRITICAL, HIGH, MEDIUM, LOW
+  
+  // Detection Timeline
+  detectedAt   DateTime @default(now())
+  firstSeenAt  DateTime?
+  lastSeenAt   DateTime?
+  
+  // Error Details
+  errorCode     Int?
+  errorMessage  String?
+  affectedUrl   String?
+  responseTime  Int?
+  
+  // Explainability (JSON strings)
+  rootCauseHints       String? // JSON
+  impactAssessment     String? // JSON
+  similarIncidentsCount Int @default(0)
+  
+  // Resolution
+  resolvedAt            DateTime?
+  resolutionTimeSeconds Int?
+  autoResolved          Boolean @default(false)
+  resolutionNotes       String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+model Deployment {
+  id            String @id @default(cuid())
+  websiteId     String
+  
+  deployedAt        DateTime @default(now())
+  version           String?
+  deploymentMethod  String? // MANUAL, CI_CD, AUTO, ROLLBACK
+  triggeredBy       String? // User email or system
+  environment       String @default("production")
+  notes             String?
+  
+  createdAt DateTime @default(now())
+  
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+model TrafficSnapshot {
+  id        String @id @default(cuid())
+  websiteId String
+  
+  pageUrl     String
+  recordedAt  DateTime @default(now())
+  
+  // Traffic Metrics
+  trafficPercentage     Float?
+  pageViewsCount        Int @default(0)
+  uniqueVisitorsCount   Int @default(0)
+  
+  // Importance
+  isRevenuePage Boolean @default(false)
+  seoImportance String? // HIGH, MEDIUM, LOW
+  
+  // Revenue
+  estimatedRevenuePerDay Float?
+  conversionRate         Float?
+  
+  createdAt DateTime @default(now())
+  
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+model AlertSubscriber {
+  id         String @id @default(cuid())
+  websiteId  String
+  userId     String
+  
+  // Subscription Preferences
+  incidentTypes String? // JSON array
+  minSeverity   String @default("MEDIUM")
+  
+  // Channels
+  emailEnabled Boolean @default(true)
+  smsEnabled   Boolean @default(false)
+  slackEnabled Boolean @default(false)
+  
+  // Contact
+  emailAddress     String?
+  phoneNumber      String?
+  slackWebhookUrl  String?
+  
+  // Filtering
+  quietHoursStart String?
+  quietHoursEnd   String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RegionalHealth {
+  id        String @id @default(cuid())
+  websiteId String
+  region    String // us-east, us-west, eu-west, asia-pacific
+  
+  // Health Status
+  isHealthy           Boolean   @default(true)
+  lastCheckAt         DateTime?
+  lastSuccessAt       DateTime?
+  lastFailureAt       DateTime?
+  
+  // Metrics
+  consecutiveFailures  Int @default(0)
+  consecutiveSuccesses Int @default(0)
+  avgResponseTime      Int?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  
+  @@unique([websiteId, region])
+  @@index([websiteId])
+  @@index([region])
+}
+
+// ─── SSL Certificate Monitoring ──────────────────────────
+
+model SslCheck {
+  id            String   @id @default(cuid())
+  websiteId     String
+
+  isValid       Boolean
+  daysRemaining Int?
+  issuer        String?
+  validFrom     DateTime?
+  validTo       DateTime?
+  errorMessage  String?
+  checkedAt     DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId, checkedAt])
+}
+
+// ─── DNS Resolution Check ────────────────────────────────
+
+model DnsCheck {
+  id            String   @id @default(cuid())
+  websiteId     String
+
+  resolvedIps   String   // JSON array of IPs
+  expectedIps   String?  // JSON array — baseline from first check
+  isMatch       Boolean  @default(true)
+  resolveTimeMs Int?
+  errorMessage  String?
+  checkedAt     DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId, checkedAt])
+}
+
+// ─── Apdex Score (hourly) ────────────────────────────────
+
+model ApdexScore {
+  id          String   @id @default(cuid())
+  websiteId   String
+
+  score        Float
+  satisfied    Int
+  tolerating   Int
+  frustrated   Int
+  total        Int
+  periodStart  DateTime
+
+  createdAt    DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@unique([websiteId, periodStart])
+  @@index([websiteId, periodStart])
+}
+
+// ─── JS Console Errors (captured during SPA crawls) ──────
+
+model ConsoleError {
+  id          String   @id @default(cuid())
+  websiteId   String
+  pageUrl     String
+  message     String
+  detectedAt  DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId, detectedAt])
+  @@unique([websiteId, pageUrl, message])
+}
+
+// ─── Stripe Webhook Idempotency ───────────────────────────────
+// Tracks processed Stripe event IDs to prevent double-charging on retries.
+
+model ProcessedWebhookEvent {
+  id          String   @id @default(cuid())
+  eventId     String   @unique  // Stripe event ID (evt_...)
+  eventType   String
+  status      String   @default("completed")  // "processing" | "completed" | "failed"
+  processedAt DateTime @default(now())
+
+  @@index([eventId])
+  @@index([processedAt])
+}
+
+// ─── Founder Portal Models ────────────────────────────────────
+
+model FounderAuditLog {
+  id        String   @id @default(cuid())
+  action    String   // e.g. "SUSPEND_USER", "APPROVE_PAYMENT", "SEND_ANNOUNCEMENT"
+  targetId  String?  // userId, paymentId, websiteId etc
+  details   Json?    // any extra context
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Announcement {
+  id         String   @id @default(cuid())
+  subject    String
+  body       String
+  recipients String   // "ALL", "PAYING", "FREE", plan name etc
+  sentCount  Int      @default(0)
+  sentAt     DateTime @default(now())
+
+  @@index([sentAt])
+}
+
+model Coupon {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  type        String   // "PERCENTAGE" | "FIXED"
+  value       Float    // percent (0-100) or fixed amount in ₹
+  usageLimit  Int?     // null = unlimited
+  usedCount   Int      @default(0)
+  expiresAt   DateTime?
+  isActive    Boolean  @default(true)
+  plans       String?  // JSON array of applicable plan names, null = all
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([code])
+  @@index([isActive])
 }

@@ -25,6 +25,8 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 7  // 7 days — cookie lifetime (user sta
 export interface SessionData {
     userId: string
     email: string
+    role?: string
+    isAdmin?: boolean
 }
 
 /**
@@ -49,6 +51,8 @@ export async function generateToken(payload: SessionData): Promise<string> {
     return new SignJWT({
         userId: payload.userId,
         email: payload.email,
+        role: payload.role ?? 'USER',
+        isAdmin: payload.isAdmin ?? false,
         sub: payload.userId,
     })
         .setProtectedHeader({ alg: 'HS256' })
@@ -75,6 +79,8 @@ export async function verifyToken(token: string): Promise<SessionData | null> {
             return {
                 userId: payload.userId,
                 email: payload.email,
+                role: payload.role as string | undefined,
+                isAdmin: payload.isAdmin as boolean | undefined,
             }
         }
         return null

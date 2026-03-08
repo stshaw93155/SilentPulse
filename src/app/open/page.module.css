@@ -1,0 +1,186 @@
+.statsSection {
+    padding: 80px 0;
+    background: #111111;
+}
+
+.statsGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.statCard {
+    background: #1a1a1a;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 24px 20px;
+    text-align: center;
+}
+
+.statNum {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #A3FF3F;
+    letter-spacing: -0.04em;
+    margin-bottom: 6px;
+    min-height: 2.5rem;
+}
+
+.skeleton {
+    display: block;
+    width: 80px;
+    height: 2rem;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 8px;
+    margin: 0 auto;
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        opacity: 0.6;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0.6;
+    }
+}
+
+.statLabel {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.statSub {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.2);
+    margin-top: 4px;
+}
+
+.milestonesSection {
+    padding: 80px 0;
+    background: #111111;
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.milestonesSection h2 {
+    color: #ffffff;
+}
+
+.timeline {
+    position: relative;
+}
+
+.timelineItem {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    position: relative;
+    padding-bottom: 32px;
+}
+
+.timelineItem:last-child {
+    padding-bottom: 0;
+}
+
+.timelineDot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid;
+    flex-shrink: 0;
+    margin-top: 3px;
+}
+
+.timelineLine {
+    position: absolute;
+    left: 6px;
+    top: 18px;
+    bottom: 0;
+    border-left: 2px;
+}
+
+.timelineContent {
+    flex: 1;
+}
+
+.timelineDate {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+}
+
+.timelineText {
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.stackSection {
+    padding: 80px 0;
+    background: #f8f8f8;
+}
+
+.stackPills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.stackPill {
+    padding: 8px 18px;
+    background: #ffffff;
+    border: 1.5px solid #e5e5e5;
+    border-radius: 9999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #111111;
+}
+
+.noteSection {
+    padding: 40px 0 80px;
+    background: #f8f8f8;
+}
+
+.noteCard {
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+    color: #8B8B8B;
+    font-size: 0.875rem;
+    line-height: 1.8;
+}
+
+.noteCard p {
+    margin-bottom: 8px;
+}
+
+.noteCard strong {
+    color: #111111;
+}
+
+@media (max-width: 1024px) {
+    .statsGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .statsGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

@@ -1,6 +1,8 @@
 import { getSession } from '@/lib/auth'
 import prisma from '@/lib/database'
 import BrokenLinksPage from '@/components/dashboard/BrokenLinksPage'
+import PlanGate from '@/components/dashboard/PlanGate'
+import type { PlanTier } from '@/lib/payment/plans'
 
 async function getBrokenLinks(userId: string) {
     const websites = await prisma.website.findMany({
@@ -45,7 +47,17 @@ export default async function BrokenLinksRoute() {
     const session = await getSession()
     if (!session) return null
 
+    const user = await prisma.user.findUnique({
+        where: { id: session.userId },
+        select: { planTier: true },
+    })
+    const planTier = (user?.planTier ?? 'FREE') as PlanTier
+
     const data = await getBrokenLinks(session.userId)
 
-    return <BrokenLinksPage data={data} />
+    return (
+        <PlanGate route="/dashboard/broken-links" currentPlan={planTier}>
+            <BrokenLinksPage data={data} />
+        </PlanGate>
+    )
 }

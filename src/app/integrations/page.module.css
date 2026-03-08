@@ -1,0 +1,137 @@
+.cardsSection {
+    padding: 80px 0;
+    background: #f8f8f8;
+}
+
+.cardsGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.intCard {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 14px;
+    padding: 24px;
+    transition: box-shadow 200ms ease, transform 200ms ease;
+}
+
+.intCard:hover {
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.07);
+    transform: translateY(-2px);
+}
+
+.intCardDim {
+    opacity: 0.55;
+}
+
+.intHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.intDot {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.liveBadge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.soonBadge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.intName {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #111111;
+    margin-bottom: 6px;
+}
+
+.intDesc {
+    font-size: 0.82rem;
+    color: #8B8B8B;
+    line-height: 1.6;
+}
+
+.webhookSection {
+    padding: 80px 0;
+    background: #111111;
+}
+
+.webhookSection h2 {
+    color: #ffffff;
+}
+
+.codeBlock {
+    background: #0d1117;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 28px;
+    font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: #a8ff3e;
+    overflow-x: auto;
+    white-space: pre;
+}
+
+.requestSection {
+    padding: 80px 0;
+    background: #f8f8f8;
+}
+
+.requestCard {
+    max-width: 520px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 20px;
+    padding: 40px 36px;
+    text-align: center;
+}
+
+.requestCard h3 {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: #111111;
+}
+
+.requestCard p {
+    color: #8B8B8B;
+    font-size: 0.875rem;
+    margin-bottom: 24px;
+}
+
+@media (max-width: 1024px) {
+    .cardsGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .cardsGrid {
+        grid-template-columns: 1fr;
+    }
+}

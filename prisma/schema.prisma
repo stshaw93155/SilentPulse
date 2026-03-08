@@ -34,6 +34,9 @@ model User {
   marketingEmailsEnabled Boolean @default(true)  // GDPR: Allow users to unsubscribe
   suspendedAt   DateTime?
   suspendReason String?
+  lastActiveAt  DateTime?  // updated on login
+  churnRisk     Boolean   @default(false)
+  founderNote   String?    // private notes by founder
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -529,11 +532,12 @@ model ProcessedWebhookEvent {
 // ─── Founder Portal Models ────────────────────────────────────
 
 model FounderAuditLog {
-  id        String   @id @default(cuid())
-  action    String   // e.g. "SUSPEND_USER", "APPROVE_PAYMENT", "SEND_ANNOUNCEMENT"
-  targetId  String?  // userId, paymentId, websiteId etc
-  details   Json?    // any extra context
-  createdAt DateTime @default(now())
+  id         String   @id @default(cuid())
+  action     String   // e.g. "SUSPEND_USER", "APPROVE_PAYMENT", "SEND_ANNOUNCEMENT"
+  targetType String?  // "USER" | "PAYMENT" | "COUPON" | "SYSTEM"
+  targetId   String?  // userId, paymentId, websiteId etc
+  details    Json?    // any extra context
+  createdAt  DateTime @default(now())
 
   @@index([createdAt])
 }
@@ -564,4 +568,38 @@ model Coupon {
 
   @@index([code])
   @@index([isActive])
+}
+
+// ─── Kill Switches (emergency controls) ──────────────────────────
+
+model KillSwitch {
+  id        String   @id  // "ALL_CRONS" | "EMAIL" | "UPTIME" | "CRAWL" | "SIGNUPS" | "BETA_SIGNUPS"
+  label     String
+  enabled   Boolean  @default(true)
+  changedAt DateTime @default(now())
+  changedBy String   @default("system")
+}
+
+// ─── Waitlist & Affiliates (Marketing) ──────────────────────────
+
+model WaitlistEntry {
+  id       String   @id @default(cuid())
+  email    String   @unique
+  name     String?
+  joinedAt DateTime @default(now())
+
+  @@index([joinedAt])
+}
+
+model AffiliateApplication {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  website   String?
+  promotion String
+  status    String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  appliedAt DateTime @default(now())
+
+  @@index([status])
+  @@index([appliedAt])
 }

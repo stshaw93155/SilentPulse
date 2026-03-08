@@ -8,13 +8,14 @@ const COOKIE = 'founder_session'
 
 export async function signIn(email: string, password: string) {
     const user = await prisma.user.findUnique({ where: { email } })
-    if (!user || !user.isAdmin) return null
+    // Allow isAdmin OR role === 'FOUNDER'
+    if (!user || (!user.isAdmin && (user as unknown as { role?: string }).role !== 'FOUNDER')) return null
 
     const hash = user.passwordHash || user.password || ''
     const ok = await bcrypt.compare(password, hash)
     if (!ok) return null
 
-    const token = await new SignJWT({ userId: user.id, email: user.email })
+    const token = await new SignJWT({ userId: user.id, email: user.email, isAdmin: user.isAdmin })
         .setProtectedHeader({ alg: 'HS256' })
         .setExpirationTime('12h')
         .sign(SECRET)
@@ -28,7 +29,7 @@ export async function getSession() {
         const token = jar.get(COOKIE)?.value
         if (!token) return null
         const { payload } = await jwtVerify(token, SECRET)
-        return payload as { userId: string; email: string }
+        return payload as { userId: string; email: string; isAdmin: boolean }
     } catch {
         return null
     }

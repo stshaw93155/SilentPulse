@@ -1,0 +1,152 @@
+.painSection {
+    background: #111111;
+    padding: 12px 0 40px;
+}
+
+.painBanner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 22px;
+    background: rgba(251, 146, 60, 0.07);
+    border: 1px solid rgba(251, 146, 60, 0.3);
+    border-radius: 14px;
+}
+
+.painWarn {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    color: #fb923c;
+}
+
+.painBanner p {
+    color: #fb923c;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.featuresSection {
+    padding: 80px 0;
+    background: #f8f8f8;
+}
+
+.featureGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    max-width: 840px;
+    margin: 0 auto;
+}
+
+.planSection {
+    padding: 80px 0;
+    background: #111111;
+}
+
+.planCard {
+    max-width: 360px;
+    margin: 0 auto;
+    background: #1a1a1a;
+    border: 1.5px solid rgba(163, 255, 63, 0.3);
+    border-radius: 20px;
+    padding: 40px 32px;
+    text-align: center;
+}
+
+.planLabel {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #A3FF3F;
+    margin-bottom: 12px;
+}
+
+.planName {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: -0.04em;
+    margin-bottom: 4px;
+}
+
+.planPrice {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #A3FF3F;
+    margin-bottom: 4px;
+}
+
+.planSites {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.4);
+    margin-bottom: 24px;
+}
+
+.planCta {
+    display: block;
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+.planCompare {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.35);
+    transition: color 150ms ease;
+}
+
+.planCompare:hover {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.othersSection {
+    padding: 48px 0;
+    background: #f8f8f8;
+    text-align: center;
+}
+
+.othersLabel {
+    font-size: 0.82rem;
+    color: #8B8B8B;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+}
+
+.otherPills {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.otherPill {
+    padding: 8px 20px;
+    border: 1.5px solid #e5e5e5;
+    border-radius: 9999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #111111;
+    background: #ffffff;
+    transition: all 150ms ease;
+}
+
+.otherPill:hover {
+    border-color: #A3FF3F;
+    color: #111111;
+    background: rgba(163, 255, 63, 0.06);
+}
+
+@media (max-width: 640px) {
+    .featureGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .planCard {
+        padding: 28px 20px;
+    }
+}

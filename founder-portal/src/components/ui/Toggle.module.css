@@ -1,0 +1,43 @@
+.toggle {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    border-radius: 100px;
+    background: #e5e7eb;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: background 200ms ease;
+    flex-shrink: 0;
+}
+
+.toggleOn {
+    background: var(--green);
+}
+
+.toggleDanger {
+    background: var(--red);
+}
+
+.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.circle {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    display: block;
+}
+
+.toggleOn .circle,
+.toggleDanger .circle {
+    transform: translateX(20px);
+}

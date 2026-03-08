@@ -1,0 +1,125 @@
+.masonry_section {
+    padding: 80px 0;
+    background: #111111;
+}
+
+.masonryGrid {
+    columns: 3;
+    column-gap: 20px;
+}
+
+.testimonialCard {
+    background: #1a1a1a;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    padding: 20px;
+    break-inside: avoid;
+    margin-bottom: 20px;
+}
+
+.cardTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.platformBadge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.platformDot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+}
+
+.platformName {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.35);
+}
+
+.stars {
+    display: flex;
+    gap: 2px;
+}
+
+.star {
+    color: #fb923c;
+    font-size: 0.8rem;
+}
+
+.quote {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.75);
+    line-height: 1.65;
+    margin-bottom: 16px;
+}
+
+.author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.authorName {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.authorRole {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.35);
+}
+
+.ctaSection {
+    background: #f8f8f8;
+    padding: 80px 0;
+}
+
+.ctaInner {
+    text-align: center;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.ctaInner h2 {
+    margin-bottom: 12px;
+    color: #111111;
+}
+
+.ctaInner p {
+    margin-bottom: 24px;
+    color: #8B8B8B;
+}
+
+@media (max-width: 1024px) {
+    .masonryGrid {
+        columns: 2;
+    }
+}
+
+@media (max-width: 640px) {
+    .masonryGrid {
+        columns: 1;
+    }
+}

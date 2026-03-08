@@ -133,7 +133,12 @@ export async function POST(req: NextRequest) {
         }
 
         // ── 7. Issue JWT and set cookie ────────────────────────────────────────
-        const token = await generateToken({ userId: user.id, email: user.email })
+        const token = await generateToken({
+            userId: user.id,
+            email: user.email,
+            role: user.role,
+            isAdmin: user.isAdmin,
+        })
         await setAuthCookie(token)
 
         return respond(

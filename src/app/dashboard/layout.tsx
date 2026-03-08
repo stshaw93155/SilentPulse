@@ -25,7 +25,7 @@ export default async function DashboardLayout({
 
     return (
         <div className={styles.dashboardLayout}>
-            <DashboardSidebar />
+            <DashboardSidebar planTier={(user?.planTier as string) || 'FREE'} />
             <DashboardMain>
                 <DashboardHeader user={user} />
                 <main className={styles.content}>

@@ -1,0 +1,219 @@
+.calcSection {
+    padding: 80px 0;
+    background: #111111;
+}
+
+.calcCard {
+    max-width: 540px;
+    margin: 0 auto;
+    background: #1a1a1a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 40px 36px;
+}
+
+.calcInputRow {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+}
+
+.inputWrap {
+    flex: 1;
+    position: relative;
+}
+
+.currencySymbol {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(255, 255, 255, 0.4);
+    font-weight: 700;
+    font-size: 1rem;
+    pointer-events: none;
+}
+
+.revenueInput {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    padding-left: 32px !important;
+}
+
+.revenueInput:focus {
+    border-color: #A3FF3F !important;
+    box-shadow: 0 0 0 3px rgba(163, 255, 63, 0.12) !important;
+}
+
+.currencySelect {
+    width: 100px;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: rgba(255, 255, 255, 0.8) !important;
+    cursor: pointer;
+}
+
+.calcLabel {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.35);
+    margin-bottom: 16px;
+}
+
+.resultsGrid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 20px;
+}
+
+.resultRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid;
+    border-radius: 12px;
+}
+
+.resultLabel {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.resultVal {
+    font-size: 1.3rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+}
+
+.saveNote {
+    padding: 14px 18px;
+    background: rgba(163, 255, 63, 0.07);
+    border: 1px solid rgba(163, 255, 63, 0.2);
+    border-radius: 12px;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.saveNote strong {
+    color: #A3FF3F;
+}
+
+.signupBtn {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+.shareRow {
+    text-align: center;
+}
+
+.tweetBtn {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.35);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: color 150ms;
+}
+
+.tweetBtn:hover {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.benchSection {
+    padding: 80px 0;
+    background: #f8f8f8;
+}
+
+.benchTable {
+    border: 1px solid #e5e5e5;
+    border-radius: 14px;
+    overflow: hidden;
+    text-align: left;
+}
+
+.benchHeader {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    padding: 12px 20px;
+    background: #111111;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: rgba(255, 255, 255, 0.5);
+    gap: 16px;
+}
+
+.benchRow {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    padding: 16px 20px;
+    border-bottom: 1px solid #f0f0f0;
+    gap: 16px;
+    background: #ffffff;
+}
+
+.benchRow:last-child {
+    border-bottom: none;
+}
+
+.benchRow:nth-child(even) {
+    background: #fafafa;
+}
+
+.benchIndustry {
+    font-size: 0.875rem;
+    color: #374151;
+}
+
+.benchCost {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #dc2626;
+}
+
+.finalCta {
+    padding: 80px 0;
+    background: #111111;
+}
+
+.finalCtaCard {
+    max-width: 520px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.finalCtaCard h2 {
+    color: #ffffff;
+    margin-bottom: 10px;
+}
+
+.finalCtaCard p {
+    color: rgba(255, 255, 255, 0.4);
+    margin-bottom: 28px;
+}
+
+@media (max-width: 640px) {
+    .calcInputRow {
+        flex-direction: column;
+    }
+
+    .currencySelect {
+        width: 100%;
+    }
+
+    .calcCard {
+        padding: 24px 20px;
+    }
+}

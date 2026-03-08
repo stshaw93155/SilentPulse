@@ -3,6 +3,8 @@ import prisma from '@/lib/database'
 import { redirect } from 'next/navigation'
 import ReportsPage from '@/components/dashboard/pages/ReportsPage'
 import { PLAN_LIMITS } from '@/lib/payment/plans'
+import PlanGate from '@/components/dashboard/PlanGate'
+import type { PlanTier } from '@/lib/payment/plans'
 
 export default async function ReportsRoute() {
     const session = await getSession()
@@ -42,5 +44,9 @@ export default async function ReportsRoute() {
         orderBy: { name: 'asc' },
     })
 
-    return <ReportsPage websites={websites} planTier={planTier} hasPdfAccess={hasPdfAccess} />
+    return (
+        <PlanGate route="/dashboard/reports" currentPlan={planTier as PlanTier}>
+            <ReportsPage websites={websites} planTier={planTier} hasPdfAccess={hasPdfAccess} />
+        </PlanGate>
+    )
 }

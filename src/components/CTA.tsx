@@ -19,8 +19,8 @@ export default function CTA() {
                     viewport={{ once: true, margin: '-80px' }}
                     transition={{ duration: 0.5 }}
                 >
-                    Ready to monitor your{' '}
-                    <span className={styles.titleAccent}>website?</span>
+                    Stop bleeding revenue to{' '}
+                    <span className={styles.titleAccent}>website failures.</span>
                 </motion.h2>
                 <motion.p
                     className={styles.subtitle}
@@ -29,7 +29,7 @@ export default function CTA() {
                     viewport={{ once: true, margin: '-80px' }}
                     transition={{ duration: 0.5, delay: 0.1 }}
                 >
-                    Start for free. No credit card required. Set up in under 5 minutes.
+                    Every minute your site is down, slow, or broken is revenue walking out the door. Veltra RPS stops it in seconds — free to start.
                 </motion.p>
 
                 <motion.div
@@ -41,7 +41,7 @@ export default function CTA() {
                 >
                     <motion.div whileTap={{ scale: 0.97 }}>
                         <Link href="/signup" className={styles.primaryBtn}>
-                            Start Monitoring Free
+                            Protect My Revenue — Free
                             <ArrowRight size={18} />
                         </Link>
                     </motion.div>
@@ -58,9 +58,9 @@ export default function CTA() {
                     transition={{ duration: 0.5, delay: 0.3 }}
                 >
                     {[
-                        { value: '2,000+', label: 'Websites Monitored' },
-                        { value: '99.9%', label: 'Uptime SLA' },
-                        { value: '50M+', label: 'Checks Performed' },
+                        { value: '₹2.4Cr+', label: 'Revenue Protected' },
+                        { value: '2,000+', label: 'Sites Shielded' },
+                        { value: '50M+', label: 'Threats Detected' },
                     ].map((stat, i) => (
                         <motion.div
                             key={i}

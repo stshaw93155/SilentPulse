@@ -363,3 +363,54 @@
     max-width: 0;
     padding: 0;
 }
+
+/* ── Plan lock styles ── */
+
+/* Locked nav item — dimmed */
+.navItemLocked {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.navItemLocked:hover {
+    background: transparent;
+    color: #9a9a9a;
+}
+
+.navItemLocked:hover .navIcon {
+    background: transparent;
+}
+
+/* Lock badge — pill showing min plan */
+.lockBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.06);
+    color: #b0b0b0;
+    white-space: nowrap;
+    flex-shrink: 0;
+    letter-spacing: 0.03em;
+}
+
+/* Lock dot in collapsed mode */
+.lockDot {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 6px;
+    height: 6px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* Hide lock badge in collapsed sidebar */
+.sidebar.collapsed .lockBadge {
+    display: none;
+}

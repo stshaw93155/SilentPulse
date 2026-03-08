@@ -383,3 +383,117 @@
         max-width: 340px;
     }
 }
+
+/* ── Revenue Counter ── */
+.revenueCounter {
+    background: linear-gradient(135deg, #fff1f2, #fef2f2);
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.revenueCounterLabel {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #dc2626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.revenueCounterVal {
+    font-size: 1.9rem;
+    font-weight: 900;
+    color: #b91c1c;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+
+.revenueCounterSub {
+    font-size: 0.7rem;
+    color: #ef4444;
+    margin-top: 4px;
+    opacity: 0.8;
+}
+
+/* ── Impact stats row ── */
+.impactRow {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.impactStat {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 9999px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.impactIcon {
+    color: #dc2626;
+}
+
+.impactVal {
+    font-weight: 800;
+    color: #0f0f0f;
+}
+
+.impactLabel {
+    color: #6b7280;
+    font-size: 0.73rem;
+}
+
+/* ── Loss tag on incident row ── */
+.lossTag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #b91c1c;
+    background: #fee2e2;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    white-space: nowrap;
+}
+
+/* ── Issue label ── */
+.issueLabel {
+    font-size: 0.7rem;
+    color: #9ca3af;
+    margin-top: 1px;
+}
+
+/* ── Status variants ── */
+.statProtected {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #15803d;
+    background: #dcfce7;
+    padding: 3px 8px;
+    border-radius: 9999px;
+}
+
+.statusWarning .statusBadge {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.statusWarning {
+    border-color: #fde68a;
+}
+
+.statusDown {
+    border-color: #fecaca;
+    background: #fff8f8;
+}

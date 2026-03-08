@@ -1,0 +1,177 @@
+.formSection {
+    padding: 64px 24px;
+    background: #111111;
+}
+
+.formCard {
+    max-width: 480px;
+    margin: 0 auto;
+    background: #1a1a1a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 36px 32px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+}
+
+.countBlock {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.countNum {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 6px;
+}
+
+.countSub {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.formInput {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    margin-bottom: 12px;
+}
+
+.formInput::placeholder {
+    color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.formInput:focus {
+    border-color: #A3FF3F !important;
+    box-shadow: 0 0 0 3px rgba(163, 255, 63, 0.12) !important;
+}
+
+.errMsg {
+    color: #f87171;
+    font-size: 0.82rem;
+    margin-bottom: 10px;
+}
+
+.noSpam {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.25);
+    font-size: 0.75rem;
+    margin-top: 12px;
+}
+
+.successMsg {
+    text-align: center;
+    padding: 20px 0;
+}
+
+.successIcon {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(163, 255, 63, 0.15);
+    color: #A3FF3F;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-weight: 800;
+}
+
+.successMsg h3 {
+    color: #ffffff;
+    font-size: 1.3rem;
+    margin-bottom: 8px;
+}
+
+.successMsg p {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.875rem;
+}
+
+.benefitsSection {
+    padding: 80px 0;
+    background: #f8f8f8;
+}
+
+.benefitGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.benefitCard {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    padding: 28px 24px;
+    text-align: center;
+    transition: box-shadow 200ms ease, transform 200ms ease;
+}
+
+.benefitCard:hover {
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.07);
+    transform: translateY(-2px);
+}
+
+.benefitEmoji {
+    font-size: 2rem;
+    margin-bottom: 14px;
+}
+
+.benefitTitle {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #111111;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+}
+
+.benefitDesc {
+    font-size: 0.875rem;
+    color: #8B8B8B;
+    line-height: 1.6;
+}
+
+.statsStrip {
+    background: #111111;
+    padding: 40px 0;
+}
+
+.statsRow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    text-align: center;
+}
+
+.statVal {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #A3FF3F;
+    letter-spacing: -0.04em;
+    margin-bottom: 4px;
+}
+
+.statLabel {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+@media (max-width: 768px) {
+    .benefitGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .statsRow {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .formCard {
+        padding: 24px 20px;
+    }
+}

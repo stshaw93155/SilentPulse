@@ -1,0 +1,340 @@
+.howSection {
+    padding: 80px 0;
+    background: #f8f8f8;
+}
+
+.stepsGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.stepCard {
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    padding: 28px 24px;
+    text-align: center;
+}
+
+.stepNum {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(163, 255, 63, 0.15);
+    color: #A3FF3F;
+    font-size: 1.1rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+}
+
+.stepTitle {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.stepDesc {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.45);
+    line-height: 1.6;
+}
+
+.calcSection {
+    padding: 80px 0;
+    background: #111111;
+}
+
+.calcCard {
+    max-width: 600px;
+    margin: 0 auto;
+    background: #1a1a1a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 40px 36px;
+    text-align: center;
+}
+
+.calcTitle {
+    color: #ffffff;
+    margin-bottom: 28px;
+    font-size: 1.5rem;
+}
+
+.sliderRow {
+    margin-bottom: 24px;
+}
+
+.sliderLabel {
+    display: block;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 12px;
+}
+
+.slider {
+    width: 100%;
+    appearance: none;
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(163, 255, 63, 0.2);
+    outline: none;
+    cursor: pointer;
+}
+
+.slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #A3FF3F;
+    cursor: pointer;
+}
+
+.calcResults {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 16px;
+}
+
+.calcResult {
+    text-align: center;
+}
+
+.calcVal {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: -0.04em;
+}
+
+.calcLabel {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 4px;
+}
+
+.calcDivider {
+    font-size: 1.5rem;
+    color: rgba(255, 255, 255, 0.2);
+    font-weight: 300;
+}
+
+.calcNote {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.3);
+    margin-top: 8px;
+}
+
+.tableSection {
+    padding: 80px 0;
+    background: #f8f8f8;
+}
+
+.commTable {
+    max-width: 680px;
+    margin: 0 auto;
+    border: 1px solid #e5e5e5;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.commHeader {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1.5fr;
+    padding: 12px 20px;
+    background: #111111;
+    gap: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.greenCol {
+    color: #4ade80;
+}
+
+.commRow {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1.5fr;
+    padding: 14px 20px;
+    border-bottom: 1px solid #f0f0f0;
+    gap: 12px;
+    background: #ffffff;
+}
+
+.commRow:last-child {
+    border-bottom: none;
+}
+
+.commRow:nth-child(even) {
+    background: #fafafa;
+}
+
+.commPlan {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #111111;
+}
+
+.commPrice {
+    font-size: 0.875rem;
+    color: #8B8B8B;
+}
+
+.commCut {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #16a34a;
+}
+
+.formSection {
+    padding: 80px 0;
+    background: #111111;
+}
+
+.formCard {
+    max-width: 580px;
+    margin: 0 auto;
+    background: #1a1a1a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 40px 36px;
+}
+
+.formCard h2 {
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.formSubtitle {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.875rem;
+    margin-bottom: 28px;
+}
+
+.formGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.fullCol {
+    grid-column: 1 / -1;
+}
+
+.errMsg {
+    color: #f87171;
+    font-size: 0.82rem;
+}
+
+.successMsg {
+    text-align: center;
+    padding: 20px;
+}
+
+.successIcon {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(163, 255, 63, 0.15);
+    color: #A3FF3F;
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-weight: 800;
+}
+
+.successMsg h3 {
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.successMsg p {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.875rem;
+}
+
+.faqSection {
+    padding: 80px 0;
+    background: #f8f8f8;
+}
+
+.faqItem {
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.faqQ {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #111111;
+    font-family: inherit;
+    text-align: left;
+    gap: 16px;
+}
+
+.faqQ:hover {
+    background: #fafafa;
+}
+
+.faqToggle {
+    font-size: 1.2rem;
+    color: #8B8B8B;
+    flex-shrink: 0;
+}
+
+.faqA {
+    padding: 0 20px 18px;
+    font-size: 0.875rem;
+    color: #8B8B8B;
+    line-height: 1.7;
+}
+
+@media (max-width: 768px) {
+
+    .stepsGrid,
+    .formGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .calcCard,
+    .formCard {
+        padding: 28px 20px;
+    }
+
+    .commHeader,
+    .commRow {
+        grid-template-columns: 1.2fr 1fr;
+    }
+
+    .commHeader span:last-child,
+    .commCut {
+        display: none;
+    }
+}
