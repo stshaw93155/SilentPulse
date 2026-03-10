@@ -110,7 +110,33 @@ export default function BrokenLinksPage({ data }: { data: BrokenLinksData }) {
                                                         <ExternalLink size={12} />
                                                     </a>
                                                     <div className={styles.linkMeta}>
-                                                        <span>Found on: {link.sourceUrl}</span>
+                                                        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                                            Found on:&nbsp;
+                                                            <a
+                                                                href={link.sourceUrl}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                title={link.sourceUrl}
+                                                                style={{
+                                                                    display: 'inline-flex', alignItems: 'center', gap: 3,
+                                                                    color: '#6366f1', textDecoration: 'underline',
+                                                                    textDecorationColor: 'rgba(99,102,241,0.4)',
+                                                                    fontWeight: 500, maxWidth: 260,
+                                                                    overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                                                                    cursor: 'pointer',
+                                                                }}
+                                                            >
+                                                                {(() => {
+                                                                    try {
+                                                                        const u = new URL(link.sourceUrl)
+                                                                        return (u.pathname + u.search) || '/'
+                                                                    } catch {
+                                                                        return link.sourceUrl
+                                                                    }
+                                                                })()}
+                                                                <ExternalLink size={10} />
+                                                            </a>
+                                                        </span>
                                                         <span>•</span>
                                                         <span>{formatDistanceToNow(new Date(link.discoveredAt), { addSuffix: true })}</span>
                                                         {link.linkText && (
