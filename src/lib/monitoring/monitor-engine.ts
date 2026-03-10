@@ -518,10 +518,27 @@ export async function runScheduledDeepScans(): Promise<MonitorResult[]> {
  * - Add newly broken links
  */
 async function syncBrokenLinks(websiteId: string): Promise<void> {
-    // Get current broken cached links
-    const brokenCached = await prisma.cachedLink.findMany({
-        where: { websiteId, isWorking: false },
+    // CDN/proxy-injected URLs that should never count as broken links
+    const CDN_PATTERNS = [/\/cdn-cgi\//i, /email-protection/i, /email-decode/i, /challenge-platform/i]
+    const isCdnUrl = (url: string) => CDN_PATTERNS.some(p => p.test(url))
+
+    // Mark existing cdn-cgi broken links as resolved (clean up old data)
+    const existingCdnBroken = await prisma.brokenLink.findMany({
+        where: { websiteId, isResolved: false },
+        select: { id: true, url: true },
     })
+    const cdnIds = existingCdnBroken.filter(b => isCdnUrl(b.url)).map(b => b.id)
+    if (cdnIds.length > 0) {
+        await prisma.brokenLink.updateMany({
+            where: { id: { in: cdnIds } },
+            data: { isResolved: true },
+        })
+    }
+
+    // Get current broken cached links — excluding cdn-cgi URLs
+    const brokenCached = (await prisma.cachedLink.findMany({
+        where: { websiteId, isWorking: false },
+    })).filter((bl: { url: string }) => !isCdnUrl(bl.url))
 
     // Mark all existing broken links as resolved first
     await prisma.brokenLink.updateMany({

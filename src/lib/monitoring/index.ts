@@ -15,6 +15,20 @@ export interface LinkInfo {
     sourceUrl: string
 }
 
+// ── URLs to always skip — injected by CDNs/proxies, never user content ──────
+const SKIP_URL_PATTERNS = [
+    /\/cdn-cgi\//i,           // Cloudflare: email-protection, scripts, challenge
+    /email-protection/i,      // Cloudflare email obfuscation
+    /email-decode/i,          // Cloudflare email decoder
+    /challenge-platform/i,    // Cloudflare bot challenge
+    /\/wp-json\//i,           // WordPress REST API noise
+    /\/feed\/?$/i,            // RSS feeds
+]
+
+function shouldSkipUrl(url: string): boolean {
+    return SKIP_URL_PATTERNS.some(p => p.test(url))
+}
+
 export interface LinkCheckResult extends LinkInfo {
     isValid: boolean
     statusCode: number | null
@@ -161,9 +175,10 @@ export async function discoverLinks(url: string, baseUrl: string): Promise<LinkI
         console.error(`Failed to discover links on ${url}:`, error)
     }
 
-    // Remove duplicates
+    // Remove duplicates AND skip Cloudflare/CDN-injected URLs
     const uniqueLinks = links.filter((link, index, self) =>
-        index === self.findIndex(l => l.url === link.url)
+        index === self.findIndex(l => l.url === link.url) &&
+        !shouldSkipUrl(link.url)
     )
 
     return uniqueLinks
