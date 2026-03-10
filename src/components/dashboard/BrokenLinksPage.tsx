@@ -19,6 +19,7 @@ interface BrokenLinksData {
             errorType: string
             statusCode: number | null
             linkType: string
+            context: string | null
             discoveredAt: Date
         }>
     }>
@@ -26,6 +27,18 @@ interface BrokenLinksData {
 
 export default function BrokenLinksPage({ data }: { data: BrokenLinksData }) {
     const [expandedSites, setExpandedSites] = useState<Set<string>>(new Set(data.groupedLinks.map(g => g.website.id)))
+
+    // Build the HTML element snippet for the broken link
+    const buildHtmlSnippet = (link: BrokenLinksData['groupedLinks'][0]['links'][0]): string => {
+        const t = (link.linkType || '').toUpperCase()
+        const url = link.brokenUrl
+        const text = link.linkText || link.brokenUrl
+        if (t === 'IMAGE') return `<img src="${url}" alt="${link.linkText || ''}">`
+        if (t === 'SCRIPT') return `<script src="${url}"></script>`
+        if (t === 'STYLESHEET') return `<link rel="stylesheet" href="${url}">`
+        // INTERNAL / EXTERNAL / default → anchor
+        return `<a href="${url}">${text}</a>`
+    }
 
     const toggleSite = (id: string) => {
         const newSet = new Set(expandedSites)
@@ -109,42 +122,59 @@ export default function BrokenLinksPage({ data }: { data: BrokenLinksData }) {
                                                         {link.brokenUrl}
                                                         <ExternalLink size={12} />
                                                     </a>
-                                                    <div className={styles.linkMeta}>
-                                                        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                                            Found on:&nbsp;
-                                                            <a
-                                                                href={link.sourceUrl}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                title={link.sourceUrl}
-                                                                style={{
-                                                                    display: 'inline-flex', alignItems: 'center', gap: 3,
-                                                                    color: '#6366f1', textDecoration: 'underline',
-                                                                    textDecorationColor: 'rgba(99,102,241,0.4)',
-                                                                    fontWeight: 500, maxWidth: 260,
-                                                                    overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                                                                    cursor: 'pointer',
-                                                                }}
-                                                            >
-                                                                {(() => {
-                                                                    try {
-                                                                        const u = new URL(link.sourceUrl)
-                                                                        return (u.pathname + u.search) || '/'
-                                                                    } catch {
-                                                                        return link.sourceUrl
-                                                                    }
-                                                                })()}
-                                                                <ExternalLink size={10} />
-                                                            </a>
-                                                        </span>
-                                                        <span>•</span>
-                                                        <span>{formatDistanceToNow(new Date(link.discoveredAt), { addSuffix: true })}</span>
-                                                        {link.linkText && (
-                                                            <>
-                                                                <span>•</span>
-                                                                <span>Text: &quot;{link.linkText.substring(0, 50)}{link.linkText.length > 50 ? '...' : ''}&quot;</span>
-                                                            </>
-                                                        )}
+
+                                                    {/* ── Source page where this broken link lives ── */}
+                                                    <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                                                        <span style={{ fontSize: 11, color: '#9ca3af', fontWeight: 500 }}>Page with broken link:</span>
+                                                        <a
+                                                            href={link.sourceUrl}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            title={link.sourceUrl}
+                                                            style={{
+                                                                display: 'inline-flex', alignItems: 'center', gap: 3,
+                                                                fontSize: 12, color: '#6366f1',
+                                                                fontWeight: 600,
+                                                                textDecoration: 'underline',
+                                                                textDecorationColor: 'rgba(99,102,241,0.35)',
+                                                                maxWidth: 340, overflow: 'hidden',
+                                                                textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                                                            }}
+                                                        >
+                                                            {(() => {
+                                                                try {
+                                                                    const u = new URL(link.sourceUrl)
+                                                                    return (u.pathname + u.search) || '/'
+                                                                } catch { return link.sourceUrl }
+                                                            })()}
+                                                            <ExternalLink size={11} />
+                                                        </a>
+                                                        <span style={{ fontSize: 11, color: '#9ca3af' }}>·</span>
+                                                        <span style={{ fontSize: 11, color: '#9ca3af' }}>{formatDistanceToNow(new Date(link.discoveredAt), { addSuffix: true })}</span>
+                                                    </div>
+
+                                                    {/* ── HTML code block of the broken element ── */}
+                                                    <div style={{
+                                                        marginTop: 10,
+                                                        background: '#0f0f14',
+                                                        border: '1px solid rgba(99,102,241,0.2)',
+                                                        borderLeft: '3px solid #6366f1',
+                                                        borderRadius: 8,
+                                                        padding: '10px 14px',
+                                                    }}>
+                                                        <div style={{ fontSize: 10, color: '#6b7280', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>
+                                                            Element to fix
+                                                        </div>
+                                                        <code style={{
+                                                            fontFamily: "'Fira Code', 'Cascadia Code', 'Consolas', monospace",
+                                                            fontSize: 12,
+                                                            color: '#a5b4fc',
+                                                            wordBreak: 'break-all',
+                                                            whiteSpace: 'pre-wrap',
+                                                            display: 'block',
+                                                        }}>
+                                                            {buildHtmlSnippet(link)}
+                                                        </code>
                                                     </div>
                                                 </div>
                                             </div>

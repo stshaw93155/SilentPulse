@@ -29,10 +29,11 @@ async function getBrokenLinks(userId: string) {
                 id: l.id,
                 sourceUrl: l.sourceUrl,
                 brokenUrl: l.url,
-                linkText: null as string | null,
+                linkText: (l as any).linkText as string | null ?? null,
                 errorType: l.errorType ?? 'unknown',
                 statusCode: l.statusCode,
-                linkType: 'link' as string,
+                linkType: (l as any).linkType as string ?? 'INTERNAL',
+                context: l.context as string | null ?? null,
                 discoveredAt: l.discoveredAt,
             })),
     })).filter(g => g.links.length > 0)
