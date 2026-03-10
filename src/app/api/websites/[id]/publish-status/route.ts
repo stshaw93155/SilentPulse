@@ -7,18 +7,19 @@ import { getSession } from '@/lib/auth'
 // Returns: { slug, url } if enabling, or { enabled: false } if disabling
 export async function POST(
     req: NextRequest,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
         const session = await getSession()
         if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
+        const { id } = await params
         const body = await req.json().catch(() => ({}))
         const { enable } = body as { enable?: boolean }
 
         // Verify ownership
         const website = await prisma.website.findFirst({
-            where: { id: params.id, userId: session.userId },
+            where: { id, userId: session.userId },
             select: { id: true, name: true, statusPageSlug: true },
         })
         if (!website) return NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -26,7 +27,7 @@ export async function POST(
         if (!enable) {
             // Disable status page
             await prisma.website.update({
-                where: { id: params.id },
+                where: { id },
                 data: { healthPageEnabled: false },
             })
             return NextResponse.json({ enabled: false })
@@ -51,7 +52,7 @@ export async function POST(
                 const existing = await prisma.website.findFirst({
                     where: {
                         statusPageSlug: candidate,
-                        id: { not: params.id },
+                        id: { not: id },
                     },
                     select: { id: true },
                 })
@@ -62,7 +63,7 @@ export async function POST(
         }
 
         await prisma.website.update({
-            where: { id: params.id },
+            where: { id },
             data: {
                 statusPageSlug: slug,
                 healthPageEnabled: true,
