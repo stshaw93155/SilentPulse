@@ -19,7 +19,7 @@ export default function DowntimeCostCalculatorPage() {
     const [monthlyRevenue, setMonthlyRevenue] = useState('')
     const [currency, setCurrency] = useState<'INR' | 'USD'>('INR')
 
-    const revenue = parseFloat(monthlyRevenue.replace(/,/g, '').replace(/₹/g, '').replace(/\$/g, '')) || 0
+    const revenue = parseFloat(monthlyRevenue) || 0
     const perMinute = revenue / 30 / 24 / 60
     const perHour = perMinute * 60
     const per4Hours = perHour * 4
@@ -54,13 +54,15 @@ export default function DowntimeCostCalculatorPage() {
                         <div className={styles.calcCard}>
                             <div className={styles.calcInputRow}>
                                 <div className={styles.inputWrap}>
-                                    <span className={styles.currencySymbol}>{currency === 'INR' ? '₹' : '$'}</span>
+                                    <span className={styles.currencyPrefix}>{currency === 'INR' ? '₹' : '$'}</span>
                                     <input
-                                        type="text"
-                                        placeholder="Monthly revenue"
+                                        type="number"
+                                        min="0"
+                                        placeholder="Enter monthly revenue"
                                         value={monthlyRevenue}
                                         onChange={e => setMonthlyRevenue(e.target.value)}
                                         className={`input ${styles.revenueInput}`}
+                                        id="monthly-revenue"
                                     />
                                 </div>
                                 <select

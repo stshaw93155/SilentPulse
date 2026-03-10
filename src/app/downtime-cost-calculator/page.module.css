@@ -20,30 +20,46 @@
 
 .inputWrap {
     flex: 1;
-    position: relative;
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1.5px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 200ms;
 }
 
-.currencySymbol {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: rgba(255, 255, 255, 0.4);
-    font-weight: 700;
+.inputWrap:focus-within {
+    border-color: #A3FF3F;
+    box-shadow: 0 0 0 3px rgba(163, 255, 63, 0.12);
+}
+
+.currencyPrefix {
+    padding: 0 10px 0 14px;
     font-size: 1rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.4);
+    flex-shrink: 0;
+    user-select: none;
     pointer-events: none;
 }
 
 .revenueInput {
-    background: rgba(255, 255, 255, 0.05) !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
+    flex: 1;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
     color: #ffffff !important;
-    padding-left: 32px !important;
+    padding: 12px 14px 12px 0 !important;
+    outline: none;
+    min-width: 0;
+    font-size: 1rem;
 }
 
-.revenueInput:focus {
-    border-color: #A3FF3F !important;
-    box-shadow: 0 0 0 3px rgba(163, 255, 63, 0.12) !important;
+.revenueInput::-webkit-inner-spin-button,
+.revenueInput::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 
 .currencySelect {
