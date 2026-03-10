@@ -26,6 +26,8 @@ export default async function ReportsRoute() {
             url: true,
             isUp: true,
             lastChecked: true,
+            statusPageSlug: true,
+            healthPageEnabled: true,
             brokenLinks: {
                 where: { isResolved: false },
                 select: { id: true },

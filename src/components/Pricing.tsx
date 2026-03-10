@@ -35,7 +35,7 @@ const planDisplayConfig: Record<PlanId, {
     FREE: { cta: 'Start Free', popular: false, ctaHref: '/signup', highlight: 'No card needed' },
     STARTER: { cta: 'Get Started', popular: false, ctaHref: '/signup?plan=starter', highlight: 'Best for freelancers starting out' },
     FREELANCER: { cta: 'Get Started', popular: false, ctaHref: '/signup?plan=freelancer', highlight: 'Manage up to 15 client sites' },
-    AGENCY: { cta: 'Start Protecting', popular: true, ctaHref: '/signup?plan=agency', highlight: '⭐ Most popular for agencies' },
+    AGENCY: { cta: 'Start Protecting', popular: true, ctaHref: '/signup?plan=agency', highlight: 'Most popular for agencies' },
     PRO_AGENCY: { cta: 'Get Pro Access', popular: false, ctaHref: '/signup?plan=pro', highlight: '30-sec checks · 80 sites' },
     ENTERPRISE: { cta: 'Contact to Activate', popular: false, ctaHref: '/support', highlight: 'Must contact us to activate' },
 }
@@ -215,7 +215,8 @@ export default function Pricing() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.5, delay: 0.4 }}
                 >
-                    🛡️ 14-day money-back guarantee &nbsp;·&nbsp; Cancel anytime &nbsp;·&nbsp; Setup in 2 minutes
+                    <ShieldCheck size={14} style={{ display: 'inline', marginRight: 6, verticalAlign: 'middle' }} />
+                    14-day money-back guarantee &nbsp;·&nbsp; Cancel anytime &nbsp;·&nbsp; Setup in 2 minutes
                 </motion.p>
             </div>
         </section>

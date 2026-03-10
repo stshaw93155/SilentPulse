@@ -4,7 +4,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import {
     Globe, Plus, MoreVertical, CheckCircle, XCircle,
-    Clock, Link2, ExternalLink, Trash2, Settings, Play, X, RefreshCw
+    Clock, Link2, ExternalLink, Trash2, Settings, Play, X, RefreshCw,
+    AlertTriangle, CheckCircle2, Send
 } from '@/lib/icons'
 import { CartAlt, Building, Page, Palette } from 'iconoir-react'
 import { motion } from 'motion/react'
@@ -159,9 +160,11 @@ export default function WebsitesList({ websites }: { websites: Website[] }) {
                                 {isCheckingAll ? 'Checking All…' : 'Check Now'}
                             </button>
                             {checkAllResult && (
-                                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: checkAllResult.sitesDown > 0 ? '#ef4444' : '#22c55e' }}>
-                                    {checkAllResult.sitesDown > 0 ? `⚠️ ${checkAllResult.sitesDown} down` : '✅ All healthy'}
-                                    {checkAllResult.telegramsSent > 0 ? ' · 📨 Sent' : ''}
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.8rem', fontWeight: 700, color: checkAllResult.sitesDown > 0 ? '#ef4444' : '#22c55e' }}>
+                                    {checkAllResult.sitesDown > 0
+                                        ? <><AlertTriangle size={13} /> {checkAllResult.sitesDown} down</>
+                                        : <><CheckCircle2 size={13} /> All healthy</>}
+                                    {checkAllResult.telegramsSent > 0 && <><Send size={12} style={{ marginLeft: 4 }} /> Sent</>}
                                 </span>
                             )}
                         </>

@@ -1,7 +1,8 @@
-'use client'
+﻿'use client'
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { CheckCircle2, Zap, Tag, Map } from 'lucide-react'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import PageHero from '@/components/public/PageHero'
@@ -72,7 +73,7 @@ export default function WaitlistPage() {
 
                         {status === 'success' ? (
                             <div className={styles.successMsg}>
-                                <div className={styles.successIcon}>✓</div>
+                                <div className={styles.successIcon}><CheckCircle2 size={40} color="#A3FF3F" /></div>
                                 <h3>You&apos;re on the list!</h3>
                                 <p>We&apos;ll email you at <strong>{email}</strong> when we launch. Early access = 30% off.</p>
                             </div>
@@ -116,12 +117,12 @@ export default function WaitlistPage() {
                         </div>
                         <div className={styles.benefitGrid}>
                             {[
-                                { emoji: '🎁', title: '30% off first 3 months', desc: 'Exclusively for waitlist members. Price locked in forever — even if we raise prices.' },
-                                { emoji: '⚡', title: 'Beta access first', desc: 'Use Veltra RPS before the public launch. Shape it before anyone else sees it.' },
-                                { emoji: '🗺️', title: 'Shape the roadmap', desc: 'Your feedback decides what gets built next. Direct line to the founder.' },
+                                { Icon: Tag, title: '30% off first 3 months', desc: 'Exclusively for waitlist members. Price locked in forever — even if we raise prices.' },
+                                { Icon: Zap, title: 'Beta access first', desc: 'Use Veltra RPS before the public launch. Shape it before anyone else sees it.' },
+                                { Icon: Map, title: 'Shape the roadmap', desc: 'Your feedback decides what gets built next. Direct line to the founder.' },
                             ].map(b => (
                                 <div key={b.title} className={styles.benefitCard}>
-                                    <div className={styles.benefitEmoji}>{b.emoji}</div>
+                                    <div className={styles.benefitEmoji}><b.Icon size={28} color="#A3FF3F" /></div>
                                     <h3 className={styles.benefitTitle}>{b.title}</h3>
                                     <p className={styles.benefitDesc}>{b.desc}</p>
                                 </div>

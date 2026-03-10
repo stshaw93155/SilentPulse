@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
@@ -412,11 +412,11 @@ export default function LandingPage() {
                                 <div className={styles.alertFeed}>
                                     <div className={styles.alertFeedTitle}><span className={styles.liveDot} /> Live Revenue Protection</div>
                                     {[
-                                        { icon: '↓', label: 'store.example.com', issue: 'Site Down', loss: '₹4,200/hr', color: '#f87171', time: '0m ago' },
-                                        { icon: '⚡', label: 'shop.agency.io', issue: 'SSL expires in 3 days', loss: 'Trust at risk', color: '#fb923c', time: '4m ago' },
-                                        { icon: '🔗', label: 'blog.mybiz.com', issue: '23 Broken Links', loss: 'SEO impact', color: '#fb923c', time: '12m ago' },
-                                        { icon: '✓', label: 'landing.brand.in', issue: 'Back online', loss: '₹840 saved', color: '#A3FF3F', time: '18m ago' },
-                                        { icon: '↓', label: 'checkout.client.co', issue: 'Slow: 4.2s', loss: '−7% conversions', color: '#fb923c', time: '31m ago' },
+                                        { Icon: TrendingDown, label: 'store.example.com', issue: 'Site Down', loss: '₹4,200/hr', color: '#f87171', time: '0m ago' },
+                                        { Icon: Zap, label: 'shop.agency.io', issue: 'SSL expires in 3 days', loss: 'Trust at risk', color: '#fb923c', time: '4m ago' },
+                                        { Icon: Link2, label: 'blog.mybiz.com', issue: '23 Broken Links', loss: 'SEO impact', color: '#fb923c', time: '12m ago' },
+                                        { Icon: Check, label: 'landing.brand.in', issue: 'Back online', loss: '₹840 saved', color: '#A3FF3F', time: '18m ago' },
+                                        { Icon: Activity, label: 'checkout.client.co', issue: 'Slow: 4.2s', loss: '−7% conversions', color: '#fb923c', time: '31m ago' },
                                     ].map((a, i) => (
                                         <motion.div
                                             key={i}
@@ -426,7 +426,9 @@ export default function LandingPage() {
                                             viewport={{ once: true }}
                                             transition={{ delay: i * 0.1 }}
                                         >
-                                            <div className={styles.alertDot} style={{ background: a.color }} />
+                                            <div className={styles.alertDot} style={{ background: a.color, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                <a.Icon size={10} color="#000" />
+                                            </div>
                                             <div className={styles.alertContent}>
                                                 <div className={styles.alertSite}>{a.label}</div>
                                                 <div className={styles.alertIssue}>{a.issue}</div>

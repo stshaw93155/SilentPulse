@@ -1,3 +1,4 @@
+import { Star } from 'lucide-react'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import PageHero from '@/components/public/PageHero'
@@ -107,13 +108,13 @@ export default function WallOfLovePage() {
                                     <div className={styles.cardTop}>
                                         <div className={styles.platformBadge}>
                                             <div className={styles.platformDot} style={{ background: `${t.color}30`, color: t.color }}>
-                                                ★
+                                                <Star size={12} fill={t.color} color={t.color} />
                                             </div>
                                             <span className={styles.platformName}>{t.platform}</span>
                                         </div>
                                         <div className={styles.stars}>
                                             {[...Array(5)].map((_, i) => (
-                                                <span key={i} className={styles.star}>★</span>
+                                                <Star key={i} size={12} fill="#fb923c" color="#fb923c" className={styles.star} />
                                             ))}
                                         </div>
                                     </div>

@@ -145,7 +145,7 @@ export default function PublicStatusPage({ data }: { data: StatusData }) {
                                                         : 'Ongoing'}
                                             </span>
                                             {incident.resolvedAt && (
-                                                <span className={styles.resolved}>✓ Resolved</span>
+                                                <span className={styles.resolved}>Resolved</span>
                                             )}
                                         </div>
                                     </div>
