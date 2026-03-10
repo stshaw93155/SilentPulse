@@ -81,7 +81,7 @@ export async function sendMarketingEmail(
 
         // 5. Send email
         const { error } = await resend.emails.send({
-            from: `Sumit Shaw (SilentPulse) <${FROM_EMAIL}>`,
+            from: `Sumit Shaw (Veltra RPS) <${FROM_EMAIL}>`,
             to: user.email,
             replyTo: REPLY_TO,
             subject,

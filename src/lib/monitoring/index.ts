@@ -31,7 +31,7 @@ export async function checkUptime(url: string, timeout: number = 15000): Promise
             timeout,
             validateStatus: () => true,
             headers: {
-                'User-Agent': 'SilentPulse/1.0 (+https://SilentPulse.com/bot)',
+                'User-Agent': 'Veltra-RPS/1.0 (+https://Veltra-RPS.com/bot)',
             },
             maxRedirects: 3, // Reduced from 5
         })
@@ -82,7 +82,7 @@ export async function discoverLinks(url: string, baseUrl: string): Promise<LinkI
         const response = await axios.get(url, {
             timeout: 8000, // Reduced from 10000
             headers: {
-                'User-Agent': 'SilentPulse/1.0 (+https://SilentPulse.com/bot)',
+                'User-Agent': 'Veltra-RPS/1.0 (+https://Veltra-RPS.com/bot)',
             },
             maxContentLength: 5 * 1024 * 1024, // Max 5MB to prevent huge pages
         })

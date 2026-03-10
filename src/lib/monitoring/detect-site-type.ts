@@ -25,7 +25,7 @@ export async function detectSiteType(url: string): Promise<SiteType> {
             maxRedirects: 5,
             maxContentLength: 2 * 1024 * 1024, // 2 MB cap
             headers: {
-                'User-Agent': 'Mozilla/5.0 (compatible; SilentPulse/1.0; +https://silentpulse.app/bot)',
+                'User-Agent': 'Mozilla/5.0 (compatible; Veltra-RPS/1.0; +https://Veltra-RPS.app/bot)',
                 Accept: 'text/html',
             },
             validateStatus: () => true,

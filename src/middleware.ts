@@ -6,8 +6,8 @@ if (!process.env.JWT_SECRET) {
     throw new Error('JWT_SECRET environment variable is required')
 }
 const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET)
-const JWT_ISSUER = 'silentpulse'
-const JWT_AUDIENCE = 'silentpulse-app'
+const JWT_ISSUER = 'veltra-rps'
+const JWT_AUDIENCE = 'veltra-rps-app'
 
 const protectedPaths = ['/dashboard']
 const authPaths = ['/login', '/signup']

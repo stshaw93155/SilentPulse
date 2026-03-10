@@ -116,7 +116,7 @@ export async function checkApiEndpoint(params: {
 
         const res = await fetch(url, {
             method,
-            headers: { 'User-Agent': 'SilentPulse/1.0', ...headers },
+            headers: { 'User-Agent': 'Veltra-RPS/1.0', ...headers },
             body: body && method !== 'GET' && method !== 'HEAD' ? body : undefined,
             signal: ctrl.signal,
         })

@@ -6,7 +6,7 @@ export const blogPosts = [
         slug: 'how-to-monitor-website-uptime-effectively',
         title: 'How to Monitor Your Website Uptime Effectively',
         excerpt: 'Learn the best practices for website monitoring and how to set up alerts that actually matter for your business.',
-        author: 'SilentPulse Team',
+        author: 'Veltra RPS Team',
         date: 'January 28, 2026',
         readTime: '5 min read',
         category: 'Guide',
@@ -19,7 +19,7 @@ export const blogPosts = [
 <h2>How Uptime Monitoring Works</h2>
 <p>Uptime monitoring works by sending HTTP requests to your website at regular intervals (every 1–5 minutes) from multiple geographic locations. If the server fails to respond within a timeout window, or returns an error status code (5xx), an incident is created and alerts are fired.</p>
 <ul>
-  <li><strong>Check frequency:</strong> The shorter the interval, the faster you detect issues. SilentPulse checks every 5 minutes on all plans.</li>
+  <li><strong>Check frequency:</strong> The shorter the interval, the faster you detect issues. Veltra RPS checks every 5 minutes on all plans.</li>
   <li><strong>Multi-region checks:</strong> A single-region check can produce false positives due to regional network issues. Always monitor from at least 3 locations.</li>
   <li><strong>Response time tracking:</strong> Even when your site is "up," slow response times (>2s) hurt conversions. Track p50, p95, and p99 latencies.</li>
 </ul>
@@ -52,7 +52,7 @@ export const blogPosts = [
         slug: 'cost-of-website-downtime',
         title: 'The Cost of Website Downtime: What Every Business Should Know',
         excerpt: 'Discover how even a few minutes of downtime can impact your revenue, reputation, and customer trust.',
-        author: 'SilentPulse Team',
+        author: 'Veltra RPS Team',
         date: 'January 20, 2026',
         readTime: '7 min read',
         category: 'Business',
@@ -89,7 +89,7 @@ export const blogPosts = [
         slug: 'top-10-causes-of-broken-links',
         title: 'Top 10 Causes of Broken Links and How to Fix Them',
         excerpt: 'A comprehensive guide to understanding why links break and implementing strategies to prevent and resolve them quickly.',
-        author: 'SilentPulse Team',
+        author: 'Veltra RPS Team',
         date: 'January 15, 2026',
         readTime: '6 min read',
         category: 'Tutorial',
@@ -146,7 +146,7 @@ export const blogPosts = [
         slug: 'seo-broken-link-monitoring',
         title: 'Why SEO Needs Regular Broken Link Monitoring',
         excerpt: 'Learn how broken links hurt your search rankings and discover tools to maintain a healthy link profile.',
-        author: 'SilentPulse Team',
+        author: 'Veltra RPS Team',
         date: 'January 10, 2026',
         readTime: '4 min read',
         category: 'SEO',
@@ -184,7 +184,7 @@ export const blogPosts = [
         slug: 'setting-up-email-alerts',
         title: 'Setting Up Email Alerts for Website Monitoring',
         excerpt: 'Step-by-step guide to configuring smart email alerts that notify you of issues without overwhelming your inbox.',
-        author: 'SilentPulse Team',
+        author: 'Veltra RPS Team',
         date: 'January 5, 2026',
         readTime: '5 min read',
         category: 'Guide',
@@ -235,7 +235,7 @@ export const blogPosts = [
         slug: 'SilentPulse-vs-traditional-monitoring',
         title: 'SilentPulse vs Traditional Monitoring: What Makes Us Different',
         excerpt: 'Explore the key differences between SilentPulse and traditional website monitoring solutions.',
-        author: 'SilentPulse Team',
+        author: 'Veltra RPS Team',
         date: 'December 28, 2025',
         readTime: '6 min read',
         category: 'Product',

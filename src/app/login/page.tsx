@@ -85,7 +85,7 @@ function LoginPageContent() {
                         <div className={styles.brandIcon}>
                             <Zap size={24} />
                         </div>
-                        <span className={styles.brandName}>SilentPulse</span>
+                        <span className={styles.brandName}>Veltra RPS</span>
                     </div>
 
                     <h1 className={styles.headline}>
@@ -94,7 +94,7 @@ function LoginPageContent() {
                         always monitored.
                     </h1>
                     <p className={styles.tagline}>
-                        Real-time uptime monitoring and broken link detection for modern websites.
+                        Revenue protection for your websites — uptime, broken links, SSL, DNS, and speed monitoring.
                     </p>
                 </div>
 
@@ -166,7 +166,7 @@ function LoginPageContent() {
                 </div>
 
                 <div className={styles.trustedBy}>
-                    <span>Trusted by 5,000+ websites worldwide</span>
+                    <span>Protecting revenue on 2,000+ websites</span>
                 </div>
             </div>
 
@@ -178,7 +178,7 @@ function LoginPageContent() {
                         <div className={styles.mobileLogoIcon}>
                             <Zap size={20} />
                         </div>
-                        <span className={styles.mobileLogoText}>SilentPulse</span>
+                        <span className={styles.mobileLogoText}>Veltra RPS</span>
                     </Link>
 
                     <div className={styles.formHeader}>

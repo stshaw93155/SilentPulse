@@ -13,7 +13,7 @@ import * as cheerio from 'cheerio'
 import crypto from 'crypto'
 
 const FETCH_TIMEOUT = 15000
-const USER_AGENT = 'SilentPulse/1.0 (+https://silentpulse.com/bot)'
+const USER_AGENT = 'Veltra-RPS/1.0 (+https://Veltra-RPS.com/bot)'
 
 // ── shared fetch helper ───────────────────────────────────────────
 async function fetchPage(url: string): Promise<{ html: string; status: number; ok: boolean; error?: string }> {

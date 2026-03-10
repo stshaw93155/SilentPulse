@@ -113,7 +113,7 @@ function SignupForm() {
                         <div className={styles.brandIcon}>
                             <Zap size={24} />
                         </div>
-                        <span className={styles.brandName}>SilentPulse</span>
+                        <span className={styles.brandName}>Veltra RPS</span>
                     </div>
 
                     <h1 className={styles.headline}>
@@ -122,7 +122,7 @@ function SignupForm() {
                         in 60 seconds.
                     </h1>
                     <p className={styles.tagline}>
-                        No credit card required. Set up in minutes. Get instant alerts when something breaks.
+                        No credit card required. Protect revenue from downtime, broken links, SSL failures, and slow pages.
                     </p>
                 </div>
 
@@ -195,7 +195,7 @@ function SignupForm() {
                 </div>
 
                 <div className={styles.trustedBy}>
-                    <span>Join 5,000+ websites already monitoring</span>
+                    <span>Join 2,000+ websites already protected</span>
                 </div>
             </div>
 
@@ -207,7 +207,7 @@ function SignupForm() {
                         <div className={styles.mobileLogoIcon}>
                             <Zap size={20} />
                         </div>
-                        <span className={styles.mobileLogoText}>SilentPulse</span>
+                        <span className={styles.mobileLogoText}>Veltra RPS</span>
                     </Link>
 
                     <div className={styles.formHeader}>

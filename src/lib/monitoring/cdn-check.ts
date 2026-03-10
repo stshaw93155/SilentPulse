@@ -83,7 +83,7 @@ async function probeRegion(
                 redirect: 'follow',
                 signal: controller.signal,
                 headers: {
-                    'User-Agent': `SilentPulse-CDN/1.0 (region=${region.id})`,
+                    'User-Agent': `Veltra-RPS-CDN/1.0 (region=${region.id})`,
                     'Cache-Control': 'no-cache',
                     'Range': 'bytes=0-0', // only fetch first byte — minimal bandwidth
                 },

@@ -28,7 +28,7 @@ function createEmailTemplate(content: string, userName?: string | null): string 
                             <!-- Header -->
                             <tr>
                                 <td style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); padding: 32px; text-align: center;">
-                                    <h1 style="margin: 0; color: white; font-size: 28px; font-weight: 700;">⚡ SilentPulse</h1>
+                                    <h1 style="margin: 0; color: white; font-size: 28px; font-weight: 700;">⚡ Veltra RPS</h1>
                                 </td>
                             </tr>
                             
@@ -43,7 +43,7 @@ function createEmailTemplate(content: string, userName?: string | null): string 
                             <tr>
                                 <td style="background-color: #f9fafb; padding: 24px 32px; border-top: 1px solid #e5e7eb;">
                                     <p style="margin: 0 0 12px 0; font-size: 14px; color: #6b7280; text-align: center;">
-                                        You're receiving this because you have an active SilentPulse account.
+                                        You're receiving this because you have an active Veltra RPS account.
                                     </p>
                                     <p style="margin: 0; font-size: 12px; color: #9ca3af; text-align: center;">
                                         <a href="${process.env.NEXT_PUBLIC_APP_URL}/dashboard/settings" style="color: #6366f1; text-decoration: none;">Manage preferences</a>
@@ -97,7 +97,7 @@ export async function sendFirstWebsiteEmail(userEmail: string, userName: string 
 
     try {
         const { data, error } = await resend.emails.send({
-            from: 'SilentPulse <hello@resend.dev>',
+            from: 'Veltra RPS <hello@resend.dev>',
             to: userEmail,
             subject: '🎉 Your first website is now being watched!',
             html: createEmailTemplate(content, userName)
@@ -151,7 +151,7 @@ export async function sendPerfectWeekEmail(userEmail: string, userName: string |
 
     try {
         const { data, error } = await resend.emails.send({
-            from: 'SilentPulse <hello@resend.dev>',
+            from: 'Veltra RPS <hello@resend.dev>',
             to: userEmail,
             subject: `💪 ${websiteName} - 7 days of perfection!`,
             html: createEmailTemplate(content, userName)
@@ -207,7 +207,7 @@ export async function sendReengagementEmail(userEmail: string, userName: string 
 
     try {
         const { data, error } = await resend.emails.send({
-            from: 'SilentPulse <hello@resend.dev>',
+            from: 'Veltra RPS <hello@resend.dev>',
             to: userEmail,
             subject: '👋 Your websites miss you (we do too!)',
             html: createEmailTemplate(content, userName)
@@ -267,7 +267,7 @@ export async function sendUpgradeNudgeEmail(userEmail: string, userName: string 
 
     try {
         const { data, error } = await resend.emails.send({
-            from: 'SilentPulse <hello@resend.dev>',
+            from: 'Veltra RPS <hello@resend.dev>',
             to: userEmail,
             subject: '⚡ Your websites deserve an upgrade',
             html: createEmailTemplate(content, userName)
@@ -339,7 +339,7 @@ export async function sendProTipsEmail(userEmail: string, userName: string | nul
 
     try {
         const { data, error } = await resend.emails.send({
-            from: 'SilentPulse <hello@resend.dev>',
+            from: 'Veltra RPS <hello@resend.dev>',
             to: userEmail,
             subject: '💡 3 quick wins for better website monitoring',
             html: createEmailTemplate(content, userName)
@@ -404,7 +404,7 @@ export async function sendFriendlyDowntimeAlert(userEmail: string, userName: str
 
     try {
         const { data, error } = await resend.emails.send({
-            from: 'SilentPulse <alerts@resend.dev>',
+            from: 'Veltra RPS <alerts@resend.dev>',
             to: userEmail,
             subject: `🚨 ${websiteName} is down - We're on it!`,
             html: createEmailTemplate(content, userName)

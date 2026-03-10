@@ -92,7 +92,7 @@ async function findSitemapUrls(origin: string): Promise<string[]> {
             const res = await fetch(url, {
                 method: 'HEAD',
                 signal: AbortSignal.timeout(4_000),
-                headers: { 'User-Agent': 'SilentPulse-Monitor/1.0 (sitemap-checker)' },
+                headers: { 'User-Agent': 'Veltra-RPS-Monitor/1.0 (sitemap-checker)' },
             })
             if (res.ok) verified.push(url)
         } catch { /* not found */ }
@@ -175,7 +175,7 @@ async function fetchPageLinks(url: string, origin: string): Promise<string[]> {
     try {
         const res = await fetch(url, {
             signal: AbortSignal.timeout(TIMEOUT_MS),
-            headers: { 'User-Agent': 'SilentPulse-Monitor/1.0 (page-counter)', Accept: 'text/html' },
+            headers: { 'User-Agent': 'Veltra-RPS-Monitor/1.0 (page-counter)', Accept: 'text/html' },
             redirect: 'follow',
         })
         if (!res.ok) return []
@@ -228,7 +228,7 @@ async function fetchText(url: string): Promise<string | null> {
     try {
         const res = await fetch(url, {
             signal: AbortSignal.timeout(TIMEOUT_MS),
-            headers: { 'User-Agent': 'SilentPulse-Monitor/1.0 (sitemap-fetcher)' },
+            headers: { 'User-Agent': 'Veltra-RPS-Monitor/1.0 (sitemap-fetcher)' },
             redirect: 'follow',
         })
         return res.ok ? res.text() : null
